@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/AuthContext'
+import { describeAuthError } from '../lib/authErrors'
 import {
   GraduationCap, Mail, Lock, Loader2, ArrowRight, CheckCircle2,
   Building2, FileText, BookOpen, Map, Trophy, DollarSign, Microscope,
@@ -49,12 +50,7 @@ export default function Auth() {
     setLoading(true)
     const fn = mode === 'signin' ? signIn : signUp
     const { error: errMsg } = await fn(email, password)
-    if (errMsg) {
-      if (errMsg.includes('Invalid login')) setError('Incorrect email or password. Please try again.')
-      else if (errMsg.includes('already registered') || errMsg.includes('already been registered')) setError('An account with this email already exists. Try signing in instead.')
-      else if (errMsg.includes('Password should be at least')) setError('Password must be at least 6 characters long.')
-      else setError(errMsg)
-    }
+    if (errMsg) setError(describeAuthError(errMsg, mode))
     setLoading(false)
   }
 
@@ -462,7 +458,7 @@ export default function Auth() {
                       onChange={e => setPassword(e.target.value)}
                       placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'}
                       required
-                      minLength={6}
+                      minLength={mode === 'signup' ? 6 : undefined}
                       className="input-field pl-10 text-sm"
                     />
                   </div>
