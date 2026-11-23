@@ -48,7 +48,7 @@ export default function Universities() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="shimmer-bg h-72 rounded-xl" />)}
@@ -85,23 +85,25 @@ export default function Universities() {
               className="input-field pl-10"
             />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <select value={filterType} onChange={e => setFilterType(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select value={filterType} onChange={e => setFilterType(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Types</option>
               <option value="private">Private</option>
               <option value="public">Public</option>
             </select>
-            <select value={filterTag} onChange={e => setFilterTag(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+            <select value={filterTag} onChange={e => setFilterTag(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Tags</option>
               {allTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
             </select>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="ranking">Sort: Ranking</option>
-              <option value="acceptance">Sort: Acceptance Rate</option>
-              <option value="name">Sort: Name</option>
-              <option value="tuition">Sort: Tuition</option>
-            </select>
-            <span className="ml-auto text-sm text-neutral-500 self-center">{filtered.length} results</span>
+            <div className="flex gap-2 sm:items-center">
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="ranking">Sort: Ranking</option>
+                <option value="acceptance">Sort: Acceptance Rate</option>
+                <option value="name">Sort: Name</option>
+                <option value="tuition">Sort: Tuition</option>
+              </select>
+              <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} results</span>
+            </div>
           </div>
         </div>
       </div>
@@ -157,21 +159,21 @@ export default function Universities() {
                   <div className="flex items-center gap-1.5">
                     <TrendingUp className="w-3.5 h-3.5 text-neutral-400" />
                     <div>
-                      <p className="text-[10px] text-neutral-400">Accept Rate</p>
+                      <p className="text-xs text-neutral-400">Accept Rate</p>
                       <p className="text-xs font-semibold text-neutral-700">{uni.acceptance_rate ? (uni.acceptance_rate * 100).toFixed(1) + '%' : 'Check site'}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Users className="w-3.5 h-3.5 text-neutral-400" />
                     <div>
-                      <p className="text-[10px] text-neutral-400">Enrollment</p>
+                      <p className="text-xs text-neutral-400">Enrollment</p>
                       <p className="text-xs font-semibold text-neutral-700">{uni.enrollment ? uni.enrollment.toLocaleString() : 'N/A'}</p>
                     </div>
                   </div>
                 </div>
                 <div className="flex items-center justify-between mt-3 pt-3 border-t border-neutral-100">
                   <div>
-                    <p className="text-[10px] text-neutral-400">SAT Range</p>
+                    <p className="text-xs text-neutral-400">SAT Range</p>
                     <p className="text-xs font-semibold text-neutral-700">{uni.sat_min && uni.sat_max ? `${uni.sat_min}-${uni.sat_max}` : 'Check site'}</p>
                   </div>
                   <ArrowRight className="w-4 h-4 text-primary-500 group-hover:translate-x-1 transition-transform" />

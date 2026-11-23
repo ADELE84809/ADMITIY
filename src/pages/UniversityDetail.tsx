@@ -42,7 +42,7 @@ export default function UniversityDetail() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
         <div className="shimmer-bg h-64 rounded-xl mb-6" />
         <div className="shimmer-bg h-96 rounded-xl" />
       </div>
@@ -51,7 +51,7 @@ export default function UniversityDetail() {
 
   if (!uni) {
     return (
-      <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
         <div className="card p-12 text-center">
           <Building2 className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
           <p className="text-neutral-500 font-medium">University not found</p>
@@ -266,7 +266,7 @@ function StatCard({ icon: Icon, label, value, color }: { icon: React.ElementType
 function InfoCard({ label, value }: { label: string; value: string }) {
   return (
     <div className="card p-3 text-center">
-      <p className="text-[10px] text-neutral-400 uppercase tracking-wide">{label}</p>
+      <p className="text-xs text-neutral-400 uppercase tracking-wide">{label}</p>
       <p className="text-sm font-semibold text-neutral-800 mt-1">{value}</p>
     </div>
   )

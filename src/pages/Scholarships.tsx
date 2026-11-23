@@ -71,7 +71,7 @@ export default function Scholarships() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="shimmer-bg h-56 rounded-xl" />)}
@@ -99,17 +99,19 @@ export default function Scholarships() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input type="text" placeholder="Search scholarships..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Categories</option>
               {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="posted">Sort: Newest</option>
-              <option value="amount">Sort: Amount</option>
-              <option value="name">Sort: Name</option>
-            </select>
-            <span className="ml-auto text-sm text-neutral-500 self-center">{filtered.length} scholarships</span>
+            <div className="flex gap-2 sm:items-center">
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="posted">Sort: Newest</option>
+                <option value="amount">Sort: Amount</option>
+                <option value="name">Sort: Name</option>
+              </select>
+              <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} scholarships</span>
+            </div>
           </div>
         </div>
       </div>
@@ -148,10 +150,10 @@ export default function Scholarships() {
 
               {s.requirements && s.requirements.length > 0 && (
                 <div className="mt-3 pt-3 border-t border-neutral-100">
-                  <p className="text-[10px] font-semibold text-neutral-500 uppercase mb-1">Requirements</p>
+                  <p className="text-xs font-semibold text-neutral-500 uppercase mb-1">Requirements</p>
                   <ul className="space-y-0.5">
                     {s.requirements.slice(0, 3).map((req, i) => (
-                      <li key={i} className="text-[11px] text-neutral-600 flex items-start gap-1">
+                      <li key={i} className="text-xs text-neutral-600 flex items-start gap-1">
                         <Check className="w-3 h-3 text-success-500 mt-0.5 shrink-0" /> {req}
                       </li>
                     ))}

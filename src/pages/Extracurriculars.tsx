@@ -73,7 +73,7 @@ export default function Extracurriculars() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3, 4].map(i => <div key={i} className="shimmer-bg h-48 rounded-xl" />)}
@@ -113,21 +113,23 @@ export default function Extracurriculars() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input type="text" placeholder="Search activities..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Categories</option>
               {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={filterPrestige} onChange={e => setFilterPrestige(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+            <select value={filterPrestige} onChange={e => setFilterPrestige(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Prestige Levels</option>
               <option>Very High</option><option>High</option><option>Moderate</option><option>Low</option>
             </select>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="prestige">Sort: Prestige</option>
-              <option value="name">Sort: Name</option>
-              <option value="difficulty">Sort: Difficulty</option>
-            </select>
-            <span className="ml-auto text-sm text-neutral-500 self-center">{filtered.length} activities</span>
+            <div className="flex gap-2 sm:items-center">
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="prestige">Sort: Prestige</option>
+                <option value="name">Sort: Name</option>
+                <option value="difficulty">Sort: Difficulty</option>
+              </select>
+              <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} activities</span>
+            </div>
           </div>
         </div>
       </div>

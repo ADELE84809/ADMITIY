@@ -77,7 +77,7 @@ export default function Dashboard() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-32 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
           {[1, 2, 3].map(i => <div key={i} className="shimmer-bg h-28 rounded-xl" />)}
@@ -216,10 +216,10 @@ export default function Dashboard() {
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${earned ? 'bg-accent-500' : 'bg-neutral-200'}`}>
                   <Icon className={`w-5 h-5 ${earned ? 'text-white' : 'text-neutral-400'}`} />
                 </div>
-                <p className={`text-[10px] font-semibold leading-tight ${earned ? 'text-accent-700' : 'text-neutral-500'}`}>
+                <p className={`text-xs font-semibold leading-tight ${earned ? 'text-accent-700' : 'text-neutral-500'}`}>
                   {badge.name}
                 </p>
-                {!earned && <p className="text-[9px] text-neutral-400 mt-0.5 leading-tight">{badge.description}</p>}
+                {!earned && <p className="text-xs text-neutral-400 mt-0.5 leading-tight">{badge.description}</p>}
               </div>
             )
           })}

@@ -103,7 +103,7 @@ export default function App() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-neutral-800 truncate">{user?.email || 'User'}</p>
-              <p className="text-[10px] text-neutral-400">Signed in</p>
+              <p className="text-xs text-neutral-400">Signed in</p>
             </div>
             <button onClick={handleSignOut} className="p-1.5 rounded-lg text-neutral-400 hover:text-error-500 hover:bg-error-50 transition-all" title="Sign out">
               <LogOut className="w-4 h-4" />
@@ -167,7 +167,7 @@ export default function App() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-neutral-800 truncate">{user?.email || 'User'}</p>
-                  <p className="text-[10px] text-neutral-400">Signed in</p>
+                  <p className="text-xs text-neutral-400">Signed in</p>
                 </div>
                 <button onClick={handleSignOut} className="p-1.5 rounded-lg text-neutral-400 hover:text-error-500 hover:bg-error-50 transition-all" title="Sign out">
                   <LogOut className="w-4 h-4" />

@@ -34,7 +34,7 @@ export default function SatPrep() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="shimmer-bg h-48 rounded-xl" />)}
@@ -103,21 +103,23 @@ export default function SatPrep() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input type="text" placeholder="Search SAT resources..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <select value={filterType} onChange={e => setFilterType(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select value={filterType} onChange={e => setFilterType(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Types</option>
               {types.map(t => <option key={t} value={t}>{t}</option>)}
             </select>
-            <select value={filterSection} onChange={e => setFilterSection(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+            <select value={filterSection} onChange={e => setFilterSection(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Sections</option>
               {sections.map(s => <option key={s} value={s}>{s}</option>)}
             </select>
-            <select value={filterFree} onChange={e => setFilterFree(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="all">All Prices</option>
-              <option value="free">Free Only</option>
-              <option value="paid">Paid Only</option>
-            </select>
-            <span className="ml-auto text-sm text-neutral-500 self-center">{filtered.length} resources</span>
+            <div className="flex gap-2 sm:items-center">
+              <select value={filterFree} onChange={e => setFilterFree(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="all">All Prices</option>
+                <option value="free">Free Only</option>
+                <option value="paid">Paid Only</option>
+              </select>
+              <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} resources</span>
+            </div>
           </div>
         </div>
       </div>
@@ -161,7 +163,7 @@ export default function SatPrep() {
               )}
 
               {r.evidence && (
-                <p className="text-[11px] text-neutral-400 mt-2 italic leading-relaxed border-l-2 border-neutral-200 pl-2">
+                <p className="text-xs text-neutral-400 mt-2 italic leading-relaxed border-l-2 border-neutral-200 pl-2">
                   {r.evidence}
                 </p>
               )}

@@ -265,7 +265,7 @@ export default function Roadmaps() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-5xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="shimmer-bg h-64 rounded-xl" />
       </div>
@@ -419,12 +419,12 @@ export default function Roadmaps() {
                             <div className="flex-1 min-w-0">
                               <p className={`text-sm font-medium ${task.completed ? 'text-neutral-400 line-through' : 'text-neutral-800'}`}>{task.title}</p>
                               <div className="flex items-center gap-2 mt-0.5">
-                                <span className="flex items-center gap-1 text-[10px] text-neutral-500"><Icon className="w-3 h-3" />{task.category}</span>
-                                <span className={`badge ${priorityColors[task.priority] || priorityColors['Medium']} text-[10px] px-1.5 py-0`}>{task.priority}</span>
-                                {task.deadline && <span className="text-[10px] text-neutral-500"><Calendar className="w-3 h-3 inline mr-0.5" />{task.deadline}</span>}
+                                <span className="flex items-center gap-1 text-xs text-neutral-500"><Icon className="w-3 h-3" />{task.category}</span>
+                                <span className={`badge ${priorityColors[task.priority] || priorityColors['Medium']} text-xs px-1.5 py-0`}>{task.priority}</span>
+                                {task.deadline && <span className="text-xs text-neutral-500"><Calendar className="w-3 h-3 inline mr-0.5" />{task.deadline}</span>}
                               </div>
                             </div>
-                            <span className="flex items-center gap-1 text-[10px] text-accent-600 font-medium shrink-0">
+                            <span className="flex items-center gap-1 text-xs text-accent-600 font-medium shrink-0">
                               <Zap className="w-3 h-3" />{task.xp_reward} XP
                             </span>
                           </div>

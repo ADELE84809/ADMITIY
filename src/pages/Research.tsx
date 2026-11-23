@@ -58,7 +58,7 @@ export default function Research() {
 
   if (loading) {
     return (
-      <div className="p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3, 4].map(i => <div key={i} className="shimmer-bg h-56 rounded-xl" />)}
@@ -102,21 +102,23 @@ export default function Research() {
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input type="text" placeholder="Search research programs..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-wrap gap-2">
-            <select value={filterField} onChange={e => setFilterField(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select value={filterField} onChange={e => setFilterField(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Fields</option>
               {fields.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
-            <select value={filterPaid} onChange={e => setFilterPaid(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+            <select value={filterPaid} onChange={e => setFilterPaid(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All (Paid/Unpaid)</option>
               <option value="paid">Paid Only</option>
               <option value="unpaid">Unpaid/Free Only</option>
             </select>
-            <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="prestige">Sort: Prestige</option>
-              <option value="name">Sort: Name</option>
-            </select>
-            <span className="ml-auto text-sm text-neutral-500 self-center">{filtered.length} programs</span>
+            <div className="flex gap-2 sm:items-center">
+              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="prestige">Sort: Prestige</option>
+                <option value="name">Sort: Name</option>
+              </select>
+              <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} programs</span>
+            </div>
           </div>
         </div>
       </div>
@@ -145,7 +147,7 @@ export default function Research() {
                     <div className="flex items-center gap-1.5 text-xs text-neutral-600">
                       <Building2 className="w-3.5 h-3.5 text-neutral-400" />
                       <div>
-                        <p className="text-[10px] text-neutral-400">Organization</p>
+                        <p className="text-xs text-neutral-400">Organization</p>
                         <p className="font-medium text-neutral-700">{o.organization}</p>
                       </div>
                     </div>
@@ -153,7 +155,7 @@ export default function Research() {
                       <div className="flex items-center gap-1.5 text-xs text-neutral-600">
                         <MapPin className="w-3.5 h-3.5 text-neutral-400" />
                         <div>
-                          <p className="text-[10px] text-neutral-400">Location</p>
+                          <p className="text-xs text-neutral-400">Location</p>
                           <p className="font-medium text-neutral-700">{o.location}</p>
                         </div>
                       </div>
@@ -162,7 +164,7 @@ export default function Research() {
                       <div className="flex items-center gap-1.5 text-xs text-neutral-600">
                         <Clock className="w-3.5 h-3.5 text-neutral-400" />
                         <div>
-                          <p className="text-[10px] text-neutral-400">Duration</p>
+                          <p className="text-xs text-neutral-400">Duration</p>
                           <p className="font-medium text-neutral-700">{o.duration}</p>
                         </div>
                       </div>
@@ -170,7 +172,7 @@ export default function Research() {
                     <div className="flex items-center gap-1.5 text-xs text-neutral-600">
                       <DollarSign className="w-3.5 h-3.5 text-neutral-400" />
                       <div>
-                        <p className="text-[10px] text-neutral-400">Compensation</p>
+                        <p className="text-xs text-neutral-400">Compensation</p>
                         <p className="font-medium text-neutral-700">{o.is_paid ? o.stipend || 'Paid' : o.stipend || 'Unpaid'}</p>
                       </div>
                     </div>
