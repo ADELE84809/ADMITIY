@@ -44,9 +44,19 @@ export default function Auth() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
+  const validatePassword = (pw: string): string | null => {
+    if (mode === 'signin') return null
+    if (!/[A-Z]/.test(pw)) return 'Password must include at least one capital letter.'
+    if (!/[0-9]/.test(pw)) return 'Password must include at least one number.'
+    if (!/[^A-Za-z0-9]/.test(pw)) return 'Password must include at least one special character (like @, #, !).'
+    return null
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     setError(null)
+    const pwError = validatePassword(password)
+    if (pwError) { setError(pwError); return }
     setLoading(true)
     const fn = mode === 'signin' ? signIn : signUp
     const { error: errMsg } = await fn(email, password)
@@ -456,12 +466,16 @@ export default function Auth() {
                       type="password"
                       value={password}
                       onChange={e => setPassword(e.target.value)}
-                      placeholder={mode === 'signup' ? 'At least 6 characters' : 'Your password'}
+                      placeholder={mode === 'signup' ? '1 uppercase, 1 number, 1 symbol' : 'Your password'}
                       required
-                      minLength={mode === 'signup' ? 6 : undefined}
                       className="input-field pl-10 text-sm"
                     />
                   </div>
+                  {mode === 'signup' && (
+                    <p className="text-xs text-neutral-400 mt-1.5 font-light">
+                      Must include a capital letter, a number, and a special character (like @, #, !).
+                    </p>
+                  )}
                 </div>
 
                 {error && (

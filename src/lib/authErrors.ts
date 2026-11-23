@@ -14,7 +14,10 @@ export function describeAuthError(raw: string, mode: 'signin' | 'signup'): strin
     return 'An account with this email already exists. Try signing in instead.'
   }
   if (msg.includes('password should be at least')) {
-    return 'Password must be at least 6 characters long.'
+    return 'Password is too short for the server. Try a longer password.'
+  }
+  if (msg.includes('password') && msg.includes('weak')) {
+    return 'That password is too common or easy to guess. Try a more unique password.'
   }
   if (msg.includes('rate limit') || msg.includes('too many')) {
     return 'Too many attempts. Please wait a few minutes and try again.'
