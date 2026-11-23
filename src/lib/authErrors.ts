@@ -16,8 +16,14 @@ export function describeAuthError(raw: string, mode: 'signin' | 'signup'): strin
   if (msg.includes('password should be at least')) {
     return 'Password is too short for the server. Try a longer password.'
   }
-  if (msg.includes('password') && msg.includes('weak')) {
-    return 'That password is too common or easy to guess. Try a more unique password.'
+  // Weak / common password — Supabase checks against known breach lists and
+  // pattern dictionaries. Match the various ways this error can be phrased.
+  if (
+    msg.includes('weak_password') ||
+    msg.includes('weak password') ||
+    (msg.includes('password') && (msg.includes('weak') || msg.includes('common') || msg.includes('breach') || msg.includes('compromised') || msg.includes('not strong') || msg.includes('too easy') || msg.includes('predictable') || msg.includes('dictionary')))
+  ) {
+    return 'That password is too common or easy to guess. Avoid sequential numbers (like 1234), repeated characters, and common words. Try a more unique password.'
   }
   if (msg.includes('rate limit') || msg.includes('too many')) {
     return 'Too many attempts. Please wait a few minutes and try again.'

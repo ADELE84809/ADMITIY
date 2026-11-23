@@ -49,6 +49,12 @@ export default function Auth() {
     if (!/[A-Z]/.test(pw)) return 'Password must include at least one capital letter.'
     if (!/[0-9]/.test(pw)) return 'Password must include at least one number.'
     if (!/[^A-Za-z0-9]/.test(pw)) return 'Password must include at least one special character (like @, #, !).'
+    if (/(.)\1\1\1/.test(pw)) return 'Password contains too many repeated characters in a row (like aaaa or 1111). Avoid repeated patterns.'
+    const digits = pw.match(/\d/g) || []
+    const joined = digits.join('')
+    if (/1234|2345|3456|4567|5678|6789|0123|1234|4321|5432|6543|7654|8765|9876/.test(joined)) {
+      return 'Password contains a sequential number pattern (like 1234 or 5678). Avoid predictable number sequences.'
+    }
     return null
   }
 
