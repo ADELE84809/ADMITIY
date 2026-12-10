@@ -2,7 +2,7 @@ export function describeAuthError(raw: string, mode: 'signin' | 'signup'): strin
   const msg = raw.toLowerCase()
 
   if (msg.includes('failed to fetch') || msg.includes('networkerror') || msg.includes('load failed')) {
-    return "We couldn't reach the sign-in server. Check your internet connection, then try again. If you use an ad blocker or VPN, try turning it off for this site."
+    return "We couldn't reach the sign-in server. This usually means the site's server connection settings are missing or the service is temporarily down — it's not your internet. Try again in a few minutes."
   }
   if (msg.includes('invalid login')) {
     return 'Incorrect email or password. Please try again.'

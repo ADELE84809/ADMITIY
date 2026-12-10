@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react'
 import { useAuth } from '../lib/AuthContext'
 import { describeAuthError } from '../lib/authErrors'
+import { isSupabaseConfigured } from '../lib/supabase'
 import {
   GraduationCap, Mail, Lock, Loader2, ArrowRight, CheckCircle2,
   Building2, FileText, BookOpen, Map, Trophy, DollarSign, Microscope,
@@ -450,6 +451,11 @@ export default function Auth() {
               </p>
 
               <form onSubmit={handleSubmit} className="space-y-4">
+                {!isSupabaseConfigured && (
+                  <div className="bg-warning-50 border border-warning-200 rounded-lg p-3 text-xs text-warning-800 leading-relaxed">
+                    <strong>Setup needed:</strong> This deployment is missing its database connection settings, so signing in or creating an account won't work yet. The site owner needs to add the Supabase URL and anon key environment variables in the hosting settings, then redeploy.
+                  </div>
+                )}
                 <div>
                   <label className="text-xs font-medium text-neutral-600 block mb-1.5">Email</label>
                   <div className="relative">
