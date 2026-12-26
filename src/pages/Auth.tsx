@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
 import { describeAuthError } from '../lib/authErrors'
 import { isSupabaseConfigured } from '../lib/supabase'
@@ -87,6 +88,7 @@ export default function Auth() {
           <div className="hidden md:flex items-center gap-1">
             <a href="#features" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Features</a>
             <a href="#how" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>How it Works</a>
+            <Link to="/blog" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Blog</Link>
             <a href="#stats" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Impact</a>
           </div>
           <div className="hidden md:flex items-center gap-2">
@@ -118,6 +120,7 @@ export default function Auth() {
           <div className="p-6 space-y-4">
             <a href="#features" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Features</a>
             <a href="#how" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">How it Works</a>
+            <Link to="/blog" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Blog</Link>
             <a href="#stats" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Impact</a>
             <div className="pt-4 space-y-3">
               <button onClick={() => openAuth('signin')} className="w-full py-3 text-sm font-medium text-neutral-700 border border-neutral-200 rounded-lg">Sign In</button>
@@ -371,6 +374,39 @@ export default function Auth() {
               </button>
               <p className="text-white/40 text-xs mt-4">No credit card required. Start planning in minutes.</p>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ===== BLOG HIGHLIGHTS (SEO) ===== */}
+      <section id="blog" className="py-24 sm:py-32 bg-gradient-to-b from-white to-neutral-50/50">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto mb-14">
+            <span className="text-sm font-semibold text-primary-600 uppercase tracking-wider">From the Blog</span>
+            <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight mt-3 mb-4">
+              The debates nobody else covers honestly
+            </h2>
+            <p className="text-neutral-500 text-lg font-light">
+              IIT vs abroad, the coaching economy, placement myths, SAT strategy — real data on the topics students actually search for.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {[
+              { slug: 'why-iit-hype-is-overrated', cat: 'Controversial', title: 'Why the IIT Hype Is Overrated (And What Nobody Tells You)', desc: 'Placement stats, mental health data, and the rise of alternative paths.' },
+              { slug: 'iit-vs-studying-abroad', cat: 'Controversial', title: 'IIT vs Studying Abroad After 12th: The Debate Every Indian Family Is Having', desc: 'Cost comparison, ROI math, visa reality, and career outcomes.' },
+              { slug: 'sat-2026-guide-indian-students', cat: 'Guide', title: 'SAT for Indian Students: The Complete 2026 Guide', desc: 'Dates, strategy, target scores by university tier, and scholarships.' },
+            ].map(p => (
+              <Link key={p.slug} to={`/blog/${p.slug}`} className="group bg-white rounded-2xl border border-neutral-100 p-7 hover:shadow-xl hover:border-neutral-200 transition-all duration-300 hover:-translate-y-1">
+                <span className={`badge ${p.cat === 'Controversial' ? 'bg-error-100 text-error-700' : 'bg-primary-100 text-primary-700'} text-xs mb-3`}>{p.cat}</span>
+                <h3 className="text-lg font-bold text-neutral-900 mb-2 group-hover:text-primary-600 transition-colors">{p.title}</h3>
+                <p className="text-sm text-neutral-500 leading-relaxed font-light">{p.desc}</p>
+              </Link>
+            ))}
+          </div>
+          <div className="text-center mt-10">
+            <Link to="/blog" className="inline-flex items-center gap-2 px-7 py-3.5 bg-neutral-900 text-white font-semibold rounded-xl hover:bg-neutral-800 transition-all active:scale-95">
+              Read all articles <ArrowRight className="w-4 h-4" />
+            </Link>
           </div>
         </div>
       </section>

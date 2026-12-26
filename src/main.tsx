@@ -4,6 +4,8 @@ import { BrowserRouter, Routes, Route } from 'react-router-dom'
 import './index.css'
 import App from './App'
 import Auth from './pages/Auth'
+import Blog from './pages/Blog'
+import BlogPost from './pages/BlogPost'
 import { AuthProvider, useAuth } from './lib/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import Dashboard from './pages/Dashboard'
@@ -34,23 +36,32 @@ function AuthGate() {
   }
 
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<App />}>
-          <Route index element={<Dashboard />} />
-          <Route path="universities" element={<Universities />} />
-          <Route path="universities/:id" element={<UniversityDetail />} />
-          <Route path="simulator" element={<ApplicationSimulator />} />
-          <Route path="sat-prep" element={<SatPrep />} />
-          <Route path="roadmaps" element={<Roadmaps />} />
-          <Route path="extracurriculars" element={<Extracurriculars />} />
-          <Route path="scholarships" element={<Scholarships />} />
-          <Route path="research" element={<Research />} />
-          <Route path="profile-scorer" element={<ProfileScorer />} />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+    <Routes>
+      <Route path="/" element={<App />}>
+        <Route index element={<Dashboard />} />
+        <Route path="universities" element={<Universities />} />
+        <Route path="universities/:id" element={<UniversityDetail />} />
+        <Route path="simulator" element={<ApplicationSimulator />} />
+        <Route path="sat-prep" element={<SatPrep />} />
+        <Route path="roadmaps" element={<Roadmaps />} />
+        <Route path="extracurriculars" element={<Extracurriculars />} />
+        <Route path="scholarships" element={<Scholarships />} />
+        <Route path="research" element={<Research />} />
+        <Route path="profile-scorer" element={<ProfileScorer />} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Routes>
+  )
+}
+
+// Public routes (blog) must be crawlable without sign-in; everything else sits behind AuthGate.
+function PublicRoutes() {
+  return (
+    <Routes>
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
+      <Route path="*" element={<AuthGate />} />
+    </Routes>
   )
 }
 
@@ -58,7 +69,9 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <ErrorBoundary>
       <AuthProvider>
-        <AuthGate />
+        <BrowserRouter>
+          <PublicRoutes />
+        </BrowserRouter>
       </AuthProvider>
     </ErrorBoundary>
   </React.StrictMode>
