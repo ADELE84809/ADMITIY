@@ -26,6 +26,12 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
   const [notice, setNotice] = useState('')
   const [resend, setResend] = useState(invalidLink)
   const newPassword = mode === 'signup' || mode === 'update'
+  const requirements = [
+    { label: '8 characters', met: password.length >= 8 },
+    { label: 'Uppercase letter', met: /[A-Z]/.test(password) },
+    { label: 'Number', met: /\d/.test(password) },
+    { label: 'Symbol', met: /[^a-zA-Z0-9\s]/.test(password) },
+  ]
   const redirect = window.location.origin
 
   useEffect(() => {
@@ -49,7 +55,7 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
     const address = email.trim()
     setError('')
     setNotice('')
-    if (newPassword && !again && (password.length < 8 || !/[A-Z]/.test(password) || !/\d/.test(password) || !/[^a-zA-Z0-9\s]/.test(password))) {
+    if (newPassword && !again && requirements.some(item => !item.met)) {
       setError('Include at least 8 characters, an uppercase letter, a number and a symbol.')
       return
     }
@@ -100,7 +106,7 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
       <div className="p-6 sm:p-8">
         <div className="flex items-center justify-between mb-6">
           <span className="inline-flex items-center gap-2 text-primary-700 font-semibold"><GraduationCap /> Admitiy</span>
-          <button disabled={busy} onClick={onClose} className="p-2 rounded-full hover:bg-neutral-100" aria-label="Close"><X size={19}/></button>
+          <button disabled={busy} onClick={onClose} className="p-3 -mr-2 rounded-full hover:bg-neutral-100" aria-label="Close"><X size={19}/></button>
         </div>
         <h2 className="text-2xl font-bold tracking-tight mb-5" id="account-title">{complete ? 'All set' : labels[mode][0]}</h2>
         {notice && <p role="status" className="mb-4 bg-emerald-50 text-emerald-900 rounded-xl p-3 text-sm">{notice}</p>}
@@ -119,16 +125,21 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
               <div className="relative">
                 <input id="account-password" name="password" required className="input-field pr-12" value={password}
                   autoComplete={newPassword ? 'new-password' : 'current-password'} type={visible ? 'text' : 'password'}
-                  aria-describedby={newPassword ? 'password-hint' : undefined} onChange={e => setPassword(e.target.value)} />
+                  aria-describedby={newPassword ? 'password-hint' : undefined} onChange={e => { setPassword(e.target.value); setError('') }} />
                 <button type="button" aria-label={visible ? 'Hide password' : 'Show password'} onClick={() => setVisible(!visible)} className="absolute inset-y-0 right-0 px-3 text-neutral-600">
                   {visible ? <EyeOff size={18}/> : <Eye size={18}/>}
                 </button>
               </div>
-              {newPassword && <p id="password-hint" className="text-xs leading-5 text-neutral-600 mt-2">Use 8 or more characters with an uppercase letter, a number and a symbol.</p>}
+              {newPassword && <ul id="password-hint" className="mt-3 grid grid-cols-2 gap-x-2 gap-y-1 text-xs leading-5">
+                {requirements.map(item => <li key={item.label} className={item.met ? 'text-emerald-700' : 'text-neutral-600'}>
+                  <span aria-hidden>{item.met ? '✓ ' : '○ '}</span>
+                  <span className="sr-only">{item.met ? 'Met ' : 'Required '}</span>{item.label}
+                </li>)}
+              </ul>}
             </div>}
             {error && <p role="alert" className="rounded-lg p-3 bg-red-50 text-red-800">{error}</p>}
             {!isSupabaseConfigured && <p role="alert">Account access is unavailable right now. You can still read the admissions guides.</p>}
-            <button type="submit" disabled={!isSupabaseConfigured} className="btn-primary w-full flex items-center gap-2 justify-center disabled:opacity-60">
+            <button type="submit" disabled={!isSupabaseConfigured} className="btn-primary min-h-12 w-full flex items-center gap-2 justify-center disabled:opacity-60">
               {busy ? <><Loader2 className="animate-spin" size={16}/> Please wait…</> : <>{labels[mode][1]} <ArrowRight size={16}/></>}
             </button>
             {resend && mode === 'signin' && <button type="button" className="text-primary-700 w-full" disabled={!email.trim() || !isSupabaseConfigured} onClick={() => submit(true)}>Resend confirmation email</button>}

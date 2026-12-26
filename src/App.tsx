@@ -1,8 +1,8 @@
-import { Outlet, NavLink as RouterNavLink, Link } from 'react-router-dom'
-import { useState, useEffect, useCallback } from 'react'
+import { Outlet, NavLink as RouterNavLink } from 'react-router-dom'
+import { useState, useEffect, useCallback, useRef } from 'react'
 import {
   GraduationCap, Home, Building2, FileText, BookOpen, Map,
-  Trophy, DollarSign, Microscope, Bell, Menu, X, Search, LogOut, BarChart3,
+  Trophy, DollarSign, Microscope, Menu, X, Search, LogOut, BarChart3,
 } from 'lucide-react'
 import { supabase, type Notification } from './lib/supabase'
 import { useAuth } from './lib/AuthContext'
@@ -18,10 +18,17 @@ const navItems = [
   { path: '/scholarships', label: 'Scholarships', icon: DollarSign },
   { path: '/research', label: 'Research', icon: Microscope },
   { path: '/profile-scorer', label: 'Profile Scorer', icon: BarChart3 },
+  { path: '/blog', label: 'Admissions blog', icon: BookOpen },
 ]
 
 export default function App() {
-  const [mobileOpen, setMobileOpen] = useState(false)
+  const drawer = useRef<HTMLDialogElement>(null)
+  useEffect(() => {
+    const desktop = window.matchMedia('(min-width: 1024px)')
+    const close = () => { if (desktop.matches) drawer.current?.close() }
+    desktop.addEventListener('change', close)
+    return () => desktop.removeEventListener('change', close)
+  }, [])
   const [notifications, setNotifications] = useState<Notification[]>([])
   const [searchQuery, setSearchQuery] = useState('')
   const { user, signOut } = useAuth()
@@ -57,21 +64,24 @@ export default function App() {
   }, [userId, loadNotifications])
 
   const markAsRead = useCallback(async (id: string) => {
-    await supabase.from('notifications').update({ is_read: true }).eq('id', id)
+    const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id).eq('user_id', userId)
+    if (error) return
     setNotifications(prev => prev.map(n => n.id === id ? { ...n, is_read: true } : n))
-  }, [])
+  }, [userId])
 
   const markAllAsRead = useCallback(async () => {
     const unread = notifications.filter(n => !n.is_read)
     if (unread.length === 0) return
-    await supabase.from('notifications').update({ is_read: true }).in('id', unread.map(n => n.id))
+    const { error } = await supabase.from('notifications').update({ is_read: true }).eq('user_id', userId).in('id', unread.map(n => n.id))
+    if (error) return
     setNotifications(prev => prev.map(n => ({ ...n, is_read: true })))
-  }, [notifications])
+  }, [notifications, userId])
 
   const unreadCount = notifications.filter(n => !n.is_read).length
 
   const [logoutError, setLogoutError] = useState(false)
   const handleSignOut = async () => {
+    drawer.current?.close()
     setLogoutError(false)
     try { await signOut() } catch { setLogoutError(true) }
   }
@@ -106,9 +116,9 @@ export default function App() {
             </div>
             <div className="flex-1 min-w-0">
               <p className="text-xs font-medium text-neutral-800 truncate">{user?.email || 'User'}</p>
-              <p className="text-xs text-neutral-400">Signed in</p>
+              <p className="text-xs text-neutral-600">Signed in</p>
             </div>
-            <button onClick={handleSignOut} className="p-1.5 rounded-lg text-neutral-400 hover:text-error-500 hover:bg-error-50 transition-all" title="Sign out">
+            <button onClick={handleSignOut} className="p-3 rounded-lg text-neutral-600 hover:text-error-500 hover:bg-error-50 transition-all" title="Sign out">
               <LogOut className="w-4 h-4" />
             </button>
           </div>
@@ -134,17 +144,16 @@ export default function App() {
             onMarkAsRead={markAsRead}
             onMarkAllAsRead={markAllAsRead}
           />
-          <button onClick={() => setMobileOpen(true)} className="p-2 rounded-lg hover:bg-neutral-100 transition-colors">
+          <button aria-label="Open navigation" aria-haspopup="dialog" onClick={() => drawer.current?.showModal()} className="p-2 rounded-lg hover:bg-neutral-100 transition-colors">
             <Menu className="w-5 h-5 text-neutral-700" />
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer */}
-      {mobileOpen && (
-        <div className="lg:hidden fixed inset-0 z-50 flex">
-          <div className="fixed inset-0 bg-black/40" onClick={() => setMobileOpen(false)} />
-          <div className="relative w-72 bg-white flex flex-col animate-slide-down">
+      <dialog ref={drawer} aria-label="Student navigation" className="fixed inset-y-0 left-0 m-0 h-dvh max-h-none w-72 bg-white backdrop:bg-black/40"
+        onClick={e => { if (e.target === e.currentTarget) drawer.current?.close() }}>
+          <div className="flex flex-col h-full">
             <div className="flex items-center justify-between px-6 py-5 border-b border-neutral-200">
               <div className="flex items-center gap-2.5">
                 <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
@@ -152,13 +161,13 @@ export default function App() {
                 </div>
                 <h1 className="text-xl font-bold text-neutral-900">Admitiy</h1>
               </div>
-              <button onClick={() => setMobileOpen(false)} className="p-2 rounded-lg hover:bg-neutral-100">
+              <button aria-label="Close navigation" onClick={() => drawer.current?.close()} className="p-2 rounded-lg hover:bg-neutral-100">
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <nav className="flex-1 px-3 py-4 space-y-1">
+            <nav className="flex-1 min-h-0 overflow-y-auto px-3 py-4 space-y-1">
               {navItems.map(item => (
-                <NavLink key={item.path} {...item} onClick={() => setMobileOpen(false)} />
+                <NavLink key={item.path} {...item} onClick={() => drawer.current?.close()} />
               ))}
             </nav>
             <div className="px-4 py-4 border-t border-neutral-200 space-y-3">
@@ -170,19 +179,18 @@ export default function App() {
                 </div>
                 <div className="flex-1 min-w-0">
                   <p className="text-xs font-medium text-neutral-800 truncate">{user?.email || 'User'}</p>
-                  <p className="text-xs text-neutral-400">Signed in</p>
+                  <p className="text-xs text-neutral-600">Signed in</p>
                 </div>
-                <button onClick={handleSignOut} className="p-1.5 rounded-lg text-neutral-400 hover:text-error-500 hover:bg-error-50 transition-all" title="Sign out">
+                <button onClick={handleSignOut} className="p-3 rounded-lg text-neutral-600 hover:text-error-500 hover:bg-error-50 transition-all" title="Sign out">
                   <LogOut className="w-4 h-4" />
                 </button>
               </div>
             </div>
           </div>
-        </div>
-      )}
+      </dialog>
 
       {/* Main Content */}
-      <div className="flex-1 lg:ml-64 pt-16 lg:pt-0">
+      <div className="min-w-0 flex-1 lg:ml-64 pt-16 lg:pt-0">
         {/* Desktop Top Bar */}
         <header className="hidden lg:flex items-center justify-between px-8 py-4 bg-white border-b border-neutral-200 sticky top-0 z-20">
           <form className="relative w-96" role="search" action="/universities">

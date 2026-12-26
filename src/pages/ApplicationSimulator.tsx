@@ -800,7 +800,6 @@ export default function ApplicationSimulator() {
 
             <div className="bg-warning-50 border border-warning-200 rounded-lg p-4">
               <p className="text-xs text-warning-700 leading-relaxed">
-                By submitting, you confirm that all information is accurate to the best of your knowledge.
                 This is a <strong>simulation</strong> only — no data is sent to any college.
               </p>
             </div>
@@ -810,7 +809,7 @@ export default function ApplicationSimulator() {
 
       {statusMessage && <p className="p-3 mb-2 text-sm bg-blue-50 rounded-lg" role="status">{statusMessage}</p>}
       {/* Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <button
           onClick={() => setStep(Math.max(0, step - 1))}
           disabled={step === 0}
@@ -819,7 +818,7 @@ export default function ApplicationSimulator() {
           <ChevronLeft className="w-4 h-4 inline mr-1" /> Back
         </button>
 
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <button disabled={busy} onClick={() => persist('draft')} className="btn-secondary text-sm">
             <Save className="w-4 h-4 inline mr-1" /> Save Draft
           </button>

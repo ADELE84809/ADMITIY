@@ -1,9 +1,13 @@
-import { Link, useParams } from 'react-router-dom'
+import { useState } from 'react'
+import PublicHeader from '../components/PublicHeader'
+import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Calendar, Share2 } from 'lucide-react'
 import { BLOG_POSTS } from '../data/blogPosts'
 import { displayDate } from '../data/admissions'
 
-export default function BlogPost() {
+export default function BlogPost({ signedIn = false }: { signedIn?: boolean }) {
+  const filters = useLocation().state?.filters
+  const [message, setMessage] = useState('')
   const { slug } = useParams()
   const post = BLOG_POSTS.find(p => p.slug === slug)
 
@@ -19,34 +23,37 @@ export default function BlogPost() {
   }
 
   const related = BLOG_POSTS.filter(p => p.slug !== post.slug && p.category === post.category).slice(0, 2)
-  const share = () => {
-    if (navigator.share) {
-      navigator.share({ title: post.title, url: window.location.href }).catch(() => {})
-    } else {
-      navigator.clipboard?.writeText(window.location.href).catch(() => {})
+  const share = async () => {
+    const url = window.location.origin + '/blog/' + post.slug
+    try {
+      if (navigator.share) await navigator.share({ title: post.title, url })
+      else {
+        await navigator.clipboard.writeText(url)
+        setMessage('Link copied')
+      }
+    } catch (error) {
+      if ((error as Error).name !== 'AbortError') setMessage('Copy this link to share it — ' + url)
     }
   }
 
   return (
-    <article className="min-h-screen bg-white">
-      <header className="gradient-hero pt-24 pb-14 px-4">
-        <div className="max-w-3xl mx-auto">
-          <Link to="/blog" className="inline-flex items-center gap-1.5 text-white/70 hover:text-white text-sm mb-6 transition-colors">
-            <ArrowLeft className="w-4 h-4" /> All articles
-          </Link>
-          <span className="badge bg-white/15 text-white text-xs mb-4">{post.category}</span>
-          <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.2] mb-4">{post.title}</h1>
-          <div className="flex items-center gap-4 text-xs text-white/60 flex-wrap">
+    <div className="bg-white min-h-screen">
+      <PublicHeader signedIn={signedIn} />
+      <main id="content">
+      <article className="max-w-3xl mx-auto px-5 sm:px-8 py-8 sm:py-12">
+        <Link to={filters ? '/blog?' + filters : '/blog'} className="inline-flex items-center gap-2 text-primary-700 hover:underline text-sm font-medium mb-8">
+          <ArrowLeft size={16} /> {filters ? 'Back to results' : 'All articles'}
+        </Link>
+        <header>
+          <p className="kicker text-primary-700">{post.category}</p>
+          <h1 className="font-serif text-3xl sm:text-[2.75rem] font-medium text-neutral-900 tracking-tight sm:leading-[1.2] mb-5">{post.title}</h1>
+          <div className="flex items-center gap-x-4 gap-y-2 text-sm text-neutral-600 flex-wrap pb-6 mb-6 border-b">
             <span>{post.author}</span>
-            <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> Updated {displayDate(post.updated)}</span>
-            <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {post.readMinutes} min read</span>
+            <span className="flex items-center gap-1"><Calendar size={15} /> Updated {displayDate(post.updated)}</span>
+            <span className="flex items-center gap-1"><Clock size={15} /> {post.readMinutes} min read</span>
           </div>
-        </div>
-      </header>
-
-      <div className="max-w-3xl mx-auto px-4 sm:px-6 py-10">
-        <p className="text-lg text-neutral-600 leading-relaxed font-light border-l-4 border-primary-300 pl-4 mb-8">{post.excerpt}</p>
-
+        </header>
+        <p className="text-lg sm:text-xl text-neutral-700 leading-relaxed border-l-4 border-primary-300 pl-4 mb-8">{post.excerpt}</p>
         <div className="space-y-5">
           {post.content.map((block, i) => {
             switch (block.type) {
@@ -60,7 +67,7 @@ export default function BlogPost() {
                     {block.items?.map((item, j) => (
                       <li key={j} className="flex items-start gap-2.5 text-neutral-700 leading-relaxed">
                         <span className="w-1.5 h-1.5 rounded-full bg-primary-500 mt-2.5 shrink-0" />
-                        <span className="text-[15px]">{item}</span>
+                        <span className="text-base sm:text-[17px]">{item}</span>
                       </li>
                     ))}
                   </ul>
@@ -72,7 +79,7 @@ export default function BlogPost() {
                   </div>
                 )
               default:
-                return <p key={i} className="text-neutral-700 leading-[1.8] text-[15px]">{block.text}</p>
+                return <p key={i} className="text-neutral-700 text-base sm:text-[17px] !leading-[1.8]">{block.text}</p>
             }
           })}
         </div>
@@ -96,7 +103,7 @@ export default function BlogPost() {
                     {f.q}
                     <span className="text-neutral-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
                   </summary>
-                  <p className="text-sm text-neutral-600 leading-relaxed mt-3">{f.a}</p>
+                  <p className="text-base text-neutral-700 leading-relaxed mt-3">{f.a}</p>
                 </details>
               ))}
             </div>
@@ -105,17 +112,18 @@ export default function BlogPost() {
 
         <div className="mt-10 pt-6 border-t border-neutral-100 flex items-center justify-between flex-wrap gap-3">
           <div className="flex flex-wrap gap-1.5">
-            {post.tags.map(t => <span key={t} className="badge bg-neutral-100 text-neutral-600 text-xs">#{t}</span>)}
+            {post.tags.map(t => <Link key={t} to={'/blog?q=' + encodeURIComponent(t)} className="badge bg-neutral-100 text-neutral-700 text-sm hover:underline">{t}</Link>)}
           </div>
           <button onClick={share} className="btn-secondary text-xs inline-flex items-center gap-1.5">
             <Share2 className="w-3.5 h-3.5" /> Share
           </button>
+          <span role="status" className="text-sm text-neutral-600 break-all">{message}</span>
         </div>
 
         <div className="mt-10 card p-6 bg-gradient-to-br from-primary-50 to-secondary-50 border-primary-100 text-center">
           <h3 className="font-bold text-neutral-900 mb-2">Plan your admissions the smart way</h3>
           <p className="text-sm text-neutral-600 mb-4">Explore universities and scholarships, practise your application and track your progress.</p>
-          <Link to="/signup" className="btn-primary inline-flex items-center gap-2">Create free account</Link>
+          <Link to={signedIn ? '/' : '/signup'} className="btn-primary inline-flex items-center gap-2">{signedIn ? 'Return to dashboard' : 'Create free account'}</Link>
         </div>
 
         {related.length > 0 && (
@@ -131,7 +139,8 @@ export default function BlogPost() {
             </div>
           </div>
         )}
-      </div>
-    </article>
+      </article>
+      </main>
+    </div>
   )
 }

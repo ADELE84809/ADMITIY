@@ -61,15 +61,19 @@ function AuthGate() {
 
 // Public routes (blog) must be crawlable without sign-in; everything else sits behind AuthGate.
 function PublicRoutes() {
-  const { pathname } = useLocation()
+  const { user } = useAuth()
+  const { pathname, hash } = useLocation()
   React.useEffect(() => {
     setSeo(pathname.replace(/\/+$/, '') || '/')
-    window.scrollTo(0, 0)
   }, [pathname])
+  React.useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+    else window.scrollTo({ top: 0, behavior: 'instant' })
+  }, [pathname, hash])
   return (
     <Routes>
-      <Route path="/blog" element={<Blog />} />
-      <Route path="/blog/:slug" element={<BlogPost />} />
+      <Route path="/blog" element={<Blog signedIn={!!user} />} />
+      <Route path="/blog/:slug" element={<BlogPost signedIn={!!user} />} />
       <Route path="*" element={<AuthGate />} />
     </Routes>
   )

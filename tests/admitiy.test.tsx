@@ -11,6 +11,8 @@ import ApplicationSimulator from '../src/pages/ApplicationSimulator'
 import Scholarships from '../src/pages/Scholarships'
 import Auth from '../src/pages/Auth'
 import Blog from '../src/pages/Blog'
+import BlogPost from '../src/pages/BlogPost'
+import NotificationBell from '../src/components/NotificationBell'
 import AiInsight from '../src/components/AiInsight'
 import { fetchAiInsight } from '../src/lib/ai'
 
@@ -156,4 +158,51 @@ it('resumes the current user’s simulation and does not announce a failed save'
   expect(query.update).toHaveBeenCalledWith(expect.objectContaining({ user_id: 'test', status: 'draft' }))
   expect(screen.getByRole('status').textContent).toContain('Could not save')
   expect(addNotification).not.toHaveBeenCalled()
+})
+
+it('filters the public calendar without requesting an account', async () => {
+  const u = open('/')
+  await u.click(screen.getByRole('button', { name: 'SAT' }))
+  expect(screen.getAllByText('SAT registration')).toHaveLength(satDates.length)
+  expect(screen.queryByText('Reach Oxford Scholarship')).toBeNull()
+  await u.click(screen.getByRole('button', { name: 'Scholarships' }))
+  expect(screen.getByText('Reach Oxford Scholarship')).toBeTruthy()
+  expect(screen.queryByText('SAT registration')).toBeNull()
+  expect(screen.queryByRole('dialog')).toBeNull()
+})
+
+it('restores a filtered search from the article and resets it', async () => {
+  const u = userEvent.setup()
+  render(<MemoryRouter initialEntries={['/blog?q=Yale&topic=Controversial']}>
+    <Routes>
+      <Route path="/blog" element={<Blog />} />
+      <Route path="/blog/:slug" element={<BlogPost />} />
+    </Routes>
+  </MemoryRouter>)
+  await u.click(screen.getByText('Is using AI on a college essay cheating?'))
+  await u.click(screen.getByText('Back to results'))
+  expect(screen.getByDisplayValue('Yale')).toBeTruthy()
+  expect(screen.getByRole('button', { name: 'Controversial' }).getAttribute('aria-pressed')).toBe('true')
+  await u.click(screen.getByText('Reset filters'))
+  expect(screen.getByText('Featured debates')).toBeTruthy()
+})
+
+it('closes mobile navigation with Escape and restores keyboard focus', async () => {
+  const u = open('/')
+  const trigger = screen.getByRole('button', { name: 'Open menu' })
+  await u.click(trigger)
+  expect(screen.getByRole('navigation', { name: 'Mobile navigation' })).toBeTruthy()
+  await u.keyboard('{Escape}')
+  expect(trigger.getAttribute('aria-expanded')).toBe('false')
+  expect(document.activeElement).toBe(trigger)
+})
+
+it('reports the notification panel state and closes it with Escape', async () => {
+  const u = userEvent.setup()
+  render(<NotificationBell notifications={[]} unreadCount={0} onMarkAsRead={vi.fn()} onMarkAllAsRead={vi.fn()} />)
+  const trigger = screen.getByLabelText('Notifications')
+  await u.click(trigger)
+  expect(screen.getByText('No notifications yet')).toBeTruthy()
+  await u.keyboard('{Escape}')
+  expect(trigger.getAttribute('aria-expanded')).toBe('false')
 })

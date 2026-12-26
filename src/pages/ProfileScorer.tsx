@@ -306,7 +306,7 @@ export default function ProfileScorer() {
       </div>
 
       {/* Navigation */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap gap-3 items-center justify-between">
         <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="btn-secondary disabled:opacity-40 disabled:cursor-not-allowed">
           <ChevronLeft className="w-4 h-4 inline mr-1" /> Back
         </button>
