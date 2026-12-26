@@ -1,37 +1,11 @@
-import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Calendar, Share2 } from 'lucide-react'
 import { BLOG_POSTS } from '../data/blogPosts'
-import { setSeo, articleJsonLd, faqJsonLd } from '../lib/seo'
+import { displayDate } from '../data/admissions'
 
 export default function BlogPost() {
   const { slug } = useParams()
   const post = BLOG_POSTS.find(p => p.slug === slug)
-
-  useEffect(() => {
-    if (post) {
-      const jsonLds: object[] = [articleJsonLd({ title: post.title, description: post.excerpt, path: `/blog/${post.slug}`, updated: post.updated, author: post.author })]
-      if (post.faqs && post.faqs.length > 0) jsonLds.push(faqJsonLd(post.faqs))
-      setSeo({
-        title: `${post.title} | Admitiy Blog`,
-        description: post.excerpt,
-        path: `/blog/${post.slug}`,
-        type: 'article',
-        jsonLd: jsonLds[0],
-      })
-      // Additional JSON-LD blocks (FAQ) appended separately
-      if (jsonLds[1]) {
-        let el = document.getElementById('seo-jsonld-faq') as HTMLScriptElement | null
-        if (!el) {
-          el = document.createElement('script')
-          el.id = 'seo-jsonld-faq'
-          el.type = 'application/ld+json'
-          document.head.appendChild(el)
-        }
-        el.textContent = JSON.stringify(jsonLds[1])
-      }
-    }
-  }, [post])
 
   if (!post) {
     return (
@@ -49,7 +23,7 @@ export default function BlogPost() {
     if (navigator.share) {
       navigator.share({ title: post.title, url: window.location.href }).catch(() => {})
     } else {
-      navigator.clipboard.writeText(window.location.href).catch(() => {})
+      navigator.clipboard?.writeText(window.location.href).catch(() => {})
     }
   }
 
@@ -64,7 +38,7 @@ export default function BlogPost() {
           <h1 className="text-3xl sm:text-4xl font-bold text-white tracking-tight leading-[1.2] mb-4">{post.title}</h1>
           <div className="flex items-center gap-4 text-xs text-white/60 flex-wrap">
             <span>{post.author}</span>
-            <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> Updated {new Date(post.updated).toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' })}</span>
+            <span className="flex items-center gap-1"><Calendar className="w-3 h-3" /> Updated {displayDate(post.updated)}</span>
             <span className="flex items-center gap-1"><Clock className="w-3 h-3" /> {post.readMinutes} min read</span>
           </div>
         </div>
@@ -103,6 +77,15 @@ export default function BlogPost() {
           })}
         </div>
 
+        {post.sources?.length ? (
+          <section className="mt-8 border-t pt-5">
+            <h2 className="text-lg font-bold mb-2">Official sources</h2>
+            <ul className="space-y-2">{post.sources.map(source =>
+              <li key={source.url}><a className="text-primary-700 underline text-sm" href={source.url}>{source.label}</a></li>
+            )}</ul>
+          </section>
+        ) : <p className="text-xs mt-8 text-neutral-600">Archived guidance. Verify current fees, deadlines and requirements directly with each provider.</p>}
+
         {post.faqs && post.faqs.length > 0 && (
           <section className="mt-10">
             <h2 className="text-2xl font-bold text-neutral-900 tracking-tight mb-4">Frequently Asked Questions</h2>
@@ -131,7 +114,7 @@ export default function BlogPost() {
 
         <div className="mt-10 card p-6 bg-gradient-to-br from-primary-50 to-secondary-50 border-primary-100 text-center">
           <h3 className="font-bold text-neutral-900 mb-2">Plan your admissions the smart way</h3>
-          <p className="text-sm text-neutral-600 mb-4">500+ universities, verified scholarships, AI roadmaps and a profile scorer — free.</p>
+          <p className="text-sm text-neutral-600 mb-4">Explore universities and scholarships, practise your application and track your progress.</p>
           <Link to="/signup" className="btn-primary inline-flex items-center gap-2">Create free account</Link>
         </div>
 

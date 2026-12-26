@@ -1,3 +1,4 @@
+import { satDates, satSource, reviewed, displayDate } from '../data/admissions'
 import { useState, useEffect, useMemo } from 'react'
 import { BookOpen, ExternalLink, Star, Search, Filter, Check, DollarSign, Clock, BarChart3, ArrowRight } from 'lucide-react'
 import { supabase, type SatResource } from '../lib/supabase'
@@ -47,7 +48,7 @@ export default function SatPrep() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">SAT Prep Hub</h1>
-        <p className="text-neutral-600 text-sm">Curated SAT preparation resources — practice tests, study guides, books, video courses, and more. All resources are verified and rated.</p>
+        <p className="text-neutral-600 text-sm">Curated SAT preparation resources — practice tests, study guides, books, video courses, and more.</p>
       </div>
 
       {/* SAT Info Card */}
@@ -69,6 +70,19 @@ export default function SatPrep() {
           </div>
         </div>
       </div>
+
+      <section className="card mb-6 p-5">
+        <h2 className="font-bold mb-1">Spring 2027 SAT weekend dates</h2>
+        <p className="text-sm text-neutral-600">US and international testing. Deadlines are at 11:59 pm US Eastern time. Request a loan device at least 30 days before testing.</p>
+        <table className="w-full text-left my-4 text-sm">
+          <thead><tr><th>Test day</th><th>Register by</th><th>Late registration</th></tr></thead>
+          <tbody>{satDates.map(d => <tr key={d.test} className="border-t">
+            <td className="py-3">{displayDate(d.test)}</td><td>{displayDate(d.register)}</td><td>{displayDate(d.late)}</td>
+          </tr>)}</tbody>
+        </table>
+        <a href={satSource} className="text-primary-700 text-sm underline">College Board calendar</a>
+        <span className="text-xs text-neutral-600"> · Reviewed {displayDate(reviewed)}</span>
+      </section>
 
       {/* SAT Analyzer Tool Link */}
       <div className="card p-5 mb-6 bg-gradient-to-br from-primary-600 to-primary-800 border-primary-700 relative overflow-hidden">

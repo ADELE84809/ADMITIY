@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/AuthContext'
-import { describeAuthError } from '../lib/authErrors'
-import { isSupabaseConfigured } from '../lib/supabase'
+import AccountDialog, { type Mode } from '../components/AccountDialog'
+import { guides } from '../data/guides'
 import {
   GraduationCap, Mail, Lock, Loader2, ArrowRight, CheckCircle2,
   Building2, FileText, BookOpen, Map, Trophy, DollarSign, Microscope,
@@ -30,13 +30,16 @@ const MARQUEE_UNIS = [
 ]
 
 export default function Auth() {
-  const { signIn, signUp } = useAuth()
-  const [mode, setMode] = useState<'signin' | 'signup'>('signup')
-  const [email, setEmail] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState<string | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [showAuthModal, setShowAuthModal] = useState(false)
+  const { user, recovering, finishRecovery } = useAuth()
+  const { pathname, hash, search } = useLocation()
+  const navigate = useNavigate()
+  const invalidLink = /(?:#|\?|&)error=/.test(hash + search) || (pathname === '/reset-password' && !user)
+  const routeMode: Mode | null = recovering || (user && pathname === '/reset-password') ? 'update'
+    : pathname === '/reset-password' ? 'forgot'
+    : pathname === '/signup' ? 'signup'
+    : invalidLink || pathname !== '/' ? 'signin' : null
+  const [manualMode, setManualMode] = useState<Mode | null>(null)
+  const mode = manualMode || routeMode
   const [mobileMenu, setMobileMenu] = useState(false)
   const [scrolled, setScrolled] = useState(false)
 
@@ -46,33 +49,16 @@ export default function Auth() {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  const validatePassword = (pw: string): string | null => {
-    if (mode === 'signin') return null
-    if (!/[A-Z]/.test(pw)) return 'Password must include at least one capital letter.'
-    if (!/[0-9]/.test(pw)) return 'Password must include at least one number.'
-    if (!/[^A-Za-z0-9]/.test(pw)) return 'Password must include at least one special character (like @, #, !).'
-    if (/(.)\1\1\1/.test(pw)) return 'Password contains too many repeated characters in a row (like aaaa or 1111). Avoid repeated patterns.'
-    const digits = pw.match(/\d/g) || []
-    const joined = digits.join('')
-    if (/1234|2345|3456|4567|5678|6789|0123|1234|4321|5432|6543|7654|8765|9876/.test(joined)) {
-      return 'Password contains a sequential number pattern (like 1234 or 5678). Avoid predictable number sequences.'
-    }
-    return null
+  function openAuth(next: Mode) {
+    setManualMode(next)
+    setMobileMenu(false)
   }
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    setError(null)
-    const pwError = validatePassword(password)
-    if (pwError) { setError(pwError); return }
-    setLoading(true)
-    const fn = mode === 'signin' ? signIn : signUp
-    const { error: errMsg } = await fn(email, password)
-    if (errMsg) setError(describeAuthError(errMsg, mode))
-    setLoading(false)
+  function closeAuth() {
+    setManualMode(null)
+    finishRecovery()
+    if (pathname !== '/' || invalidLink) navigate('/', { replace: true })
   }
-
-  const openAuth = (m: 'signin' | 'signup') => { setMode(m); setShowAuthModal(true); setMobileMenu(false) }
 
   return (
     <div className="min-h-screen bg-white">
@@ -89,7 +75,7 @@ export default function Auth() {
             <a href="#features" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Features</a>
             <a href="#how" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>How it Works</a>
             <Link to="/blog" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Blog</Link>
-            <a href="#stats" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Impact</a>
+            <a href="#stats" className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-600 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Planning tools</a>
           </div>
           <div className="hidden md:flex items-center gap-2">
             <button onClick={() => openAuth('signin')} className={`px-4 py-2 text-sm font-medium transition-colors ${scrolled ? 'text-neutral-700 hover:text-primary-700' : 'text-white/80 hover:text-white'}`}>Sign In</button>
@@ -97,7 +83,7 @@ export default function Auth() {
               Get Started Free
             </button>
           </div>
-          <button onClick={() => setMobileMenu(true)} className={`md:hidden p-2 rounded-lg ${scrolled ? 'text-neutral-700' : 'text-white'}`}>
+          <button aria-label="Open menu" onClick={() => setMobileMenu(true)} className={`md:hidden p-2 rounded-lg ${scrolled ? 'text-neutral-700' : 'text-white'}`}>
             <Menu className="w-5 h-5" />
           </button>
         </div>
@@ -113,7 +99,7 @@ export default function Auth() {
               </div>
               <span className="text-xl font-bold text-neutral-900">Admitiy</span>
             </div>
-            <button onClick={() => setMobileMenu(false)} className="p-2 rounded-lg hover:bg-neutral-100">
+            <button aria-label="Close menu" onClick={() => setMobileMenu(false)} className="p-2 rounded-lg hover:bg-neutral-100">
               <X className="w-5 h-5 text-neutral-700" />
             </button>
           </div>
@@ -121,7 +107,7 @@ export default function Auth() {
             <a href="#features" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Features</a>
             <a href="#how" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">How it Works</a>
             <Link to="/blog" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Blog</Link>
-            <a href="#stats" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Impact</a>
+            <a href="#stats" onClick={() => setMobileMenu(false)} className="block py-3 text-lg font-medium text-neutral-700">Planning tools</a>
             <div className="pt-4 space-y-3">
               <button onClick={() => openAuth('signin')} className="w-full py-3 text-sm font-medium text-neutral-700 border border-neutral-200 rounded-lg">Sign In</button>
               <button onClick={() => openAuth('signup')} className="w-full py-3 text-sm font-medium text-white gradient-primary rounded-lg">Get Started Free</button>
@@ -161,13 +147,13 @@ export default function Auth() {
 
             <h1 className="text-4xl sm:text-5xl lg:text-7xl font-bold text-white tracking-tight leading-[1.1] mb-6 hero-text-shadow animate-slide-up" style={{ animationDelay: '0.1s' }}>
               Get into your{' '}
-              <span className="text-gradient">dream school</span>
+              <span className="text-sky-200">dream school</span>
               {' '}with confidence
             </h1>
 
             <p className="text-lg sm:text-xl text-white/80 leading-relaxed mb-8 max-w-2xl font-light hero-text-shadow animate-slide-up" style={{ animationDelay: '0.2s' }}>
-              Admitiy has helped students secure over $50M in scholarships and gain admission to
-              Ivy League schools at a 3x higher rate than the national average. Your journey starts here.
+              Compare colleges, check scholarship deadlines and practise your application.
+              Build a plan around your interests, budget and exam dates.
             </p>
 
             <div className="flex flex-col sm:flex-row gap-3 animate-slide-up" style={{ animationDelay: '0.3s' }}>
@@ -183,8 +169,8 @@ export default function Auth() {
             <div className="flex flex-wrap items-center gap-x-6 gap-y-2 mt-10 animate-slide-up" style={{ animationDelay: '0.4s' }}>
               {[
                 { icon: ShieldCheck, text: 'No credit card required' },
-                { icon: CheckCircle2, text: 'Free forever' },
-                { icon: Zap, text: 'Setup in 2 minutes' },
+                { icon: CheckCircle2, text: 'Free to start' },
+                { icon: Zap, text: 'Self-paced planning' },
               ].map((t, i) => (
                 <div key={i} className="flex items-center gap-1.5">
                   <t.icon className="w-4 h-4 text-white/70" />
@@ -215,8 +201,8 @@ export default function Auth() {
           {/* Sliding row */}
           <div className="flex gap-4 animate-marquee-left w-max">
             {[...MARQUEE_UNIS, ...MARQUEE_UNIS].map((u, i) => (
-              <div key={i} className="relative w-64 h-36 rounded-xl overflow-hidden flex-shrink-0 group cursor-pointer">
-                <img src={u.img} alt={u.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+              <div key={i} className="relative w-64 h-36 rounded-xl overflow-hidden flex-shrink-0 group">
+                <img loading="lazy" src={u.img} alt={u.name} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                 <div className="absolute inset-0 bg-gradient-to-t from-neutral-900/80 to-transparent" />
                 <div className="absolute bottom-0 left-0 right-0 p-3 flex items-center justify-between">
                   <span className="text-xs font-semibold text-white truncate">{u.name}</span>
@@ -234,10 +220,10 @@ export default function Auth() {
         <div className="relative max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-8">
             {[
-              { icon: Building2, value: '500+', label: 'Universities Listed' },
-              { icon: DollarSign, value: '$50M+', label: 'Scholarships Won' },
-              { icon: Target, value: '94%', label: 'Acceptance Rate Boost' },
-              { icon: Zap, value: '3x', label: 'Higher Ivy Admission' },
+              { icon: Building2, value: 'Explore', label: 'Compare universities' },
+              { icon: DollarSign, value: 'Fund', label: 'Find scholarships' },
+              { icon: Target, value: 'Prepare', label: 'Plan your SAT' },
+              { icon: Zap, value: 'Practise', label: 'Simulate an application' },
             ].map((s, i) => (
               <div key={i} className="text-center">
                 <div className="w-12 h-12 rounded-xl bg-white/8 flex items-center justify-center mx-auto mb-3 border border-white/10">
@@ -266,13 +252,13 @@ export default function Auth() {
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
             {[
-              { icon: Building2, title: 'University Explorer', desc: 'Browse 500+ universities with detailed stats on acceptance rates, tuition, SAT/ACT ranges, and campus life.', color: 'bg-primary-500' },
+              { icon: Building2, title: 'University Explorer', desc: 'Browse universities with detailed stats on acceptance rates, tuition, SAT/ACT ranges, and campus life.', color: 'bg-primary-500' },
               { icon: FileText, title: 'Application Simulator', desc: 'Practice the full Common App experience with a 9-step simulator — colleges, essays, activities, and more.', color: 'bg-secondary-500' },
-              { icon: Map, title: 'AI-Powered Roadmaps', desc: 'Get AI-generated roadmaps tailored to your grade and goals, or build your own with custom tasks and tracking.', color: 'bg-accent-500' },
+              { icon: Map, title: 'Admissions Roadmaps', desc: 'Start with a grade-based template, add tasks and request AI suggestions for your next steps.', color: 'bg-accent-500' },
               { icon: BarChart3, title: 'Profile Scorer', desc: 'Evaluate your profile across 5 dimensions — academics, testing, activities, honors, and essays — with personalized tips.', color: 'bg-error-500' },
-              { icon: BookOpen, title: 'SAT/ACT Prep Hub', desc: 'Curated resources for every section of the SAT and ACT, with free and paid options rated by students.', color: 'bg-primary-700' },
+              { icon: BookOpen, title: 'SAT Prep Hub', desc: 'Check SAT dates, then explore practice tests and study guides by section.', color: 'bg-primary-700' },
               { icon: Trophy, title: 'Extracurricular Guide', desc: 'Discover meaningful extracurriculars that match your interests and learn how they impact your application.', color: 'bg-success-600' },
-              { icon: DollarSign, title: 'Scholarship Finder', desc: 'Search and save scholarships matched to your profile. Never miss a deadline with built-in tracking.', color: 'bg-secondary-600' },
+              { icon: DollarSign, title: 'Scholarship Finder', desc: 'Compare funding, check eligibility and follow official links to confirm each deadline.', color: 'bg-secondary-600' },
               { icon: Microscope, title: 'Research Programs', desc: 'Find summer research programs, internships, and opportunities that give you an edge in admissions.', color: 'bg-primary-600' },
               { icon: Zap, title: 'XP & Achievements', desc: 'Stay motivated with gamified progress — earn XP, unlock badges, and build streaks as you work toward your goals.', color: 'bg-accent-600' },
             ].map((f, i) => (
@@ -305,8 +291,8 @@ export default function Auth() {
             <div className="hidden md:block absolute top-12 left-[16%] right-[16%] h-0.5 bg-gradient-to-r from-primary-100 via-primary-300 to-primary-100" />
             {[
               { step: '01', icon: Building2, title: 'Explore & Discover', desc: 'Browse universities, find scholarships, and research programs that match your interests and goals.' },
-              { step: '02', icon: Map, title: 'Plan & Track', desc: 'Build a personalized roadmap with AI templates, track tasks, and score your profile to find areas to improve.' },
-              { step: '03', icon: CheckCircle2, title: 'Practice & Apply', desc: 'Use the Common App simulator to practice your application, then submit with confidence to your dream schools.' },
+              { step: '02', icon: Map, title: 'Plan & Track', desc: 'Build a personalized roadmap with starter templates, track tasks, and score your profile to find areas to improve.' },
+              { step: '03', icon: CheckCircle2, title: 'Practise & Apply', desc: 'Use the Common App simulator to practice your application, then submit with confidence to your dream schools.' },
             ].map((s, i) => (
               <div key={i} className="relative text-center">
                 <div className="relative inline-flex items-center justify-center w-24 h-24 rounded-2xl bg-white border border-primary-100 shadow-lg shadow-neutral-900/5 mb-5">
@@ -384,22 +370,18 @@ export default function Auth() {
           <div className="text-center max-w-2xl mx-auto mb-14">
             <span className="text-sm font-semibold text-primary-600 uppercase tracking-wider">From the Blog</span>
             <h2 className="text-3xl sm:text-4xl font-bold text-neutral-900 tracking-tight mt-3 mb-4">
-              The debates nobody else covers honestly
+              Decisions worth debating
             </h2>
             <p className="text-neutral-500 text-lg font-light">
-              IIT vs abroad, the coaching economy, placement myths, SAT strategy — real data on the topics students actually search for.
+              Where does AI editing go too far? Is an SAT retake worth the cost? Read the policies behind the debate.
             </p>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {[
-              { slug: 'why-iit-hype-is-overrated', cat: 'Controversial', title: 'Why the IIT Hype Is Overrated (And What Nobody Tells You)', desc: 'Placement stats, mental health data, and the rise of alternative paths.' },
-              { slug: 'iit-vs-studying-abroad', cat: 'Controversial', title: 'IIT vs Studying Abroad After 12th: The Debate Every Indian Family Is Having', desc: 'Cost comparison, ROI math, visa reality, and career outcomes.' },
-              { slug: 'sat-2026-guide-indian-students', cat: 'Guide', title: 'SAT for Indian Students: The Complete 2026 Guide', desc: 'Dates, strategy, target scores by university tier, and scholarships.' },
-            ].map(p => (
+            {guides.slice(0, 3).map(p => (
               <Link key={p.slug} to={`/blog/${p.slug}`} className="group bg-white rounded-2xl border border-neutral-100 p-7 hover:shadow-xl hover:border-neutral-200 transition-all duration-300 hover:-translate-y-1">
-                <span className={`badge ${p.cat === 'Controversial' ? 'bg-error-100 text-error-700' : 'bg-primary-100 text-primary-700'} text-xs mb-3`}>{p.cat}</span>
+                <span className={`badge ${p.category === 'Controversial' ? 'bg-error-100 text-error-700' : 'bg-primary-100 text-primary-700'} text-xs mb-3`}>{p.category}</span>
                 <h3 className="text-lg font-bold text-neutral-900 mb-2 group-hover:text-primary-600 transition-colors">{p.title}</h3>
-                <p className="text-sm text-neutral-500 leading-relaxed font-light">{p.desc}</p>
+                <p className="text-sm text-neutral-500 leading-relaxed font-light">{p.excerpt}</p>
               </Link>
             ))}
           </div>
@@ -433,129 +415,7 @@ export default function Auth() {
         </div>
       </footer>
 
-      {/* ===== AUTH MODAL ===== */}
-      {showAuthModal && (
-        <div
-          className="fixed inset-0 bg-neutral-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4 animate-fade-in"
-          onClick={() => setShowAuthModal(false)}
-        >
-          <div
-            className="bg-white rounded-2xl shadow-2xl max-w-md w-full animate-scale-in overflow-hidden"
-            onClick={e => e.stopPropagation()}
-          >
-            <div className="gradient-hero p-6 text-white relative overflow-hidden">
-              <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-16 translate-x-16" />
-              <div className="relative flex items-center justify-between">
-                <div className="flex items-center gap-2.5">
-                  <div className="w-10 h-10 rounded-xl bg-white/15 backdrop-blur-sm flex items-center justify-center">
-                    <GraduationCap className="w-6 h-6 text-white" />
-                  </div>
-                  <div>
-                    <h2 className="text-xl font-bold">Admitiy</h2>
-                    <p className="text-white/60 text-xs">College Admissions Companion</p>
-                  </div>
-                </div>
-                <button onClick={() => setShowAuthModal(false)} className="p-1.5 rounded-lg hover:bg-white/10 transition-colors">
-                  <X className="w-5 h-5 text-white" />
-                </button>
-              </div>
-            </div>
-
-            <div className="p-6">
-              <div className="flex bg-neutral-100 rounded-lg p-1 mb-5">
-                <button
-                  onClick={() => { setMode('signin'); setError(null) }}
-                  className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${mode === 'signin' ? 'bg-white text-primary-700 shadow-sm' : 'text-neutral-500'}`}
-                >
-                  Sign In
-                </button>
-                <button
-                  onClick={() => { setMode('signup'); setError(null) }}
-                  className={`flex-1 py-2 text-sm font-medium rounded-md transition-all ${mode === 'signup' ? 'bg-white text-primary-700 shadow-sm' : 'text-neutral-500'}`}
-                >
-                  Sign Up
-                </button>
-              </div>
-
-              <h3 className="text-lg font-bold text-neutral-900 mb-1">
-                {mode === 'signin' ? 'Welcome back' : 'Create your account'}
-              </h3>
-              <p className="text-sm text-neutral-500 mb-5 font-light">
-                {mode === 'signin'
-                  ? 'Sign in to access your roadmaps, progress, and saved data.'
-                  : 'Join Admitiy and start your college journey today.'}
-              </p>
-
-              <form onSubmit={handleSubmit} className="space-y-4">
-                {!isSupabaseConfigured && (
-                  <div className="bg-warning-50 border border-warning-200 rounded-lg p-3 text-xs text-warning-800 leading-relaxed">
-                    <strong>Setup needed:</strong> This deployment is missing its database connection settings, so signing in or creating an account won't work yet. The site owner needs to add the Supabase URL and anon key environment variables in the hosting settings, then redeploy.
-                  </div>
-                )}
-                <div>
-                  <label className="text-xs font-medium text-neutral-600 block mb-1.5">Email</label>
-                  <div className="relative">
-                    <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-                    <input
-                      type="email"
-                      value={email}
-                      onChange={e => setEmail(e.target.value)}
-                      placeholder="you@email.com"
-                      required
-                      className="input-field pl-10 text-sm"
-                    />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-xs font-medium text-neutral-600 block mb-1.5">Password</label>
-                  <div className="relative">
-                    <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-                    <input
-                      type="password"
-                      value={password}
-                      onChange={e => setPassword(e.target.value)}
-                      placeholder={mode === 'signup' ? '1 uppercase, 1 number, 1 symbol' : 'Your password'}
-                      required
-                      className="input-field pl-10 text-sm"
-                    />
-                  </div>
-                  {mode === 'signup' && (
-                    <p className="text-xs text-neutral-400 mt-1.5 font-light">
-                      Must include a capital letter, a number, and a special character (like @, #, !).
-                    </p>
-                  )}
-                </div>
-
-                {error && (
-                  <div className="bg-error-50 border border-error-200 rounded-lg p-3 text-xs text-error-700 animate-slide-down">
-                    {error}
-                  </div>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={loading || !email || !password}
-                  className="w-full py-3 gradient-primary text-white font-semibold rounded-lg hover:opacity-90 transition-all active:scale-[0.98] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-sm"
-                >
-                  {loading ? (
-                    <><Loader2 className="w-4 h-4 animate-spin" /> Please wait...</>
-                  ) : (
-                    <>{mode === 'signin' ? 'Sign In' : 'Create Account'} <ArrowRight className="w-4 h-4" /></>
-                  )}
-                </button>
-              </form>
-
-              <p className="text-center text-xs text-neutral-400 mt-4">
-                {mode === 'signin' ? (
-                  <>Don't have an account? <button onClick={() => { setMode('signup'); setError(null) }} className="text-primary-600 font-medium hover:underline">Sign up</button></>
-                ) : (
-                  <>Already have an account? <button onClick={() => { setMode('signin'); setError(null) }} className="text-primary-600 font-medium hover:underline">Sign in</button></>
-                )}
-              </p>
-            </div>
-          </div>
-        </div>
-      )}
+      {mode && <AccountDialog key={mode} initial={mode} invalidLink={invalidLink} onClose={closeAuth} />}
     </div>
   )
 }

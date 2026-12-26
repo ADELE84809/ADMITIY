@@ -18,8 +18,20 @@
       "destination": "/chatgpt/support.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/blog",
+      "destination": "/blog.html"
+    },
+    {
+      "source": "/blog/:slug",
+      "destination": "/blog/:slug.html"
+    },
+    {
+      "source": "/",
       "destination": "/index.html"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/app.html"
     }
   ],
   "buildCommand": "npm run build",

@@ -1,8 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { BookOpen, Flame, Clock, ArrowRight, Newspaper, Search, TrendingUp } from 'lucide-react'
 import { BLOG_POSTS } from '../data/blogPosts'
-import { setSeo } from '../lib/seo'
 
 const categoryColors: Record<string, string> = {
   'Controversial': 'bg-error-100 text-error-700',
@@ -16,44 +15,31 @@ export default function Blog() {
   const [search, setSearch] = useState('')
   const [cat, setCat] = useState('all')
 
-  useEffect(() => {
-    setSeo({
-      title: 'Admitiy Blog — IIT vs Abroad, SAT vs JEE, Scholarships & College Admissions Guides',
-      description: 'Honest takes on IIT hype, NEET vs JEE, CUET, JoSAA counselling, private university fees, coaching economics, SAT strategy and fully funded scholarships — every trending college admissions topic explained with data.',
-      path: '/blog',
-      jsonLd: {
-        '@context': 'https://schema.org',
-        '@type': 'Blog',
-        name: 'Admitiy Blog',
-        description: 'College admissions guides, controversial debates and trending topics for students.',
-      },
-    })
-  }, [])
-
   const categories = useMemo(() => ['all', ...Array.from(new Set(BLOG_POSTS.map(p => p.category)))], [])
 
   const filtered = useMemo(() => {
-    const q = search.toLowerCase()
+    const terms = search.toLowerCase().trim().split(/\s+/)
     return BLOG_POSTS.filter(p => {
-      const matchSearch = !q || p.title.toLowerCase().includes(q) || p.excerpt.toLowerCase().includes(q) || p.tags.some(t => t.toLowerCase().includes(q))
+      const index = [p.title, p.excerpt, p.category, ...p.tags, ...p.content.map(b => b.text ?? b.items?.join(' '))].join(' ').toLowerCase()
+      const matchSearch = terms.every(term => index.includes(term))
       const matchCat = cat === 'all' || p.category === cat
       return matchSearch && matchCat
     })
   }, [search, cat])
 
-  const featured = filtered.filter(p => p.featured)
-  const rest = filtered.filter(p => !p.featured)
+  const featured = cat === 'all' && !search ? filtered.filter(p => p.featured).slice(0, 3) : []
+  const rest = filtered.filter(p => !featured.includes(p))
 
   return (
     <div className="min-h-screen bg-white">
       <header className="gradient-hero pt-24 pb-16 px-4">
         <div className="max-w-5xl mx-auto text-center">
           <span className="inline-flex items-center gap-2 px-4 py-1.5 bg-white/10 border border-white/20 rounded-full text-xs font-medium text-white mb-5">
-            <Newspaper className="w-3.5 h-3.5" /> The Admitiy Blog
+            <Link to="/" className="underline">Admitiy home</Link> / <Newspaper className="w-3.5 h-3.5" /> The Admitiy Blog
           </span>
           <h1 className="text-3xl sm:text-5xl font-bold text-white tracking-tight mb-4">College admissions, without the noise</h1>
           <p className="text-white/70 text-base sm:text-lg font-light max-w-2xl mx-auto leading-relaxed">
-            Honest guides and uncomfortable debates — IIT vs abroad, NEET vs JEE, placement myths, coaching economics, SAT strategy and scholarship wins. Everything students actually search for, with data.
+            Honest guides and uncomfortable debates — IIT vs abroad, NEET vs JEE, placement myths, coaching economics, SAT strategy and scholarship wins.
           </p>
         </div>
       </header>
@@ -65,7 +51,7 @@ export default function Blog() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
               <input
-                type="text"
+                type="search" aria-label="Search articles"
                 placeholder="Search: IIT, NEET, SAT, scholarships, JoSAA..."
                 value={search}
                 onChange={e => setSearch(e.target.value)}
@@ -75,7 +61,7 @@ export default function Blog() {
             <div className="flex flex-wrap gap-2">
               {categories.map(c => (
                 <button
-                  key={c}
+                  key={c} aria-pressed={cat === c}
                   onClick={() => setCat(c)}
                   className={`px-3.5 py-1.5 text-xs font-medium rounded-full transition-all ${cat === c ? 'bg-primary-600 text-white shadow-sm' : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200'}`}
                 >
@@ -87,12 +73,12 @@ export default function Blog() {
           </div>
         </div>
 
-        {/* Trending debates */}
+        {/* Featured debates */}
         {featured.length > 0 && cat === 'all' && !search && (
           <>
             <div className="flex items-center gap-2 mb-6">
               <Flame className="w-5 h-5 text-error-500" />
-              <h2 className="text-2xl font-bold text-neutral-900 tracking-tight">Trending debates</h2>
+              <h2 className="text-2xl font-bold text-neutral-900 tracking-tight">Featured debates</h2>
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-5 mb-14">
               {featured.map(p => (
@@ -136,7 +122,7 @@ export default function Blog() {
 
         <div className="mt-14 card p-6 bg-gradient-to-br from-primary-50 to-secondary-50 border-primary-100">
           <p className="text-sm text-neutral-600">
-            Planning your own admissions? <Link to="/" className="text-primary-600 font-semibold hover:underline">Sign up free</Link> to explore 500+ universities, find verified scholarships, and build your personal roadmap.
+            Planning your own admissions? <Link to="/signup" className="text-primary-600 font-semibold hover:underline">Sign up free</Link> to explore universities, compare scholarships, and build your personal roadmap.
           </p>
         </div>
       </div>

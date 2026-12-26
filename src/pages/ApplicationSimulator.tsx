@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
   User, GraduationCap, ClipboardList, PenTool, Check, ChevronRight,
@@ -97,6 +97,29 @@ export default function ApplicationSimulator() {
   const [formData, setFormData] = useState<FormData>(initialFormData)
   const { addNotification, userId } = useOutletContext<OutletContext>()
 
+  const [busy, setBusy] = useState(false)
+  const [draftId, setDraftId] = useState<string>()
+  const [resume, setResume] = useState<{ id: string; form: FormData }>()
+  const [statusMessage, setStatusMessage] = useState('')
+
+  useEffect(() => {
+    let active = true
+    async function findDraft() {
+      const { data, error } = await supabase.from('application_simulations')
+        .select('id,personal_info,academic_info,test_scores,extracurriculars_list,essays')
+        .eq('user_id', userId).order('created_at', { ascending: false }).limit(1)
+        .eq('status', 'draft').maybeSingle()
+      if (!active) return
+      if (error) setStatusMessage('Could not check for a saved draft.')
+      if (!data) return
+      const form = { ...initialFormData, ...data.personal_info, ...data.academic_info, ...data.test_scores,
+        ...data.extracurriculars_list, ...data.essays, essayPrompt: data.essays?.prompt ?? 0 }
+      setResume({ id: data.id, form })
+    }
+    findDraft()
+    return () => { active = false }
+  }, [userId])
+
   const update = (field: keyof FormData, value: unknown) => setFormData(prev => ({ ...prev, [field]: value }))
 
   const addCollege = () => {
@@ -154,8 +177,10 @@ export default function ApplicationSimulator() {
   }
 
   const buildSaveObject = (status: string) => ({
+    user_id: userId,
     university_name: formData.colleges.length > 0 ? formData.colleges.join(', ') : 'Practice Application',
     personal_info: {
+      colleges: formData.colleges, applicationPlan: formData.applicationPlan,
       firstName: formData.firstName, preferredName: formData.preferredName, lastName: formData.lastName,
       email: formData.email, phone: formData.phone, address: formData.address, address2: formData.address2,
       city: formData.city, state: formData.state, zip: formData.zip, country: formData.country,
@@ -164,11 +189,17 @@ export default function ApplicationSimulator() {
       residency: formData.residency, visaType: formData.visaType, military: formData.military,
     },
     academic_info: {
+      schoolCEEB: formData.schoolCEEB, schoolStartDate: formData.schoolStartDate, schoolEndDate: formData.schoolEndDate,
+      classSize: formData.classSize, gpaScale: formData.gpaScale, otherSchools: formData.otherSchools,
+      collegeLevelCoursework: formData.collegeLevelCoursework,
       schoolName: formData.schoolName, counselorName: formData.counselorName, gpa: formData.gpa,
       classRank: formData.classRank, graduationYear: formData.graduationYear,
       parent1Name: formData.parent1Name, parent2Name: formData.parent2Name,
     },
     test_scores: {
+      satTestDate: formData.satTestDate, actTestDate: formData.actTestDate, actEnglish: formData.actEnglish,
+      actMath: formData.actMath, actReading: formData.actReading, actScience: formData.actScience,
+      ibScores: formData.ibScores, toeflScore: formData.toeflScore, toeflDate: formData.toeflDate,
       satMath: formData.satMath, satReading: formData.satReading, satWriting: formData.satWriting,
       actComposite: formData.actComposite, apScores: formData.apScores, testOptional: formData.testOptional,
     },
@@ -178,14 +209,30 @@ export default function ApplicationSimulator() {
     submitted_at: status === 'submitted' ? new Date().toISOString() : null,
   })
 
-  const handleSave = async () => {
-    await supabase.from('application_simulations').insert(buildSaveObject('draft'))
-    await addNotification('Application Saved', 'Your Common App draft has been saved. You can continue later.', 'success')
-  }
-
-  const handleSubmit = async () => {
-    await supabase.from('application_simulations').insert(buildSaveObject('submitted'))
-
+  const persist = async (status: 'draft' | 'submitted') => {
+    if (busy) return
+    setBusy(true)
+    setStatusMessage('')
+    const table = supabase.from('application_simulations')
+    const row = buildSaveObject(status)
+    const query = draftId
+      ? table.update(row).eq('id', draftId).eq('user_id', userId).eq('status', 'draft')
+      : table.insert(row)
+    const { data, error } = await query.select('id').single()
+    setBusy(false)
+    if (error || !data) {
+      setStatusMessage('Could not save. Keep this tab open and try again.')
+      return
+    }
+    setResume(undefined)
+    if (status === 'draft') {
+      setDraftId(data.id)
+      setStatusMessage('Draft saved. Private family and counselor details are not fully retained.')
+      return
+    }
+    setDraftId(undefined)
+    setStatusMessage('')
+    setSubmitted(true)
     const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
     if (progress) {
       const p = progress as { xp: number; simulations_completed: number; badges: string[] }
@@ -198,8 +245,7 @@ export default function ApplicationSimulator() {
       }).eq('user_id', userId)
     }
 
-    setSubmitted(true)
-    await addNotification('Application Submitted!', `Your Common App simulation has been submitted with ${formData.colleges.length} college(s). +200 XP earned!`, 'achievement', '/simulator')
+    await addNotification('Practice complete', 'Your simulation has been saved. No application was sent.', 'achievement', '/simulator')
   }
 
   const essayWordCount = formData.essay1.trim() ? formData.essay1.trim().split(/\s+/).length : 0
@@ -211,10 +257,9 @@ export default function ApplicationSimulator() {
           <div className="w-20 h-20 rounded-full bg-success-100 flex items-center justify-center mx-auto mb-4">
             <CheckCircle2 className="w-10 h-10 text-success-600" />
           </div>
-          <h1 className="text-2xl font-bold text-neutral-900 mb-2">Application Submitted!</h1>
+          <h1 className="text-2xl font-bold text-neutral-900 mb-2">Practice complete</h1>
           <p className="text-neutral-600 text-sm mb-6">
-            Your Common App simulation has been successfully submitted to {formData.colleges.length} college(s).
-            This is a simulation — no data was sent to any university. You earned 200 XP and the "Test Ready" badge!
+            Your practice application is saved. Nothing was sent to a university.
           </p>
           <div className="bg-neutral-50 rounded-lg p-5 text-left mb-6">
             <h3 className="font-semibold text-sm text-neutral-800 mb-3">Application Summary</h3>
@@ -258,7 +303,11 @@ export default function ApplicationSimulator() {
         <div className="flex items-start gap-2">
           <Info className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
           <p className="text-xs text-warning-700 leading-relaxed">
-            <strong>Disclaimer:</strong> This simulator is for practice only and does not submit to any university.
+            <strong>Disclaimer:</strong> For practice only. Use sample personal details. Drafts omit family fields other than names, counselor contact details and disciplinary history.
+            {resume && <button className="underline block mt-2 font-semibold" onClick={() => {
+              if (formData !== initialFormData && !confirm('Replace your current work with your saved draft?')) return
+              setFormData(resume.form); setDraftId(resume.id); setResume(undefined); setStep(0)
+            }}>Resume saved draft</button>}
             When you apply for real, use the official Common App at <a href="https://www.commonapp.org" target="_blank" rel="noopener noreferrer" className="underline font-medium">commonapp.org</a>.
             Always verify requirements on each college's official website.
           </p>
@@ -759,6 +808,7 @@ export default function ApplicationSimulator() {
         )}
       </div>
 
+      {statusMessage && <p className="p-3 mb-2 text-sm bg-blue-50 rounded-lg" role="status">{statusMessage}</p>}
       {/* Navigation */}
       <div className="flex items-center justify-between">
         <button
@@ -770,7 +820,7 @@ export default function ApplicationSimulator() {
         </button>
 
         <div className="flex gap-2">
-          <button onClick={handleSave} className="btn-secondary text-sm">
+          <button disabled={busy} onClick={() => persist('draft')} className="btn-secondary text-sm">
             <Save className="w-4 h-4 inline mr-1" /> Save Draft
           </button>
           {step < steps.length - 1 ? (
@@ -778,8 +828,8 @@ export default function ApplicationSimulator() {
               Next <ChevronRight className="w-4 h-4 inline ml-1" />
             </button>
           ) : (
-            <button onClick={handleSubmit} className="btn-accent">
-              <Send className="w-4 h-4 inline mr-1" /> Submit Application
+            <button disabled={busy} onClick={() => persist('submitted')} className="btn-accent">
+              <Send className="w-4 h-4 inline mr-1" /> Finish practice
             </button>
           )}
         </div>

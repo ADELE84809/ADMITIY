@@ -1,3 +1,5 @@
+import { guides } from './guides'
+
 export type BlogPost = {
   slug: string
   title: string
@@ -7,6 +9,8 @@ export type BlogPost = {
   tags: string[]
   readMinutes: number
   updated: string
+  published?: string
+  sources?: { label: string; url: string }[]
   author: string
   featured?: boolean
   faqs?: { q: string; a: string }[]
@@ -14,7 +18,7 @@ export type BlogPost = {
 
 // Content targets high-search-volume student queries (India + global admissions).
 // "Controversial" posts target debate-style searches that earn impressions.
-export const BLOG_POSTS: BlogPost[] = [
+const archive: BlogPost[] = [
   {
     slug: 'why-iit-hype-is-overrated',
     title: 'Why the IIT Hype Is Overrated (And What Nobody Tells You)',
@@ -116,23 +120,25 @@ export const BLOG_POSTS: BlogPost[] = [
     category: 'Controversial',
     tags: ['SAT', 'JEE', 'study abroad', 'exam comparison'],
     readMinutes: 6,
-    updated: '2026-12-10',
+    published: '2026-12-10',
+    updated: '2026-12-26',
+    sources: [
+      { label: 'MIT · Tests and scores', url: 'https://mitadmissions.org/apply/firstyear/tests-scores/' },
+      { label: 'UC · First-year application', url: 'https://admission.universityofcalifornia.edu/how-to-apply/applying-as-a-first-year/filling-out-the-application.html' },
+    ],
     author: 'Admitiy Research Team',
     featured: true,
     content: [
       { type: 'p', text: 'Ask any JEE aspirant about the SAT and you will hear: "That test? It is easy." They are right. They are also missing the point entirely.' },
       { type: 'h2', text: 'The competition structure is the difference' },
-      { type: 'p', text: 'JEE is a zero-sum elimination: a million students, a fixed number of seats, ranked against each other. The SAT is a criterion-based test: score above ~1500 and any top university in the world will read your application seriously. You are not competing against a million students for 10,000 seats; you are presenting a portfolio against a threshold.' },
-      { type: 'h3', text: 'What "easy" actually means here' },
+      { type: 'p', text: 'JEE rank is central to seat allocation for participating engineering programmes. The SAT plays a different role at each institution. MIT requires an SAT or ACT. The University of California excludes both tests from admission decisions.' },
+      { type: 'h3', text: 'Should you prepare for both?' },
       { type: 'list', items: [
-        'SAT tests reasoning and core math/English — it does not require two years of advanced problem solving.',
-        'It is offered multiple times a year, and you can superscore attempts. One bad day does not end the dream.',
-        'The application is holistic: essays, activities, recommendations. A 1450 with a great story beats a 1550 with nothing else.',
-        'The same "easiness" means high scorers are common — which is why the rest of your profile carries the application.',
+        'Start with a list of programmes you could realistically attend. Check testing policies, costs after aid and deadlines.',
+        'Try timed practice material. A JEE student may find some SAT maths familiar but still need to work on English and pacing.',
+        'Check each college’s rules on multiple attempts. Only count a retake if the result will arrive in time.',
       ]},
-      { type: 'callout', text: 'The SAT is easier than JEE the way a marathon is "easier" than a race to secure one of three podium spots. Different game, different skills, different odds.' },
-      { type: 'h2', text: 'Who should actually take the SAT seriously' },
-      { type: 'p', text: 'If you are a strong all-rounder with English fluency, decent math, genuine activities, and family funding (or you are aiming for full-aid universities), the SAT route gives you a better expected outcome than JEE does — simply because the odds are kinder and the exam punishes one bad day less. If JEE is already your strength, it remains an unbeatable domestic ROI.' },
+      { type: 'callout', text: 'Choose a preparation plan based on the courses it opens up. Neither exam guarantees admission or a scholarship.' },
     ],
   },
   {
@@ -201,59 +207,6 @@ export const BLOG_POSTS: BlogPost[] = [
         'For JEE/NEET droppers: repeat candidates succeed at meaningful rates, but the psychological cost of a structured repeat year is real and underrated.',
       ]},
       { type: 'callout', text: 'A gap year is not good or bad. It is a lever: pointed at a specific goal, it multiplies your profile. Pointed at nothing, it multiplies your doubt.' },
-    ],
-  },
-  {
-    slug: 'sat-2026-guide-indian-students',
-    title: 'SAT for Indian Students: The Complete 2026 Guide (Dates, Strategy, Universities)',
-    excerpt: 'Everything Indian students need: digital SAT format, 2026 test dates, target scores by university tier, scholarships, and how it compares to JEE/boards.',
-    category: 'Guides',
-    tags: ['SAT', 'digital SAT', 'study abroad', 'scholarships', 'test dates'],
-    readMinutes: 10,
-    updated: '2026-12-10',
-    author: 'Admitiy Research Team',
-    featured: true,
-    content: [
-      { type: 'p', text: 'The digital SAT is now the only SAT. For Indian students eyeing US, UK, Canada, Singapore, or even Indian private universities that accept it, here is the complete working guide.' },
-      { type: 'h2', text: 'The digital SAT format' },
-      { type: 'list', items: [
-        'Two sections: Reading & Writing, and Math — both adaptive (difficulty adjusts to your performance).',
-        'Total ~2 hours 14 minutes, score range 400-1600. Calculator allowed throughout math; Desmos is built in.',
-        'Module 2 difficulty is determined by Module 1 performance — the first module decides your ceiling.',
-      ]},
-      { type: 'h3', text: 'Target scores by goal' },
-      { type: 'list', items: [
-        'Top-20 US universities (Ivy+): 1520-1580 plus a strong profile.',
-        'Strong US state schools and scholarships: 1400-1500.',
-        'Indian private universities accepting SAT (e.g., Ashoka, Plaksha, some NID routes): 1200-1350 is typically sufficient.',
-      ]},
-      { type: 'h2', text: 'How to prepare (working plan)' },
-      { type: 'p', text: 'Khan Academy\'s free official prep plus the College Board question bank covers 90% of what you need. Take a full-length practice test weekly for the final six weeks. Most students reach their ceiling in 8-12 weeks of consistent prep — it does not need two years of your life like JEE does. Use our SAT Prep hub for section-wise resources, and the Profile Scorer to see where you stand.' },
-      { type: 'callout', text: 'Scholarships: many US universities auto-consider admitted internationals for aid; a 1500+ dramatically expands need-based options. The SAT is not just an exam — it is a scholarship instrument.' },
-    ],
-  },
-  {
-    slug: 'scholarships-indian-students-fully-funded',
-    title: 'Fully Funded Scholarships Indian Students Actually Win (2026 List)',
-    excerpt: 'Real scholarships with real Indian winners: fully funded undergrad routes, need-based aid at top universities, and the applications that actually matter.',
-    category: 'Guides',
-    tags: ['scholarships', 'financial aid', 'fully funded', 'study abroad'],
-    readMinutes: 9,
-    updated: '2026-12-10',
-    author: 'Admitiy Research Team',
-    featured: false,
-    content: [
-      { type: 'p', text: 'Most "scholarship websites" list dead or fake programs. This list covers programs with genuine, recent Indian winners — and how the selection actually works.' },
-      { type: 'h2', text: 'Need-based aid at US universities' },
-      { type: 'p', text: 'The biggest source of full funding is not a scholarship application at all: a handful of US universities (Harvard, Yale, Princeton, MIT, Amherst) meet 100% of demonstrated financial need for internationals. A family earning under ~₹30 lakh often pays close to nothing. The "scholarship application" is simply your admission application plus financial forms (CSS Profile).' },
-      { type: 'h2', text: 'Named programs with Indian winners' },
-      { type: 'list', items: [
-        'Rhodes, Gates Cambridge, Chevening — postgrad, fully funded, extremely competitive.',
-        'K.C. Mahindra Loans & Scholarships, Inlaks Foundation — part-funding for outstanding students.',
-        'University-specific: Duke Karsh, NYU Abu Dhabi (fully funded for admitted students), Yale-NUS legacy awards.',
-        'National: INSPIRE (STEM research), KVPY-legacy routes, and state-level merit schemes.',
-      ]},
-      { type: 'callout', text: 'Warning sign: any "scholarship" asking for an application fee is a business, not a scholarship. Track deadlines in our Scholarship Finder — we list only verified programs with working links.' },
     ],
   },
   {
@@ -688,36 +641,34 @@ export const BLOG_POSTS: BlogPost[] = [
   },
   {
     slug: 'how-to-get-scholarship-us-undergrad',
-    title: 'How to Get a Full Scholarship to US Universities From India (Step-by-Step)',
-    excerpt: 'Need-blind universities, CSS Profile strategy, essay angles that win aid, and the timeline from Class 10 — the actual mechanics of getting funded.',
+    title: 'US financial aid for Indian undergraduates at Harvard and Yale',
+    excerpt: 'What need-blind admission means, how colleges calculate your family contribution and what to do if a CSS Profile fee is unaffordable.',
     category: 'Abroad',
-    tags: ['full scholarship', 'need blind', 'financial aid', 'US universities', 'CSS profile'],
-    readMinutes: 10,
+    tags: ['US scholarships for Indian students', 'need-blind admission', 'financial aid for international students', 'Harvard CSS Profile', 'Yale financial aid'],
+    readMinutes: 2,
     updated: '2026-12-26',
-    author: 'Admitiy Research Team',
-    featured: false,
+    author: 'Admitiy Editorial Team',
+    sources: [
+      { label: 'Yale · International students', url: 'https://admissions.yale.edu/international' },
+      { label: 'Harvard · How aid works', url: 'https://college.harvard.edu/financial-aid/how-aid-works' },
+      { label: 'Harvard · Prospective student aid forms', url: 'https://college.harvard.edu/financial-aid/apply-financial-aid/prospective-students' },
+    ],
     content: [
-      { type: 'p', text: 'Every year, a handful of Indian students get admitted to US universities that cost their families nothing — full rides worth ₹3 crore. This is not luck. It follows a specific strategy most students start far too late.' },
-      { type: 'h2', text: 'The two funding routes' },
+      { type: 'h2', text: 'Separate admission from the bill' },
+      { type: 'p', text: 'Yale describes its admissions process as need-blind for international applicants. That means your ability to pay does not determine the admission decision. It also commits to covering the full financial need it calculates. The second promise concerns the cost after admission.' },
+      { type: 'p', text: 'Suppose a college estimates your annual costs at 90 units and your family contribution at 12. Meeting full need would cover the remaining 78. If your family can manage only 6, you still have a gap. Contact the aid office to discuss the difference before committing.' },
+      { type: 'h2', text: 'Make an aid checklist for each college' },
       { type: 'list', items: [
-        'Need-based aid: universities assess your family\'s finances and fund the gap. The trick: only a handful of universities are need-blind for internationals (they admit you without checking finances) AND meet full need — MIT, Harvard, Yale, Princeton, Amherst. Apply to these; the aid is automatic if admitted.',
-        'Merit scholarships: awarded for exceptional profiles regardless of income — bigger at strong-but-not-famous universities (they use aid to attract talent). A 1550 SAT with depth can beat an affluent flat profile here.',
-      ]},
-      { type: 'h3', text: 'The timeline that wins' },
-      { type: 'list', items: [
-        'Class 10-11: build 2-3 deep activities with measurable impact; take the PSAT or a diagnostic SAT.',
-        'Class 11 summer: SAT prep — target 1500+ for serious need-aid consideration.',
-        'Class 12 early: finalize university list (mix need-blind full-need schools + merit-generous schools + one safety).',
-        'Deadlines: CSS Profile and financial aid forms go in WITH the application — missing the aid deadline forfeits the aid even if admitted.',
-      ]},
-      { type: 'h2', text: 'What the essay must do for aid' },
-      { type: 'p', text: 'For need-based admission, your story must show impact WITHIN your resources. Admissions committees funding students from India read hundreds of essays about winning competitions; they remember the student who built a water-filter program in her town with ₹0 budget, or taught himself AI on a secondhand laptop. Constraint-breeding-resourcefulness is the angle that wins both admission AND aid.' },
-      { type: 'callout', text: 'Biggest mistake: applying only to famous universities. The top 10 reject 95%+ of perfect applicants. The strategy that works: 4-5 need-blind full-need schools + 4-5 merit-generous schools + 1-2 sure admissions. Track all of it in the Admitiy Scholarship Finder.' },
+        'Confirm international eligibility and check whether applying for aid affects admission.',
+        'Record the admission and financial aid deadlines for your application round separately.',
+        'Check which forms and parent income records the school requests. Use the school’s designated secure submission process.',
+        'Review the offer for housing, insurance, travel and any expected earnings. Discuss changes in family circumstances with the aid office.',
+      ] },
+      { type: 'callout', text: 'Harvard offers alternative instructions for international applicants who cannot afford the CSS Profile fee or cannot make payment from their country. Follow the process on its prospective student page. Other colleges have their own procedures.' },
     ],
     faqs: [
-      { q: 'Can Indian students get full scholarships to US universities?', a: 'Yes. Universities like MIT, Harvard, Yale, and Princeton are need-blind for international students and meet 100% of demonstrated financial need — admitted students from families under ~₹30 lakh often pay nothing. Merit scholarships at other universities are another route.' },
-      { q: 'What SAT score is needed for a full scholarship?', a: 'For need-based aid, 1500+ makes you competitive at full-need universities (though admission itself is holistic). For merit scholarships, 1550+ plus exceptional depth strengthens your case. Scores alone never guarantee aid — the whole profile does.' },
-      { q: 'Do I need to pay to apply for financial aid?', a: 'The CSS Profile (used by most private universities for aid) has a fee, but fee waivers are available for eligible students — ask your school counselor or the university directly. Many universities also waive application fees for internationals with need; always ask.' },
+      { q: 'What SAT score is needed for need-based aid?', a: 'There is no universal SAT cutoff for financial need. Review the college’s testing policy for admission and the financial aid office’s separate requirements. Merit awards can have their own criteria.' },
+      { q: 'Can one family income figure predict my award?', a: 'No. Harvard considers financial circumstances including assets. Ask for a school-specific assessment before assuming that all costs are covered.' },
     ],
   },
   {
@@ -756,3 +707,8 @@ export const BLOG_POSTS: BlogPost[] = [
     ],
   },
 ]
+
+export const BLOG_POSTS: BlogPost[] = [...guides, ...archive].map(post => {
+  const words = post.content.map(b => b.text ?? b.items?.join(' ')).join(' ').trim().split(/\s+/).length
+  return { ...post, readMinutes: Math.max(1, Math.ceil(words / 200)) }
+})

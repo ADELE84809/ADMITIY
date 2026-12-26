@@ -5,7 +5,6 @@ import {
   ChevronRight, ChevronLeft, CheckCircle2, AlertCircle, TrendingUp,
   Target, Zap, Lightbulb, ArrowRight, RefreshCw, Star,
 } from 'lucide-react'
-import { supabase } from '../lib/supabase'
 import { saveStudentProfile, type StudentProfile as AiProfile } from '../lib/ai'
 import AiInsight from '../components/AiInsight'
 
@@ -53,8 +52,10 @@ const initialData: ProfileData = {
 export default function ProfileScorer() {
   const [step, setStep] = useState(0)
   const [data, setData] = useState<ProfileData>(initialData)
+  const [saving, setSaving] = useState(false)
+  const [saveError, setSaveError] = useState('')
   const [showResults, setShowResults] = useState(false)
-  const { userId, addNotification } = useOutletContext<OutletContext>()
+  const { addNotification } = useOutletContext<OutletContext>()
 
   const update = (field: keyof ProfileData, value: unknown) => setData(prev => ({ ...prev, [field]: value }))
 
@@ -87,14 +88,23 @@ export default function ProfileScorer() {
   )
 
   const handleComplete = async () => {
-    setShowResults(true)
+    if (!data.testOptional) {
+      const valid = (input: string, min: number, max: number) => !input || (Number.isInteger(Number(input)) && Number(input) >= min && Number(input) <= max)
+      if (!valid(data.satMath, 200, 800) || !valid(data.satReading, 200, 800) || Boolean(data.satMath) !== Boolean(data.satReading)
+        || !valid(data.actComposite, 1, 36)) {
+        setSaveError('Check Testing. Enter both SAT sections (200–800 each) or leave both blank. ACT scores range from 1 to 36.')
+        return
+      }
+    }
+    setSaving(true)
+    setSaveError('')
     const profileData: AiProfile = {
       gpa: data.gpa,
       gpa_scale: data.gpaScale,
       class_rank: data.classRank,
-      sat_math: data.satMath ? parseInt(data.satMath) : null,
-      sat_reading: data.satReading ? parseInt(data.satReading) : null,
-      act_composite: data.actComposite ? parseInt(data.actComposite) : null,
+      sat_math: !data.testOptional && data.satMath ? parseInt(data.satMath) : null,
+      sat_reading: !data.testOptional && data.satReading ? parseInt(data.satReading) : null,
+      act_composite: !data.testOptional && data.actComposite ? parseInt(data.actComposite) : null,
       test_optional: data.testOptional,
       ap_courses: data.apCourses,
       ib_courses: data.ibCourses,
@@ -104,21 +114,24 @@ export default function ProfileScorer() {
       honors: data.honors,
       essay_progress: data.essayProgress,
     }
-    await saveStudentProfile(profileData).catch(() => {})
-    await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle().then(async ({ data: prog }) => {
-      if (prog) {
-        const p = prog as { xp: number; badges: string[] }
-        const newBadges = [...p.badges]
-        if (!newBadges.includes('explorer')) newBadges.push('explorer')
-        await supabase.from('user_progress').update({ xp: p.xp + 150, badges: newBadges }).eq('user_id', userId)
-      }
-    })
+    try {
+      await saveStudentProfile(profileData)
+    } catch {
+      setSaveError('Profile could not be saved.')
+      setShowResults(true)
+      return
+    } finally {
+      setSaving(false)
+    }
+    setShowResults(true)
     await addNotification('Profile Scored!', `Your profile scored ${overallScore}/100. Check your results for personalized tips.`, 'achievement', '/profile-scorer')
-    setStep(5)
   }
 
   if (showResults || step === 5) {
-    return <Results data={data} scores={scores} overall={overallScore} onReset={() => { setShowResults(false); setStep(0); setData(initialData) }} />
+    return <>
+      {saveError && <button className="btn-secondary m-4" onClick={() => setShowResults(false)}>Back to your entries and retry saving</button>}
+      <Results saved={!saveError} data={data} scores={scores} overall={overallScore} onReset={() => { setShowResults(false); setStep(0); setSaveError(''); setData(initialData) }} />
+    </>
   }
 
   return (
@@ -297,12 +310,13 @@ export default function ProfileScorer() {
         <button onClick={() => setStep(Math.max(0, step - 1))} disabled={step === 0} className="btn-secondary disabled:opacity-40 disabled:cursor-not-allowed">
           <ChevronLeft className="w-4 h-4 inline mr-1" /> Back
         </button>
+        {saveError && <p role="alert" className="text-sm text-red-700">{saveError}</p>}
         {step < 4 ? (
           <button onClick={() => setStep(Math.min(4, step + 1))} className="btn-primary">
             Next <ChevronRight className="w-4 h-4 inline ml-1" />
           </button>
         ) : (
-          <button onClick={handleComplete} className="btn-accent">
+          <button disabled={saving} onClick={handleComplete} className="btn-accent">
             <BarChart3 className="w-4 h-4 inline mr-1" /> Calculate My Score
           </button>
         )}
@@ -421,7 +435,7 @@ function computeScores(data: ProfileData) {
 }
 
 // ===== RESULTS COMPONENT =====
-function Results({ data, scores, overall, onReset }: { data: ProfileData; scores: { academics: number; testing: number; activities: number; honors: number; essays: number }; overall: number; onReset: () => void }) {
+function Results({ saved, data, scores, overall, onReset }: { saved: boolean; data: ProfileData; scores: { academics: number; testing: number; activities: number; honors: number; essays: number }; overall: number; onReset: () => void }) {
   const categoryLabels = [
     { key: 'academics', label: 'Academics', icon: GraduationCap, score: scores.academics, weight: '30%' },
     { key: 'testing', label: 'Test Scores', icon: BookOpen, score: scores.testing, weight: '20%' },
@@ -494,7 +508,8 @@ function Results({ data, scores, overall, onReset }: { data: ProfileData; scores
 
       {/* AI Profile Analysis */}
       <div className="mb-5">
-        <AiInsight type="profile_analysis" title="AI Profile Analysis" />
+        {saved ? <AiInsight type="profile_analysis" title="AI Profile Analysis" /> :
+          <p role="alert">This score was calculated locally. Your profile was not saved. AI feedback is unavailable until you save it.</p>}
       </div>
 
       {/* Recommendations */}

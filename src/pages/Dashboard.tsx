@@ -34,7 +34,7 @@ export default function Dashboard() {
   const { addNotification, userId } = useOutletContext<OutletContext>()
 
   const loadProgress = useCallback(async () => {
-    const { data } = await supabase
+    const { data, error } = await supabase
       .from('user_progress')
       .select('*')
       .eq('user_id', userId)
@@ -59,14 +59,15 @@ export default function Dashboard() {
           await addNotification('Achievement Unlocked!', 'You reached a 7-day streak! Keep it up!', 'achievement')
         }
       }
-    } else {
+    } else if (!error) {
       const today = new Date().toISOString().split('T')[0]
       const { data: newProgress } = await supabase.from('user_progress').insert({
+        user_id: userId,
         streak_days: 1,
         last_active_date: today,
       }).select().single()
       if (newProgress) setProgress(newProgress as UserProgress)
-      await addNotification('Welcome to Admitiy!', 'Start exploring universities and building your roadmap to college success.', 'info', '/universities')
+      if (newProgress) await addNotification('Welcome to Admitiy!', 'Start exploring universities and building your roadmap to college success.', 'info', '/universities')
     }
     setLoading(false)
   }, [userId, addNotification])
@@ -95,6 +96,7 @@ export default function Dashboard() {
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      {!progress && <p role="alert" className="mb-4 text-sm text-amber-800">Progress is unavailable. Totals below are placeholders. <button className="underline" onClick={loadProgress}>Retry</button></p>}
       {/* Hero Welcome */}
       <div className="gradient-hero rounded-2xl p-6 sm:p-8 text-white mb-6 relative overflow-hidden">
         <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -translate-y-32 translate-x-32" />

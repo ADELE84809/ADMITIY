@@ -70,12 +70,15 @@ export default function App() {
 
   const unreadCount = notifications.filter(n => !n.is_read).length
 
-  const handleSignOut = () => {
-    signOut()
+  const [logoutError, setLogoutError] = useState(false)
+  const handleSignOut = async () => {
+    setLogoutError(false)
+    try { await signOut() } catch { setLogoutError(true) }
   }
 
   return (
     <div className="min-h-screen bg-neutral-50 flex">
+      {logoutError && <p role="alert" className="fixed top-4 right-4 z-50 rounded-lg bg-white shadow p-4 text-error-700">Sign out failed. Check your connection and retry.</p>}
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col fixed inset-y-0 left-0 bg-white border-r border-neutral-200 z-30">
         <div className="flex items-center gap-2.5 px-6 py-5 border-b border-neutral-200">
@@ -182,16 +185,16 @@ export default function App() {
       <div className="flex-1 lg:ml-64 pt-16 lg:pt-0">
         {/* Desktop Top Bar */}
         <header className="hidden lg:flex items-center justify-between px-8 py-4 bg-white border-b border-neutral-200 sticky top-0 z-20">
-          <div className="relative w-96">
+          <form className="relative w-96" role="search" action="/universities">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
             <input
               type="text"
-              placeholder="Search universities, scholarships, programs..."
+              name="q" aria-label="Search universities" placeholder="Search universities and press Enter"
               value={searchQuery}
               onChange={e => setSearchQuery(e.target.value)}
               className="w-full pl-10 pr-4 py-2 text-sm bg-neutral-50 border border-neutral-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 focus:bg-white transition-all"
             />
-          </div>
+          </form>
           <div className="flex items-center gap-4">
             <NotificationBell
               notifications={notifications}

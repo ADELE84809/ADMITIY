@@ -1,27 +1,30 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import './index.css'
 import App from './App'
+import { setSeo } from './lib/seo'
 import Auth from './pages/Auth'
 import Blog from './pages/Blog'
 import BlogPost from './pages/BlogPost'
 import { AuthProvider, useAuth } from './lib/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
-import Dashboard from './pages/Dashboard'
-import Universities from './pages/Universities'
-import UniversityDetail from './pages/UniversityDetail'
-import ApplicationSimulator from './pages/ApplicationSimulator'
-import SatPrep from './pages/SatPrep'
-import Roadmaps from './pages/Roadmaps'
-import Extracurriculars from './pages/Extracurriculars'
-import Scholarships from './pages/Scholarships'
-import Research from './pages/Research'
-import ProfileScorer from './pages/ProfileScorer'
 import NotFound from './pages/NotFound'
 
+const Dashboard = React.lazy(() => import('./pages/Dashboard'))
+const Universities = React.lazy(() => import('./pages/Universities'))
+const UniversityDetail = React.lazy(() => import('./pages/UniversityDetail'))
+const ApplicationSimulator = React.lazy(() => import('./pages/ApplicationSimulator'))
+const SatPrep = React.lazy(() => import('./pages/SatPrep'))
+const Roadmaps = React.lazy(() => import('./pages/Roadmaps'))
+const Extracurriculars = React.lazy(() => import('./pages/Extracurriculars'))
+const Scholarships = React.lazy(() => import('./pages/Scholarships'))
+const Research = React.lazy(() => import('./pages/Research'))
+const ProfileScorer = React.lazy(() => import('./pages/ProfileScorer'))
+
 function AuthGate() {
-  const { user, loading } = useAuth()
+  const { user, loading, recovering } = useAuth()
+  const { pathname } = useLocation()
 
   if (loading) {
     return (
@@ -31,13 +34,15 @@ function AuthGate() {
     )
   }
 
-  if (!user) {
+  if (!user || recovering || pathname === '/reset-password') {
     return <Auth />
   }
 
   return (
     <Routes>
-      <Route path="/" element={<App />}>
+      <Route path="/signup" element={<Navigate to="/" replace />} />
+      <Route path="/signin" element={<Navigate to="/" replace />} />
+      <Route path="/" element={<App key={user.id} />}>
         <Route index element={<Dashboard />} />
         <Route path="universities" element={<Universities />} />
         <Route path="universities/:id" element={<UniversityDetail />} />
@@ -56,6 +61,11 @@ function AuthGate() {
 
 // Public routes (blog) must be crawlable without sign-in; everything else sits behind AuthGate.
 function PublicRoutes() {
+  const { pathname } = useLocation()
+  React.useEffect(() => {
+    setSeo(pathname.replace(/\/+$/, '') || '/')
+    window.scrollTo(0, 0)
+  }, [pathname])
   return (
     <Routes>
       <Route path="/blog" element={<Blog />} />
@@ -70,7 +80,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     <ErrorBoundary>
       <AuthProvider>
         <BrowserRouter>
-          <PublicRoutes />
+          <React.Suspense fallback={<p role="status" className="p-6">Loading…</p>}><PublicRoutes /></React.Suspense>
         </BrowserRouter>
       </AuthProvider>
     </ErrorBoundary>
