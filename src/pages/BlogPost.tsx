@@ -2,7 +2,7 @@ import { useEffect } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Calendar, Share2 } from 'lucide-react'
 import { BLOG_POSTS } from '../data/blogPosts'
-import { setSeo, articleJsonLd } from '../lib/seo'
+import { setSeo, articleJsonLd, faqJsonLd } from '../lib/seo'
 
 export default function BlogPost() {
   const { slug } = useParams()
@@ -10,13 +10,26 @@ export default function BlogPost() {
 
   useEffect(() => {
     if (post) {
+      const jsonLds: object[] = [articleJsonLd({ title: post.title, description: post.excerpt, path: `/blog/${post.slug}`, updated: post.updated, author: post.author })]
+      if (post.faqs && post.faqs.length > 0) jsonLds.push(faqJsonLd(post.faqs))
       setSeo({
         title: `${post.title} | Admitiy Blog`,
         description: post.excerpt,
         path: `/blog/${post.slug}`,
         type: 'article',
-        jsonLd: articleJsonLd({ title: post.title, description: post.excerpt, path: `/blog/${post.slug}`, updated: post.updated, author: post.author }),
+        jsonLd: jsonLds[0],
       })
+      // Additional JSON-LD blocks (FAQ) appended separately
+      if (jsonLds[1]) {
+        let el = document.getElementById('seo-jsonld-faq') as HTMLScriptElement | null
+        if (!el) {
+          el = document.createElement('script')
+          el.id = 'seo-jsonld-faq'
+          el.type = 'application/ld+json'
+          document.head.appendChild(el)
+        }
+        el.textContent = JSON.stringify(jsonLds[1])
+      }
     }
   }, [post])
 
@@ -89,6 +102,23 @@ export default function BlogPost() {
             }
           })}
         </div>
+
+        {post.faqs && post.faqs.length > 0 && (
+          <section className="mt-10">
+            <h2 className="text-2xl font-bold text-neutral-900 tracking-tight mb-4">Frequently Asked Questions</h2>
+            <div className="space-y-3">
+              {post.faqs.map((f, i) => (
+                <details key={i} className="card p-4 group">
+                  <summary className="font-semibold text-neutral-800 text-sm cursor-pointer list-none flex items-center justify-between gap-3">
+                    {f.q}
+                    <span className="text-neutral-400 group-open:rotate-45 transition-transform text-lg leading-none">+</span>
+                  </summary>
+                  <p className="text-sm text-neutral-600 leading-relaxed mt-3">{f.a}</p>
+                </details>
+              ))}
+            </div>
+          </section>
+        )}
 
         <div className="mt-10 pt-6 border-t border-neutral-100 flex items-center justify-between flex-wrap gap-3">
           <div className="flex flex-wrap gap-1.5">
