@@ -1,6 +1,8 @@
 import { BLOG_POSTS } from '../data/blogPosts'
 
 export const site = 'https://admitiy.com'
+const shareImage = site + '/admitiy-share-v1.png'
+const shareAlt = 'Admitiy graduation cap and wordmark'
 const description = 'Compare universities, plan SAT preparation, explore scholarships and practise college applications. Read admissions guides for India and studying abroad.'
 const topics = ['college admissions planning', 'Indian students studying abroad', 'SAT registration dates', 'JEE counselling', 'undergraduate scholarships', 'Common App essays']
 
@@ -23,7 +25,8 @@ export function metadata(path: string) {
       description: summary, keywords, articleSection: post.category,
       datePublished: post.published ?? post.updated, dateModified: post.updated,
       author: { '@type': 'Organization', name: post.author },
-      publisher: { '@type': 'Organization', name: 'Admitiy', url: site },
+      publisher: { '@type': 'Organization', name: 'Admitiy', url: site, logo: site + '/apple-touch-icon.png' },
+      image: shareImage,
       mainEntityOfPage: url, citation: post.sources?.map(s => s.url),
     })
     if (post.faqs?.length) schema.push({
@@ -39,11 +42,14 @@ export function metadata(path: string) {
     names: {
       description: summary, keywords: keywords.join(', '),
       robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
-      'twitter:card': 'summary', 'twitter:title': title, 'twitter:description': summary,
+      'twitter:card': 'summary_large_image', 'twitter:title': title, 'twitter:description': summary,
+      'twitter:image': shareImage, 'twitter:image:alt': shareAlt,
     },
     properties: {
       'og:title': title, 'og:type': post ? 'article' : 'website', 'og:description': summary,
-      'og:site_name': 'Admitiy', 'og:url': url,
+      'og:site_name': 'Admitiy', 'og:url': indexable ? url : site + '/',
+      'og:image': shareImage, 'og:image:secure_url': shareImage, 'og:image:type': 'image/png',
+      'og:image:width': '1200', 'og:image:height': '630', 'og:image:alt': shareAlt,
     },
   }
 }

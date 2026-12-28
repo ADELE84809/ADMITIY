@@ -13,6 +13,18 @@ export const pages = [
 ]
 export { site }
 
+export function staticShareTags(path: string, title: string, summary: string) {
+  const { names, properties } = metadata(path)
+  const og = { ...properties, 'og:url': site + path, 'og:title': title, 'og:description': summary }
+  const twitter = { ...names, 'twitter:title': title, 'twitter:description': summary }
+  return renderToStaticMarkup(<>
+    {Object.entries(og).map(([property, content]) => <meta key={property} property={property} content={content} />)}
+    {Object.entries(twitter).filter(([key]) => key.startsWith('twitter:')).map(([name, content]) =>
+      <meta key={name} name={name} content={content} />)}
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  </>)
+}
+
 export function render(path: string) {
   const { title, canonical, names, properties, schema } = metadata(path)
   const head = renderToStaticMarkup(<>
