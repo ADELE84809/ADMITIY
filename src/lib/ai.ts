@@ -39,44 +39,28 @@ export type InsightType =
   | 'opportunity_explanation'
   | 'roadmap_suggestions'
 
-let cachedProfile: StudentProfile | null = null
-
+// Always read the current account. Profiles must never leak between sessions.
 export async function getStudentProfile(): Promise<StudentProfile | null> {
-  if (cachedProfile) return cachedProfile
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return null
-  const { data } = await supabase
-    .from('student_profiles')
-    .select('*')
-    .eq('user_id', user.id)
-    .maybeSingle()
-  if (data) {
-    cachedProfile = data as StudentProfile
-    return cachedProfile
-  }
-  return null
+  if (!user) throw new Error('Sign in to see insights')
+  const { data, error } = await supabase.from('student_profiles')
+    .select('*').eq('user_id', user.id).maybeSingle()
+  if (error) throw error
+  return data
 }
 
 export async function saveStudentProfile(profile: StudentProfile): Promise<void> {
   const { data: { user } } = await supabase.auth.getUser()
-  if (!user) return
-  const { data: existing } = await supabase
-    .from('student_profiles')
-    .select('id')
-    .eq('user_id', user.id)
-    .maybeSingle()
-  if (existing) {
-    await supabase.from('student_profiles').update({
-      ...profile,
-      updated_at: new Date().toISOString(),
-    }).eq('user_id', user.id)
-  } else {
-    await supabase.from('student_profiles').insert({
-      user_id: user.id,
-      ...profile,
-    })
-  }
-  cachedProfile = null
+  if (!user) throw new Error('Sign in to save your profile')
+  const { data, error } = await supabase.from('student_profiles')
+    .select('id').eq('user_id', user.id).maybeSingle()
+  if (error) throw error
+  const table = supabase.from('student_profiles')
+  const write = data
+    ? table.update({ ...profile, updated_at: new Date().toISOString() }).eq('user_id', user.id)
+    : table.insert({ ...profile, user_id: user.id })
+  const result = await write.select('id').single()
+  if (result.error) throw result.error
 }
 
 export async function fetchAiInsight(
@@ -86,38 +70,25 @@ export async function fetchAiInsight(
 ): Promise<AiInsightData | null> {
   if (!profile) return null
 
-  const apiUrl = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/gemini-insights`
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json',
-  }
-  const { data: sessionData } = await supabase.auth.getSession()
-  const session = sessionData?.session
-  if (session?.access_token) {
-    headers['Authorization'] = `Bearer ${session.access_token}`
-  } else {
-    const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY
-    if (anonKey) headers['Authorization'] = `Bearer ${anonKey}`
-  }
-
   try {
-    const response = await fetch(apiUrl, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ type, profile, ...contextData }),
+    const { data: { session } } = await supabase.auth.getSession()
+    if (!session) return null
+    const { data, error } = await supabase.functions.invoke('gemini-insights', {
+      headers: { Authorization: 'Bearer ' + session.access_token },
+      body: { ...contextData, type, profile },
+      timeout: 35000,
     })
-
-    if (!response.ok) return null
-
-    const data = await response.json()
-    if (data?.error) return null
-    if (!data || typeof data.whyMatch !== 'string') return null
+    if (error || !data || typeof data.whyMatch !== 'string') return null
+    for (const field of ['strengths', 'gaps', 'nextSteps', 'thingsToVerify']) {
+      if (!Array.isArray(data[field]) || !data[field].every((v: unknown) => typeof v === 'string')) return null
+    }
 
     return {
       whyMatch: data.whyMatch,
-      strengths: Array.isArray(data.strengths) ? data.strengths : [],
-      gaps: Array.isArray(data.gaps) ? data.gaps : [],
-      nextSteps: Array.isArray(data.nextSteps) ? data.nextSteps : [],
-      thingsToVerify: Array.isArray(data.thingsToVerify) ? data.thingsToVerify : [],
+      strengths: data.strengths,
+      gaps: data.gaps,
+      nextSteps: data.nextSteps,
+      thingsToVerify: data.thingsToVerify,
       confidence: ['high', 'medium', 'low'].includes(data.confidence) ? data.confidence : 'low',
     }
   } catch {

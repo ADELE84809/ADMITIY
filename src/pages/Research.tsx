@@ -1,3 +1,4 @@
+import { deadlineState } from '../data/admissions'
 import { useState, useEffect, useMemo } from 'react'
 import {
   Microscope, Search, ExternalLink, MapPin, Clock, DollarSign,
@@ -71,7 +72,7 @@ export default function Research() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Research Opportunities</h1>
-        <p className="text-neutral-600 text-sm">Explore {opportunities.length} verified research programs for high school students with real data on selectivity, outcomes, and prestige.</p>
+        <p className="text-neutral-600 text-sm">Explore {opportunities.length} research listings. Check each programme’s eligibility and application cycle.</p>
       </div>
 
       <div className="card p-4 mb-6 bg-gradient-to-br from-primary-50 to-accent-50 border-primary-100">
@@ -82,9 +83,7 @@ export default function Research() {
           <div>
             <h3 className="font-semibold text-neutral-800 text-sm mb-1">Why Research Matters</h3>
             <p className="text-xs text-neutral-600 leading-relaxed">
-              Research experience is one of the strongest extracurricular signals for selective colleges. Students who
-              participate in prestigious programs like RSI, SSP, or Simons have significantly higher admission rates at
-              top universities. Published research or ISEF presentations are major differentiators.
+              Compare mentorship, weekly time, fees and what you can actually learn. Ask who will review your work and whether you can share the results.
             </p>
           </div>
         </div>
@@ -206,7 +205,7 @@ export default function Research() {
                   <div className="flex items-center justify-between flex-wrap gap-2 pt-2 border-t border-neutral-100">
                     {o.application_deadline && (
                       <p className="text-xs text-error-600 font-medium flex items-center gap-1">
-                        <Clock className="w-3.5 h-3.5" /> Deadline: {o.application_deadline}
+                        <Clock className="w-3.5 h-3.5" /> {o.application_deadline} · {deadlineState(o.application_deadline)}
                       </p>
                     )}
                     <a

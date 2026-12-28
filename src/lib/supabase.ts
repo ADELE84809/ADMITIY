@@ -1,19 +1,23 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY as string
-
-export const isSupabaseConfigured = Boolean(supabaseUrl && supabaseAnonKey)
-
-if (!isSupabaseConfigured) {
-  console.error('Missing Supabase environment variables. Check that VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY are set.')
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+function validProjectUrl(value: string) {
+  try {
+    const url = new URL(value)
+    return !url.username && !url.password && !url.search && !url.hash && url.pathname === '/' &&
+      (url.protocol === 'https:' || (url.protocol === 'http:' && ['localhost', '127.0.0.1'].includes(url.hostname)))
+  } catch {
+    return false
+  }
 }
+export const isSupabaseConfigured = Boolean(supabaseAnonKey && validProjectUrl(supabaseUrl))
 
-export const supabase = createClient(supabaseUrl || 'https://placeholder.supabase.co', supabaseAnonKey || 'placeholder-key', {
+export const supabase = createClient(isSupabaseConfigured ? supabaseUrl : 'https://placeholder.invalid', isSupabaseConfigured ? supabaseAnonKey : 'placeholder-key', {
   auth: {
     persistSession: true,
     autoRefreshToken: true,
-    detectSessionInUrl: true,
+    detectSessionInUrl: isSupabaseConfigured,
   },
 })
 

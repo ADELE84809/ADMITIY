@@ -5,8 +5,9 @@ import { supabase, type University } from '../lib/supabase'
 
 export default function Universities() {
   const [universities, setUniversities] = useState<University[]>([])
+  const [failed, setFailed] = useState(false)
   const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
   const [filterType, setFilterType] = useState('all')
   const [filterTag, setFilterTag] = useState('all')
   const [sortBy, setSortBy] = useState('ranking')
@@ -15,7 +16,7 @@ export default function Universities() {
     async function load() {
       const { data, error } = await supabase.from('universities').select('*').order('ranking', { ascending: true })
       if (error) {
-        console.error('Error loading universities:', error)
+        setFailed(true)
       }
       if (data) setUniversities(data as University[])
       setLoading(false)
@@ -39,10 +40,10 @@ export default function Universities() {
       const matchTag = filterTag === 'all' || u.tags?.includes(filterTag)
       return matchSearch && matchType && matchTag
     })
-    if (sortBy === 'ranking') result = result.sort((a, b) => (a.ranking || 999) - (b.ranking || 999))
-    if (sortBy === 'acceptance') result = result.sort((a, b) => (a.acceptance_rate || 1) - (b.acceptance_rate || 1))
+    if (sortBy === 'ranking') result = result.sort((a, b) => (a.ranking ?? Infinity) - (b.ranking ?? Infinity))
+    if (sortBy === 'acceptance') result = result.sort((a, b) => (a.acceptance_rate ?? Infinity) - (b.acceptance_rate ?? Infinity))
     if (sortBy === 'name') result = result.sort((a, b) => a.name.localeCompare(b.name))
-    if (sortBy === 'tuition') result = result.sort((a, b) => (a.tuition || 999999) - (b.tuition || 999999))
+    if (sortBy === 'tuition') result = result.sort((a, b) => (a.tuition ?? Infinity) - (b.tuition ?? Infinity))
     return result
   }, [universities, search, filterType, filterTag, sortBy])
 
@@ -61,7 +62,8 @@ export default function Universities() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Universities</h1>
-        <p className="text-neutral-600 text-sm">Browse {universities.length} universities with real admissions data. Click any university for a detailed profile.</p>
+        <p className="text-neutral-600 text-sm">Browse {universities.length} universities. Figures may come from earlier admissions cycles.</p>
+        {failed && <p role="alert">Could not load the directory. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
       </div>
 
       {/* Verification Notice */}
@@ -160,7 +162,7 @@ export default function Universities() {
                     <TrendingUp className="w-3.5 h-3.5 text-neutral-400" />
                     <div>
                       <p className="text-xs text-neutral-400">Accept Rate</p>
-                      <p className="text-xs font-semibold text-neutral-700">{uni.acceptance_rate ? (uni.acceptance_rate * 100).toFixed(1) + '%' : 'Check site'}</p>
+                      <p className="text-xs font-semibold text-neutral-700">{uni.acceptance_rate != null ? (uni.acceptance_rate * 100).toFixed(1) + '%' : 'Check site'}</p>
                     </div>
                   </div>
                   <div className="flex items-center gap-1.5">

@@ -113,6 +113,7 @@ const aiTemplates = [
 export default function Roadmaps() {
   const [roadmaps, setRoadmaps] = useState<Roadmap[]>([])
   const [tasks, setTasks] = useState<Record<string, RoadmapTask[]>>({})
+  const [failure, setFailure] = useState('')
   const [loading, setLoading] = useState(true)
   const [showCreate, setShowCreate] = useState(false)
   const [showAI, setShowAI] = useState(false)
@@ -142,11 +143,14 @@ export default function Roadmaps() {
 
   const createRoadmap = async () => {
     if (!newTitle.trim()) return
+    setFailure('')
     const { data } = await supabase.from('roadmaps').insert({
+      user_id: userId,
       title: newTitle,
       description: newDesc,
       target_grade: newGrade,
     }).select().single()
+    if (!data) return setFailure('Could not save. Please retry.')
 
     if (data) {
       setRoadmaps(prev => [data as Roadmap, ...prev])
@@ -170,13 +174,16 @@ export default function Roadmaps() {
   }
 
   const createAIRoadmap = async (template: typeof aiTemplates[0]) => {
+    setFailure('')
     const { data } = await supabase.from('roadmaps').insert({
+      user_id: userId,
       title: template.name,
       description: template.description,
       target_grade: template.grade,
       focus_areas: template.focus,
-      ai_generated: true,
+      ai_generated: false,
     }).select().single()
+    if (!data) return setFailure('Could not save. Please retry.')
 
     if (data) {
       const taskInserts = template.tasks.map((t, i) => ({
@@ -192,7 +199,8 @@ export default function Roadmaps() {
       setTasks(prev => ({ ...prev, [data.id]: (insertedTasks || []) as RoadmapTask[] }))
       setShowAI(false)
       setExpandedRoadmap(data.id)
-      await addNotification('AI Roadmap Created!', `"${template.name}" with ${template.tasks.length} tasks is ready.`, 'success', '/roadmaps')
+      if (!insertedTasks) return setFailure('Roadmap saved, but the tasks could not be added. You can add them manually.')
+      await addNotification('Roadmap Created!', `"${template.name}" with ${template.tasks.length} tasks is ready.`, 'success', '/roadmaps')
 
       const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
       if (progress) {
@@ -218,6 +226,7 @@ export default function Roadmaps() {
       xp_reward: 10,
       sort_order: (tasks[roadmapId]?.length || 0),
     }).select().single()
+    if (!data) return setFailure('Could not save. Please retry.')
 
     if (data) {
       setTasks(prev => ({ ...prev, [roadmapId]: [...(prev[roadmapId] || []), data as RoadmapTask] }))
@@ -226,43 +235,46 @@ export default function Roadmaps() {
 
   const toggleTask = async (roadmapId: string, task: RoadmapTask) => {
     const newCompleted = !task.completed
-    await supabase.from('roadmap_tasks').update({
+    setFailure('')
+    const { error } = await supabase.from('roadmap_tasks').update({
       completed: newCompleted,
       completed_at: newCompleted ? new Date().toISOString() : null,
-    }).eq('id', task.id)
+    }).eq('id', task.id).eq('completed', task.completed).select('id').single()
+    if (error) return setFailure('Could not update the task. Refresh and try again.')
 
     setTasks(prev => ({
       ...prev,
       [roadmapId]: prev[roadmapId].map(t => t.id === task.id ? { ...t, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null } : t),
     }))
 
-    if (newCompleted) {
-      const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
-      if (progress) {
-        const p = progress as { xp: number; completed_tasks: number; badges: string[] }
-        const newCount = p.completed_tasks + 1
-        const newBadges = [...p.badges]
-        if (newCount === 10 && !newBadges.includes('scholar')) {
-          newBadges.push('scholar')
-          await addNotification('Achievement Unlocked!', 'You completed 10 tasks! Scholar badge earned.', 'achievement')
-        }
-        await supabase.from('user_progress').update({
-          xp: p.xp + task.xp_reward,
-          completed_tasks: newCount,
-          badges: newBadges,
-        }).eq('user_id', userId)
+    const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
+    if (progress) {
+      const p = progress as { xp: number; completed_tasks: number; badges: string[] }
+      const newCount = Math.max(0, p.completed_tasks + (newCompleted ? 1 : -1))
+      const newBadges = [...p.badges]
+      if (newCount === 10 && !newBadges.includes('scholar')) {
+        newBadges.push('scholar')
+        await addNotification('Achievement Unlocked!', 'You completed 10 tasks! Scholar badge earned.', 'achievement')
       }
-      await addNotification('Task Completed!', `"${task.title}" — +${task.xp_reward} XP earned!`, 'success')
+      await supabase.from('user_progress').update({
+        xp: Math.max(0, p.xp + (newCompleted ? 1 : -1) * task.xp_reward),
+        completed_tasks: newCount,
+        badges: newBadges,
+      }).eq('user_id', userId)
     }
+    if (newCompleted) await addNotification('Task Completed!', `"${task.title}" — +${task.xp_reward} XP earned!`, 'success')
   }
 
   const deleteRoadmap = async (id: string) => {
     if (!confirm('Delete this roadmap and all its tasks?')) return
-    await supabase.from('roadmaps').delete().eq('id', id)
+    setFailure('')
+    const { error } = await supabase.from('roadmaps').delete().eq('id', id).eq('user_id', userId).select('id').single()
+    if (error) return setFailure('Could not delete the roadmap. Please try again.')
     setRoadmaps(prev => prev.filter(r => r.id !== id))
     setTasks(prev => { const c = { ...prev }; delete c[id]; return c })
   }
 
+  const selected = roadmaps.find(r => r.id === expandedRoadmap)
   if (loading) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
@@ -277,11 +289,11 @@ export default function Roadmaps() {
       <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
         <div>
           <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Roadmaps</h1>
-          <p className="text-neutral-600 text-sm">Create custom roadmaps or use AI-generated templates to plan your college journey step by step.</p>
+          <p className="text-neutral-600 text-sm">Create custom roadmaps or use starter templates to plan your college journey step by step.</p>
         </div>
         <div className="flex gap-2">
           <button onClick={() => setShowAI(true)} className="btn-accent text-sm">
-            <Sparkles className="w-4 h-4 inline mr-1" /> AI Templates
+            <Sparkles className="w-4 h-4 inline mr-1" /> Starter Templates
           </button>
           <button onClick={() => setShowCreate(true)} className="btn-primary text-sm">
             <Plus className="w-4 h-4 inline mr-1" /> Custom Roadmap
@@ -289,6 +301,7 @@ export default function Roadmaps() {
         </div>
       </div>
 
+      {failure && <button role="alert" className="fixed inset-x-4 top-4 z-[60] bg-red-50 text-red-800 rounded-lg p-3" onClick={() => setFailure('')}>{failure} ×</button>}
       {/* Create Modal */}
       {showCreate && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowCreate(false)}>
@@ -316,12 +329,12 @@ export default function Roadmaps() {
         </div>
       )}
 
-      {/* AI Templates Modal */}
+      {/* Starter Templates Modal */}
       {showAI && (
         <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowAI(false)}>
           <div className="bg-white rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto animate-scale-in" onClick={e => e.stopPropagation()}>
             <h2 className="font-bold text-neutral-900 text-lg mb-1 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-accent-500" /> AI-Generated Roadmap Templates
+              <Sparkles className="w-5 h-5 text-accent-500" /> Starter Roadmap Templates
             </h2>
             <p className="text-sm text-neutral-500 mb-4">Pick a template and we'll create a roadmap with pre-filled tasks. You can customize it afterwards.</p>
             <div className="space-y-3">
@@ -348,7 +361,9 @@ export default function Roadmaps() {
 
       {/* AI Roadmap Suggestions */}
       <div className="mb-6">
-        <AiInsight type="roadmap_suggestions" title="AI Roadmap Suggestions" />
+        <AiInsight type="roadmap_suggestions" title="AI Roadmap Suggestions" contextData={selected ? {
+          existing_roadmap: { title: selected.title, tasks: (tasks[selected.id] ?? []).map(({ title, completed }) => ({ title, completed })) },
+        } : undefined} />
       </div>
 
       {/* Roadmaps List */}
@@ -356,10 +371,10 @@ export default function Roadmaps() {
         <div className="card p-12 text-center">
           <Map className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
           <p className="text-neutral-500 font-medium">No roadmaps yet</p>
-          <p className="text-sm text-neutral-400 mt-1 mb-4">Create a custom roadmap or use an AI template to get started</p>
+          <p className="text-sm text-neutral-400 mt-1 mb-4">Create a custom roadmap or use a starter template to get started</p>
           <div className="flex gap-2 justify-center">
             <button onClick={() => setShowAI(true)} className="btn-accent text-sm">
-              <Sparkles className="w-4 h-4 inline mr-1" /> Browse AI Templates
+              <Sparkles className="w-4 h-4 inline mr-1" /> Browse Starter Templates
             </button>
           </div>
         </div>

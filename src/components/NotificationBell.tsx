@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
-import { Bell, Check, CheckCheck, Info, AlertTriangle, Award, Clock, X } from 'lucide-react'
+import { Bell, Check, CheckCheck, Info, AlertTriangle, Award, Clock } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import type { Notification } from '../lib/supabase'
 
@@ -44,22 +44,27 @@ export default function NotificationBell({
   }, [])
 
   return (
-    <div className="relative" ref={ref}>
+    <div className="relative" ref={ref} onKeyDown={e => {
+      if (open && e.key === 'Escape') {
+        setOpen(false)
+        ref.current?.querySelector('button')?.focus()
+      }
+    }} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false) }}>
       <button
         onClick={() => setOpen(!open)}
         className="relative p-2.5 rounded-lg hover:bg-neutral-100 transition-all duration-200"
-        aria-label="Notifications"
+        aria-label="Notifications" aria-expanded={open}
       >
         <Bell className="w-5 h-5 text-neutral-600" />
         {unreadCount > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold text-white bg-error-500 rounded-full ring-2 ring-white animate-pulse">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] flex items-center justify-center text-[10px] font-bold text-white bg-error-500 rounded-full ring-2 ring-white">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {open && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-xl border border-neutral-200 shadow-xl z-50 animate-slide-down overflow-hidden">
+        <div className="fixed top-16 right-3 left-3 sm:left-auto sm:w-96 lg:absolute lg:top-full lg:right-0 lg:mt-2 bg-white rounded-xl border border-neutral-200 shadow-xl z-50 animate-slide-down overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-neutral-100">
             <h3 className="font-semibold text-neutral-900 text-sm">Notifications</h3>
             {unreadCount > 0 && (
@@ -73,12 +78,12 @@ export default function NotificationBell({
             )}
           </div>
 
-          <div className="max-h-96 overflow-y-auto">
+          <div className="max-h-[min(24rem,60dvh)] overflow-y-auto overscroll-contain">
             {notifications.length === 0 ? (
               <div className="px-4 py-12 text-center">
                 <Bell className="w-10 h-10 text-neutral-300 mx-auto mb-2" />
                 <p className="text-sm text-neutral-500">No notifications yet</p>
-                <p className="text-xs text-neutral-400 mt-1">We'll alert you about deadlines and achievements</p>
+                <p className="text-xs text-neutral-400 mt-1">Your updates will appear here.</p>
               </div>
             ) : (
               notifications.map(n => {
@@ -86,8 +91,7 @@ export default function NotificationBell({
                 return (
                   <div
                     key={n.id}
-                    className={`px-4 py-3 border-b border-neutral-50 hover:bg-neutral-50 transition-colors cursor-pointer ${!n.is_read ? 'bg-primary-50/40' : ''}`}
-                    onClick={() => onMarkAsRead(n.id)}
+                    className={`px-4 py-3 border-b border-neutral-50 hover:bg-neutral-50 transition-colors ${!n.is_read ? 'bg-primary-50/40' : ''}`}
                   >
                     <div className="flex gap-3">
                       <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${typeColors[n.type] || typeColors.info}`}>
@@ -99,8 +103,9 @@ export default function NotificationBell({
                           {!n.is_read && <span className="w-2 h-2 bg-primary-500 rounded-full shrink-0" />}
                         </div>
                         <p className="text-xs text-neutral-600 mt-0.5 line-clamp-2">{n.message}</p>
-                        {n.link && (
-                          <Link to={n.link} onClick={() => { onMarkAsRead(n.id); setOpen(false) }} className="text-xs text-primary-600 hover:underline mt-1 inline-block">
+                        {!n.is_read && <button className="text-sm text-primary-700 mr-4 py-2 hover:underline" onClick={() => onMarkAsRead(n.id)}>Mark as read</button>}
+                        {n.link?.startsWith('/') && !n.link.startsWith('//') && (
+                          <Link to={n.link} onClick={() => { if (!n.is_read) onMarkAsRead(n.id); setOpen(false) }} className="text-xs text-primary-600 hover:underline mt-1 inline-block">
                             View →
                           </Link>
                         )}

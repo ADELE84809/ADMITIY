@@ -1,65 +1,66 @@
-const SITE_URL = 'https://admitiy.com'
+import { BLOG_POSTS } from '../data/blogPosts'
 
-function upsertMeta(attr: 'name' | 'property', key: string, content: string) {
-  let el = document.head.querySelector(`meta[${attr}="${key}"]`)
-  if (!el) {
-    el = document.createElement('meta')
-    el.setAttribute(attr, key)
-    document.head.appendChild(el)
+export const site = 'https://admitiy.com'
+const description = 'Compare universities, plan SAT preparation, explore scholarships and practise college applications. Read admissions guides for India and studying abroad.'
+const topics = ['college admissions planning', 'Indian students studying abroad', 'SAT registration dates', 'JEE counselling', 'undergraduate scholarships', 'Common App essays']
+
+export function metadata(path: string) {
+  const home = path === '/'
+  const blog = path === '/blog'
+  const post = BLOG_POSTS.find(p => path === '/blog/' + p.slug)
+  const url = site + path
+  const indexable = home || blog || !!post
+  const title = post ? post.title + ' | Admitiy'
+    : blog ? 'College admissions blog | IIT, SAT and scholarships | Admitiy'
+    : home ? 'Admitiy | College admissions, scholarships and SAT planning'
+    : path.startsWith('/blog/') ? 'Article not found | Admitiy' : 'Student account | Admitiy'
+  const summary = post?.excerpt ?? (blog ? 'Read admissions guides and debates about IIT, JEE, SAT retakes, college essays, UK scholarships and studying abroad after Class 12.' : description)
+  const keywords = post?.tags ?? topics
+  const schema = []
+  if (post) {
+    schema.push({
+      '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title,
+      description: summary, keywords, articleSection: post.category,
+      datePublished: post.published ?? post.updated, dateModified: post.updated,
+      author: { '@type': 'Organization', name: post.author },
+      publisher: { '@type': 'Organization', name: 'Admitiy', url: site },
+      mainEntityOfPage: url, citation: post.sources?.map(s => s.url),
+    })
+    if (post.faqs?.length) schema.push({
+      '@context': 'https://schema.org', '@type': 'FAQPage',
+      mainEntity: post.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+    })
+  } else if (indexable) {
+    schema.push({ '@context': 'https://schema.org', '@type': blog ? 'Blog' : 'WebSite',
+      name: blog ? 'Admitiy Blog' : 'Admitiy', url, description: summary })
   }
-  el.setAttribute('content', content)
-}
-
-function upsertJsonLd(data: object, id: string) {
-  let el = document.getElementById(id) as HTMLScriptElement | null
-  if (!el) {
-    el = document.createElement('script')
-    el.id = id
-    el.type = 'application/ld+json'
-    document.head.appendChild(el)
-  }
-  el.textContent = JSON.stringify(data)
-}
-
-export function setSeo(opts: { title: string; description: string; path: string; type?: string; jsonLd?: object }) {
-  document.title = opts.title
-  upsertMeta('name', 'description', opts.description)
-  upsertMeta('name', 'robots', 'index, follow, max-image-preview:large, max-snippet:-1')
-  upsertMeta('property', 'og:title', opts.title)
-  upsertMeta('property', 'og:description', opts.description)
-  upsertMeta('property', 'og:type', opts.type || 'website')
-  upsertMeta('property', 'og:url', `${SITE_URL}${opts.path}`)
-  upsertMeta('property', 'og:site_name', 'Admitiy')
-  upsertMeta('name', 'twitter:card', 'summary_large_image')
-  upsertMeta('name', 'twitter:title', opts.title)
-  upsertMeta('name', 'twitter:description', opts.description)
-  const canonical = document.head.querySelector('link[rel="canonical"]')
-  if (canonical) canonical.setAttribute('href', `${SITE_URL}${opts.path}`)
-  if (opts.jsonLd) upsertJsonLd(opts.jsonLd, 'seo-jsonld')
-}
-
-export function faqJsonLd(faqs: { q: string; a: string }[]) {
   return {
-    '@context': 'https://schema.org',
-    '@type': 'FAQPage',
-    mainEntity: faqs.map(f => ({
-      '@type': 'Question',
-      name: f.q,
-      acceptedAnswer: { '@type': 'Answer', text: f.a },
-    })),
+    title, canonical: indexable ? url : '', schema,
+    names: {
+      description: summary, keywords: keywords.join(', '),
+      robots: indexable ? 'index, follow, max-image-preview:large' : 'noindex, nofollow',
+      'twitter:card': 'summary', 'twitter:title': title, 'twitter:description': summary,
+    },
+    properties: {
+      'og:title': title, 'og:type': post ? 'article' : 'website', 'og:description': summary,
+      'og:site_name': 'Admitiy', 'og:url': url,
+    },
   }
 }
 
-export function articleJsonLd(p: { title: string; description: string; path: string; updated: string; author: string }) {
-  return {
-    '@context': 'https://schema.org',
-    '@type': 'Article',
-    headline: p.title,
-    description: p.description,
-    dateModified: p.updated,
-    datePublished: p.updated,
-    author: { '@type': 'Organization', name: p.author },
-    publisher: { '@type': 'Organization', name: 'Admitiy' },
-    mainEntityOfPage: `${SITE_URL}${p.path}`,
+export function setSeo(path: string) {
+  const { title, canonical, names, properties, schema } = metadata(path)
+  document.title = title
+  document.head.querySelectorAll('[data-seo]').forEach(node => node.remove())
+  function append(tag: string, attrs: Record<string, string>) {
+    const node = document.createElement(tag)
+    node.setAttribute('data-seo', '')
+    for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value)
+    document.head.appendChild(node)
+    return node
   }
+  if (canonical) append('link', { rel: 'canonical', href: canonical })
+  for (const [name, content] of Object.entries(names)) append('meta', { name, content })
+  for (const [property, content] of Object.entries(properties)) append('meta', { property, content })
+  if (schema.length) append('script', { type: 'application/ld+json' }).textContent = JSON.stringify(schema)
 }

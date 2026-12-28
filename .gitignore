@@ -29,3 +29,9 @@ out/
 *.swo
 *~
 .DS_Store
+
+# Local server credentials and CLI state
+supabase/.env
+supabase/.temp/
+.env.development
+.env.test

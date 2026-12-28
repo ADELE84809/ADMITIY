@@ -1,3 +1,4 @@
+import { deadlineState } from '../data/admissions'
 import { useState, useEffect } from 'react'
 import { useParams, Link, useOutletContext } from 'react-router-dom'
 import {
@@ -17,8 +18,12 @@ export default function UniversityDetail() {
   const { addNotification, userId } = useOutletContext<OutletContext>()
 
   useEffect(() => {
+    let active = true
+    setLoading(true)
+    setUni(null)
     async function load() {
       const { data, error } = await supabase.from('universities').select('*').eq('id', id).maybeSingle()
+      if (!active) return
       if (error) console.error(error)
       if (data) {
         setUni(data as University)
@@ -38,6 +43,7 @@ export default function UniversityDetail() {
       setLoading(false)
     }
     load()
+    return () => { active = false }
   }, [id, userId, addNotification])
 
   if (loading) {
@@ -122,7 +128,7 @@ export default function UniversityDetail() {
         <StatCard
           icon={TrendingUp}
           label="Acceptance Rate"
-          value={uni.acceptance_rate ? (uni.acceptance_rate * 100).toFixed(1) + '%' : 'Check official site'}
+          value={uni.acceptance_rate != null ? (uni.acceptance_rate * 100).toFixed(1) + '%' : 'Check official site'}
           color="bg-primary-100 text-primary-600"
         />
         <StatCard
@@ -140,7 +146,7 @@ export default function UniversityDetail() {
         <StatCard
           icon={DollarSign}
           label="Annual Tuition"
-          value={uni.tuition ? '$' + uni.tuition.toLocaleString() : 'Check official site'}
+          value={uni.tuition != null ? '$' + uni.tuition.toLocaleString() : 'Check official site'}
           color="bg-error-100 text-error-600"
         />
       </div>
@@ -164,11 +170,11 @@ export default function UniversityDetail() {
           <div className="grid grid-cols-2 gap-3 mt-4">
             <div>
               <p className="text-xs text-neutral-500 font-medium flex items-center gap-1"><Calendar className="w-3 h-3" /> Regular Deadline</p>
-              <p className="text-sm font-semibold text-neutral-800 mt-0.5">{uni.application_deadline || 'Check official site'}</p>
+              <p className="text-sm font-semibold text-neutral-800 mt-0.5">{uni.application_deadline || 'Check official site'} · {deadlineState(uni.application_deadline)}</p>
             </div>
             <div>
               <p className="text-xs text-neutral-500 font-medium flex items-center gap-1"><Calendar className="w-3 h-3" /> Early Deadline</p>
-              <p className="text-sm font-semibold text-neutral-800 mt-0.5">{uni.early_deadline || 'Check official site'}</p>
+              <p className="text-sm font-semibold text-neutral-800 mt-0.5">{uni.early_deadline || 'Check official site'} · {deadlineState(uni.early_deadline)}</p>
             </div>
           </div>
         </div>

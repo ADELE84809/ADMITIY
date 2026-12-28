@@ -1,12 +1,12 @@
-import { createClient } from "npm:@supabase/supabase-js@2.45.6";
+import { createClient } from "npm:@supabase/supabase-js@2.116.0";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "POST, OPTIONS",
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Client-Info, Apikey",
 };
 
-const GEMINI_MODEL = "gemini-flash-latest";
+const GEMINI_MODEL = Deno.env.get("GEMINI_MODEL")?.trim() || "gemini-flash-latest";
 
 type Profile = {
   grade?: string;
@@ -45,9 +45,10 @@ Deno.serve(async (req: Request) => {
     return new Response(null, { status: 200, headers: corsHeaders });
   }
 
+  if (req.method !== "POST") return new Response(null, { status: 405, headers: corsHeaders });
   try {
     const authHeader = req.headers.get("Authorization");
-    if (!authHeader) {
+    if (!authHeader || !/^Bearer \S+$/.test(authHeader)) {
       return new Response(
         JSON.stringify({ error: "Unauthorized" }),
         { status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -67,14 +68,17 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const { data: keyRow } = await supabase
-      .from("ai_settings")
-      .select("api_key")
-      .eq("key_name", "GEMINI_API_KEY")
-      .eq("is_active", true)
-      .maybeSingle();
-
-    const geminiApiKey = keyRow?.api_key;
+    // Prefer the Edge Function secret. Support the existing server-only settings table.
+    let geminiApiKey = Deno.env.get("GEMINI_API_KEY")?.trim();
+    if (!geminiApiKey) {
+      const { data: keyRow } = await supabase
+        .from("ai_settings")
+        .select("api_key")
+        .eq("key_name", "GEMINI_API_KEY")
+        .eq("is_active", true)
+        .maybeSingle();
+      geminiApiKey = keyRow?.api_key?.trim();
+    }
     if (!geminiApiKey) {
       return new Response(
         JSON.stringify({ error: "AI insights are temporarily unavailable." }),
@@ -82,10 +86,21 @@ Deno.serve(async (req: Request) => {
       );
     }
 
-    const body: RequestBody = await req.json();
+    const raw = await req.text();
+    if (raw.length > 32000) return new Response(null, { status: 413, headers: corsHeaders });
+    let body: RequestBody;
+    try {
+      body = JSON.parse(raw);
+      if (!body || typeof body !== "object") throw new Error();
+    } catch {
+      return new Response(null, { status: 400, headers: corsHeaders });
+    }
     const { type, profile } = body;
 
-    if (!profile) {
+    if (!profile || typeof profile !== "object" || Array.isArray(profile)
+      || [profile.activities, profile.honors].some(items => items != null &&
+        (!Array.isArray(items) || items.some(item => !item || typeof item !== "object")))
+      || (body.existing_roadmap && !Array.isArray(body.existing_roadmap.tasks))) {
       return new Response(
         JSON.stringify({ error: "Missing student profile data." }),
         { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -100,6 +115,7 @@ Deno.serve(async (req: Request) => {
       );
     }
 
+    if (!/^[a-zA-Z0-9._-]+$/.test(GEMINI_MODEL)) throw new Error("Invalid Gemini model");
     const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`;
     const geminiResponse = await fetchWithTimeout(geminiUrl, {
       method: "POST",
@@ -108,14 +124,14 @@ Deno.serve(async (req: Request) => {
         contents: [{ parts: [{ text: prompt }] }],
         generationConfig: {
           temperature: 0.4,
-          maxOutputTokens: 1024,
+          maxOutputTokens: 4096,
           responseMimeType: "application/json",
         },
       }),
-    }, 15000);
+    }, 25000);
 
     if (!geminiResponse.ok) {
-      console.error("Gemini API error:", geminiResponse.status, await geminiResponse.text());
+      console.error("Gemini API error:", geminiResponse.status);
       return new Response(
         JSON.stringify({ error: "AI insights are temporarily unavailable." }),
         { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -152,8 +168,8 @@ Deno.serve(async (req: Request) => {
       JSON.stringify(parsed),
       { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
-  } catch (err) {
-    console.error("Edge function error:", err);
+  } catch {
+    console.error("Insight request failed");
     return new Response(
       JSON.stringify({ error: "AI insights are temporarily unavailable." }),
       { status: 503, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -323,11 +339,11 @@ function validateAiResponse(data: unknown): boolean {
   if (typeof data !== "object" || data === null) return false;
   const obj = data as Record<string, unknown>;
   if (typeof obj.whyMatch !== "string") return false;
-  if (!Array.isArray(obj.strengths)) return false;
-  if (!Array.isArray(obj.gaps)) return false;
-  if (!Array.isArray(obj.nextSteps)) return false;
-  if (!Array.isArray(obj.thingsToVerify)) return false;
-  if (obj.confidence && !["high", "medium", "low"].includes(obj.confidence as string)) return false;
+  for (const field of ["strengths", "gaps", "nextSteps", "thingsToVerify"]) {
+    const values = obj[field];
+    if (!Array.isArray(values) || !values.every(v => typeof v === "string")) return false;
+  }
+  if (!["high", "medium", "low"].includes(obj.confidence as string)) return false;
   return true;
 }
 

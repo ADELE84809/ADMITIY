@@ -1,3 +1,4 @@
+import { awards, deadlineState, displayDate, mergeAwards, reviewed } from '../data/admissions'
 import { useState, useEffect, useMemo } from 'react'
 import {
   DollarSign, Search, ExternalLink, Calendar, Check, AlertCircle,
@@ -26,6 +27,8 @@ const levelColors: Record<string, string> = {
 
 export default function Scholarships() {
   const [scholarships, setScholarships] = useState<Scholarship[]>([])
+  const [includePast, setIncludePast] = useState(false)
+  const [loadError, setLoadError] = useState(false)
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterCategory, setFilterCategory] = useState('all')
@@ -33,12 +36,12 @@ export default function Scholarships() {
 
   useEffect(() => {
     async function load() {
-      const { data } = await supabase
+      const { data, error } = await supabase
         .from('scholarships')
         .select('*')
-        .eq('is_new', true)
         .order('posted_date', { ascending: false })
-      if (data) setScholarships(data as Scholarship[])
+      setLoadError(Boolean(error))
+      setScholarships(mergeAwards(data ?? []))
       setLoading(false)
     }
     load()
@@ -48,26 +51,19 @@ export default function Scholarships() {
 
   const filtered = useMemo(() => {
     let result = scholarships.filter(s => {
+      if (!includePast && deadlineState(s.deadline) === 'Past deadline') return false
       const matchSearch = !search ||
         s.name.toLowerCase().includes(search.toLowerCase()) ||
         s.provider.toLowerCase().includes(search.toLowerCase()) ||
+        s.eligibility?.toLowerCase().includes(search.toLowerCase()) ||
         s.description.toLowerCase().includes(search.toLowerCase())
       const matchCat = filterCategory === 'all' || s.category === filterCategory
       return matchSearch && matchCat
     })
-    if (sortBy === 'amount') {
-      result = result.sort((a, b) => {
-        const parseAmount = (s: string) => {
-          const match = s.match(/(\d[\d,]*)/)
-          return match ? parseInt(match[1].replace(/,/g, '')) : 0
-        }
-        return parseAmount(b.amount) - parseAmount(a.amount)
-      })
-    }
     if (sortBy === 'posted') result = result.sort((a, b) => new Date(b.posted_date).getTime() - new Date(a.posted_date).getTime())
     if (sortBy === 'name') result = result.sort((a, b) => a.name.localeCompare(b.name))
     return result
-  }, [scholarships, search, filterCategory, sortBy])
+  }, [scholarships, search, filterCategory, sortBy, includePast])
 
   if (loading) {
     return (
@@ -84,7 +80,9 @@ export default function Scholarships() {
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Scholarships</h1>
-        <p className="text-neutral-600 text-sm">Browse {scholarships.length} recent scholarship opportunities. We only list new and actively accepting scholarships.</p>
+        <p className="text-neutral-600 text-sm">Review eligibility, award coverage and application dates. Check the provider’s current cycle before applying.</p>
+        {loadError && <p role="alert" className="text-sm mt-2 text-amber-800">The full directory is unavailable. Showing the editorial selection only.</p>}
+        <label className="flex gap-2 items-center text-sm mt-4"><input type="checkbox" checked={includePast} onChange={e => setIncludePast(e.target.checked)} />Include past deadlines</label>
       </div>
 
       <div className="card p-3 mb-6 border-warning-200 bg-warning-50">
@@ -107,7 +105,6 @@ export default function Scholarships() {
             <div className="flex gap-2 sm:items-center">
               <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
                 <option value="posted">Sort: Newest</option>
-                <option value="amount">Sort: Amount</option>
                 <option value="name">Sort: Name</option>
               </select>
               <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} scholarships</span>
@@ -130,13 +127,14 @@ export default function Scholarships() {
                   {s.category && <span className={`badge ${categoryColors[s.category] || 'bg-neutral-100 text-neutral-600'} text-xs`}>{s.category}</span>}
                   {s.level && <span className={`badge ${levelColors[s.level] || 'bg-neutral-500 text-white'} text-xs`}>{s.level}</span>}
                 </div>
-                {s.is_new && <span className="badge bg-success-500 text-white text-xs animate-pulse">NEW</span>}
+                {awards.includes(s) && <span className="text-xs text-primary-700">Reviewed {displayDate(reviewed)}</span>}
               </div>
 
               <h3 className="font-bold text-neutral-900 text-sm mb-1">{s.name}</h3>
               <p className="text-xs text-neutral-500 mb-2">by {s.provider}</p>
-              <p className="text-xs text-neutral-600 leading-relaxed flex-1 line-clamp-3">{s.description}</p>
+              <p className="text-xs text-neutral-600 leading-relaxed flex-1 ">{s.description}</p>
 
+              <p className="text-xs mt-2 text-neutral-700"><strong>Eligibility</strong> · {s.eligibility || 'Check provider requirements'}</p>
               <div className="mt-3 space-y-2">
                 <div className="flex items-center gap-2 text-sm">
                   <DollarSign className="w-4 h-4 text-success-600 shrink-0" />
@@ -144,7 +142,7 @@ export default function Scholarships() {
                 </div>
                 <div className="flex items-center gap-2 text-xs text-neutral-600">
                   <Calendar className="w-3.5 h-3.5 text-error-500 shrink-0" />
-                  <span>Deadline: <strong>{s.deadline}</strong></span>
+                  <span><strong>{s.deadline || 'Date unavailable'}</strong> · {deadlineState(s.deadline)}</span>
                 </div>
               </div>
 
@@ -167,7 +165,7 @@ export default function Scholarships() {
                 rel="noopener noreferrer"
                 className="btn-primary text-xs mt-4 w-full justify-center inline-flex items-center gap-1"
               >
-                Apply Now <ExternalLink className="w-3.5 h-3.5" />
+                View provider <ExternalLink className="w-3.5 h-3.5" />
               </a>
 
               <div className="mt-3">

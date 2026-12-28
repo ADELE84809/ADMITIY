@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react'
+import { useState } from 'react'
 import {
   Sparkles, ChevronDown, ChevronUp, Loader2, AlertCircle,
   CheckCircle2, TrendingUp, ArrowRight, ShieldAlert, Lightbulb,
@@ -15,35 +15,33 @@ type Props = {
   compact?: boolean
 }
 
-export default function AiInsight({ type, contextData, title = 'AI Insight', compact = false }: Props) {
+export default function AiInsight(props: Props) {
+  return <InsightRequest key={JSON.stringify([props.type, props.contextData])} {...props} />
+}
+
+function InsightRequest({ type, contextData, title = 'AI Insight', compact = false }: Props) {
   const [insight, setInsight] = useState<AiInsightData | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [loading, setLoading] = useState(false)
   const [error, setError] = useState(false)
   const [noProfile, setNoProfile] = useState(false)
-  const [expanded, setExpanded] = useState(!compact)
+  const [expanded, setExpanded] = useState(true)
 
-  const loadInsight = useCallback(async () => {
+  async function loadInsight() {
     setLoading(true)
     setError(false)
-    const profile: StudentProfile | null = await getStudentProfile()
-    if (!profile) {
-      setNoProfile(true)
-      setLoading(false)
-      return
-    }
-    setNoProfile(false)
-    const result = await fetchAiInsight(type, profile, contextData)
-    if (result) {
+    try {
+      const profile = await getStudentProfile()
+      setNoProfile(!profile)
+      if (!profile) return
+      const result = await fetchAiInsight(type, profile, contextData)
       setInsight(result)
-    } else {
+      setError(!result)
+    } catch {
       setError(true)
+    } finally {
+      setLoading(false)
     }
-    setLoading(false)
-  }, [type, JSON.stringify(contextData)])
-
-  useEffect(() => {
-    loadInsight()
-  }, [loadInsight])
+  }
 
   const confidenceColor = insight?.confidence === 'high'
     ? 'bg-success-100 text-success-700'
@@ -75,13 +73,14 @@ export default function AiInsight({ type, contextData, title = 'AI Insight', com
     )
   }
 
-  if (error || !insight) {
+  if (!insight) {
     return (
-      <div className="card p-4 border-neutral-200 bg-neutral-50">
-        <div className="flex items-center gap-2 text-sm text-neutral-500">
-          <AlertCircle className="w-4 h-4 shrink-0" />
-          <span>AI insights are temporarily unavailable.</span>
-        </div>
+      <div className="rounded-xl border border-primary-100 p-3">
+        {error && <p role="alert" className="mb-2 text-xs text-red-700">Could not load AI feedback. Check your connection or try again later.</p>}
+        <button onClick={loadInsight} className="text-sm font-semibold text-primary-700 flex items-center gap-2">
+          <Sparkles size={16} />{error ? 'Try again' : title}
+        </button>
+        <p className="text-xs text-neutral-600 mt-1">Requesting feedback shares your profile details and this context with Google Gemini.</p>
       </div>
     )
   }
@@ -98,7 +97,7 @@ export default function AiInsight({ type, contextData, title = 'AI Insight', com
         <div className="flex items-center gap-2">
           <span className={`badge ${confidenceColor} text-[10px] capitalize`}>{insight.confidence} confidence</span>
           {compact && (
-            <button onClick={() => setExpanded(!expanded)} className="p-1 rounded hover:bg-neutral-100 transition-colors">
+            <button aria-label="Toggle feedback" aria-expanded={expanded} onClick={() => setExpanded(!expanded)} className="p-1 rounded hover:bg-neutral-100 transition-colors">
               {expanded ? <ChevronUp className="w-4 h-4 text-neutral-400" /> : <ChevronDown className="w-4 h-4 text-neutral-400" />}
             </button>
           )}
