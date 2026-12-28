@@ -30,7 +30,51 @@
       "destination": "/index.html"
     },
     {
-      "source": "/(.*)",
+      "source": "/signup",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/signin",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/reset-password",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/universities",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/universities/:id",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/simulator",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/sat-prep",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/roadmaps",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/extracurriculars",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/scholarships",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/research",
+      "destination": "/app.html"
+    },
+    {
+      "source": "/profile-scorer",
       "destination": "/app.html"
     }
   ],
