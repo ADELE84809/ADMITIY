@@ -1,10 +1,8 @@
-import EmailVerification from '../components/EmailVerification'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowUpRight, ArrowLeft, BadgeCheck, CodeXml, Plus, Mail, CalendarDays } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { eventRequest } from '../lib/events'
-import { supabase, isSupabaseConfigured } from '../lib/supabase'
 import PublicHeader from '../components/PublicHeader'
 import VibeCertificate, { NightSky, type Receipt } from '../components/VibeCertificate'
 import '@fontsource/space-grotesk/latin-700.css'
@@ -35,13 +33,9 @@ export default function Hackathons() {
   const [status, setStatus] = useState<Status>('checking')
   const [events, setEvents] = useState<Listing[]>([])
   useEffect(() => {
-    if (id) return
+    if (id || detail) return
     let active = true
     async function refresh() {
-      if (!isSupabaseConfigured) {
-        setStatus('unavailable')
-        return
-      }
       const { data, error } = await eventRequest('hackathon_directory')
       if (active) {
         setStatus(error ? 'unavailable' : 'ready')
@@ -54,7 +48,7 @@ export default function Hackathons() {
     return () => {
       active = false
     }
-  }, [id])
+  }, [id, detail])
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [hash, pathname, status])
@@ -71,7 +65,7 @@ export default function Hackathons() {
         {id ? (
           <Verify key={id} id={id} />
         ) : detail ? (
-          <EventDetail status={status} />
+          <EventDetail />
         ) : (
           <>
             <div className="flex flex-wrap gap-5 items-end justify-between mb-8">
@@ -334,15 +328,14 @@ function Proposal({ status }: { status: Status }) {
   )
 }
 
-function EventDetail({ status }: { status: Status }) {
-  const { user } = useAuth()
+function EventDetail() {
   return (
     <>
       <p className="kicker text-blue-700">Admitiy · Registration closed</p>
       <h1 className="text-5xl sm:text-7xl tracking-tighter mt-2">VibeX Codes ’26</h1>
       <p className="mt-4 text-slate-600">16 November 2026 · Discord · Free entry · Teams of 1–4</p>
       <section id="claim" className="grid lg:grid-cols-[1.65fr_1fr] gap-8 my-9 items-center">
-        <Claim key={user?.id || 'visitor'} status={status} />
+        <Claim />
       </section>
       <section className="border-t pt-9 grid md:grid-cols-2 gap-8 leading-7 text-slate-700">
         <div>
@@ -383,180 +376,153 @@ function EventDetail({ status }: { status: Status }) {
   )
 }
 
-function Claim({ status }: { status: Status }) {
-  const { user, loading } = useAuth()
-  const [email, setEmail] = useState(user?.email || '')
+function Claim() {
+  const [email, setEmail] = useState('')
   const [name, setName] = useState('')
-  const [verified, setVerified] = useState(false)
   const [receipt, setReceipt] = useState<Receipt>()
   const [message, setMessage] = useState('')
   const [busy, setBusy] = useState(false)
-  const [sent, setSent] = useState(false)
-  useEffect(() => {
-    if (status !== 'ready' || !user) return
-    let active = true
-    setBusy(true)
-    eventRequest('vibex_claim', { full_name: null }).then(({ data, error }) => {
-      if (!active) return
-      if (!error) {
-        setVerified(true)
-        if (data) setReceipt(data)
-      } else if (!error.message.includes('email_link_required'))
-        setMessage('Couldn’t retrieve your certificate. Try again shortly.')
-      setBusy(false)
-    })
-    return () => {
-      active = false
-    }
-  }, [status, user])
+  const [retrieve, setRetrieve] = useState(false)
+  const [confirmed, setConfirmed] = useState(false)
+
   async function submit(e: FormEvent) {
     e.preventDefault()
     if (busy) return
+    if (!retrieve && !name.trim()) {
+      setMessage('Enter your name as you want it printed.')
+      return
+    }
     setBusy(true)
     setMessage('')
-    try {
-      if (!verified) {
-        const { error } = await supabase.auth.signInWithOtp({
-          email: email.trim(),
-          options: { emailRedirectTo: 'https://admitiy.com/' },
-        })
-        if (error) throw error
-        setSent(true)
-      } else {
-        if (!name.trim()) {
-          setMessage('Enter your name.')
-          return
-        }
-        const { data, error } = await eventRequest('vibex_claim', { full_name: name.trim() })
-        if (error || !data) throw error
-        setReceipt(data)
+    const { data, error } = await eventRequest('vibex_claim', {
+      email: email.trim(),
+      full_name: retrieve ? null : name.trim(),
+    })
+    setBusy(false)
+    if (error) {
+      const messages: Record<string, string> = {
+        registration_required:
+          'We couldn’t match this email. Use the exact address on your VibeX Codes ’26 Unstop registration.',
+        invalid_participant: 'Enter your name without links or special formatting.',
+        slow_down: 'Too many attempts. Please wait one minute and try again.',
       }
-    } catch (err) {
-      const error = err as { message?: string; status?: number } | null
-      if (error?.message?.includes('email_link_required')) {
-        setVerified(false)
-        setSent(false)
-        setMessage('Verify your address again to continue.')
-      } else
-        setMessage(
-          error?.message?.includes('invalid_participant')
-            ? 'Use your name without links or special formatting.'
-            : error?.status === 429
-              ? 'Please wait before requesting another link.'
-              : verified
-                ? 'Couldn’t issue your certificate. Please retry.'
-                : 'Couldn’t send the email. Please retry or contact ' + contact + '.',
-        )
-    } finally {
-      setBusy(false)
+      setMessage(
+        messages[error.message] ||
+          'Couldn’t reach the certificate service. Please try again with the same address.',
+      )
+    } else if (!data) {
+      setMessage('No certificate found. Check your registration email or claim your first copy.')
+    } else {
+      setReceipt(data)
+      setEmail('')
+      setName('')
+      setConfirmed(false)
+      setRetrieve(false)
+      document.getElementById('claim')?.scrollIntoView()
     }
   }
+
   return (
     <>
-      <VibeCertificate name={name} receipt={receipt} />
+      <VibeCertificate name={retrieve ? '' : name} receipt={receipt} />
       <div>
         <h2 className="text-3xl tracking-tight">
-          {receipt ? 'Your certificate' : 'Certificate of participation'}
+          {receipt ? 'Your certificate' : retrieve ? 'Find your certificate' : 'Certificate of participation'}
         </h2>
         {receipt ? (
           <>
-            <p className="mt-3">
-              Issued to <strong className="break-words">{receipt.name}</strong>. Request a new link with the same
-              email to download this copy again.
+            <p className="mt-3" role="status">
+              Issued to <strong className="break-words">{receipt.name}</strong>. Using the same email again always
+              returns this original copy.
             </p>
-            <Link className="inline-block mt-4 text-blue-700 underline" to={'/certificate/' + receipt.id}>
-              Check this certificate
-            </Link>
+            <button className="mt-5 text-blue-700 underline" onClick={() => setReceipt(undefined)}>
+              Clear certificate
+            </button>
           </>
         ) : (
           <>
             <p className="mt-3 text-slate-600">
-              One certificate per verified email. Returning participants can retrieve their original copy.
+              {retrieve
+                ? 'Enter your Unstop registration email to download your original copy.'
+                : 'Use the email you registered with on Unstop. Each address gets one certificate.'}
             </p>
-            {status === 'unavailable' ? (
-              <div className="mt-4">
-                <p className="text-sm text-slate-600">
-                  Online issuance is currently unavailable. Preview your name below or contact{' '}
-                  <a className="underline" href={'mailto:' + contact}>
-                    {contact}
-                  </a>
-                  .
+            <form className="mt-5 space-y-4" onSubmit={submit} onChange={() => setMessage('')} aria-busy={busy}>
+              <label className="block">
+                Registered email
+                <input
+                  className="input-field"
+                  type="email"
+                  name="email"
+                  autoComplete="email"
+                  maxLength={320}
+                  required
+                  disabled={busy}
+                  value={email}
+                  onChange={(e) => {
+                    setEmail(e.target.value)
+                    setConfirmed(false)
+                  }}
+                />
+              </label>
+              {!retrieve && (
+                <>
+                  <label className="block">
+                    Full name on certificate
+                    <input
+                      className="input-field"
+                      name="full_name"
+                      autoComplete="name"
+                      required
+                      maxLength={72}
+                      disabled={busy}
+                      value={name}
+                      onChange={(e) => {
+                        setName(e.target.value)
+                        setConfirmed(false)
+                      }}
+                    />
+                  </label>
+                  <label className="flex gap-3 items-start text-slate-700">
+                    <input
+                      type="checkbox"
+                      className="mt-1 size-4 shrink-0"
+                      required
+                      checked={confirmed}
+                      disabled={busy}
+                      onChange={(e) => setConfirmed(e.target.checked)}
+                    />
+                    <span>
+                      I participated in VibeX Codes ’26 and checked my name. Once issued, the name is final and
+                      visible to anyone with the certificate link.
+                    </span>
+                  </label>
+                </>
+              )}
+              {message && (
+                <p className="text-sm text-rose-700" role="alert">
+                  {message}
                 </p>
-                <label>
-                  Preview name
-                  <input
-                    className="input-field"
-                    maxLength={72}
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                  />
-                </label>
-              </div>
-            ) : status === 'checking' || loading ? (
-              <p role="status">Checking availability…</p>
-            ) : sent && !verified ? (
-              <div className="mt-4 space-y-3">
-                <p role="status" className="break-words">
-                  Check {email}. Copy the link into the box below to stay on Admitiy.
-                </p>
-                <EmailVerification email={email} />
-                <button className="text-blue-700 underline" onClick={() => setSent(false)}>
-                  Change address or request a new link
-                </button>
-              </div>
-            ) : (
-              <form className="mt-4 space-y-4" onSubmit={submit}>
-                {verified ? (
-                  <>
-                    <p className="text-sm break-all text-emerald-700">Email verified · {user?.email}</p>
-                    <label>
-                      Full name
-                      <input
-                        className="input-field"
-                        autoComplete="name"
-                        required
-                        maxLength={72}
-                        value={name}
-                        onChange={(e) => setName(e.target.value)}
-                      />
-                    </label>
-                    <label className="flex gap-3 items-start text-slate-700">
-                      <input type="checkbox" className="mt-1" required />
-                      <span>
-                        I participated in VibeX Codes ’26. I’ve checked the spelling. My name will be fixed and
-                        visible to anyone with my verification link.
-                      </span>
-                    </label>
-                  </>
-                ) : (
-                  <>
-                    <label>
-                      Email address
-                      <input
-                        className="input-field"
-                        type="email"
-                        required
-                        value={email}
-                        autoComplete="email"
-                        onChange={(e) => setEmail(e.target.value)}
-                      />
-                    </label>
-                    <p className="text-sm text-slate-600">
-                      Verify your inbox to sign in or create a free Admitiy account. You can also copy the link
-                      from your email and verify it here.
-                    </p>
-                  </>
-                )}
-                <button disabled={busy} className="btn-primary">
-                  {busy ? 'Please wait…' : verified ? 'Issue certificate' : 'Email me a sign-in link'}
-                </button>
-              </form>
-            )}
-            {message && (
-              <p className="mt-4 text-sm text-rose-700" role="alert">
-                {message}
-              </p>
-            )}
+              )}
+              <button type="submit" disabled={busy} className="btn-primary w-full">
+                {busy ? 'Please wait…' : retrieve ? 'Find certificate' : 'Get certificate'}
+              </button>
+            </form>
+            <button
+              type="button"
+              disabled={busy}
+              className="mt-4 text-sm font-medium text-blue-700 underline underline-offset-4"
+              onClick={() => {
+                setRetrieve(!retrieve)
+                setConfirmed(false)
+                setMessage('')
+              }}
+            >
+              {retrieve ? 'Back to claim' : 'Already claimed? Retrieve certificate'}
+            </button>
+            <p className="mt-4 text-xs text-slate-600">
+              Anyone who knows the registered email can claim or retrieve the certificate. We don’t send a
+              verification link.
+            </p>
           </>
         )}
       </div>
@@ -599,8 +565,8 @@ function Verify({ id }: { id: string }) {
           <p className="my-5 break-words">{receipt.name} · VibeX Codes ’26 · 16 November 2026</p>
           <VibeCertificate name={receipt.name} receipt={receipt} />
           <p className="mt-6 text-sm text-slate-600">
-            This record confirms issuance to a verified email address. The participant supplied their name and
-            confirmed their participation.
+            This record confirms that Admitiy issued the certificate. The claimant supplied the name and confirmed
+            participation.
           </p>
         </>
       )}

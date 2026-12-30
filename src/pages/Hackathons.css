@@ -4,7 +4,8 @@
   line-height: 1.08;
 }
 .event-page [id] {
-  scroll-margin-top: 100px;
+  /* The page already reserves 5rem for the sticky header. */
+  scroll-margin-top: 1rem;
 }
 .event-page label {
   font-weight: 500;

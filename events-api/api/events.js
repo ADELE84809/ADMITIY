@@ -38,7 +38,7 @@ const write = (path, data) =>
     contentType: 'application/json',
   })
 
-async function account(headers, needsEmail) {
+async function account(headers) {
   const bearer = headers.authorization
   requireValue(/^Bearer [\w-]+\.[\w-]+\.[\w-]+$/.test(bearer || '') && headers.apikey, 'sign_in_required')
   // Verify the session with the issuing project before reading any claims.
@@ -59,19 +59,53 @@ async function account(headers, needsEmail) {
       !user.is_anonymous,
     'sign_in_required',
   )
-  if (needsEmail)
-    requireValue(
-      !user.phone &&
-        user.email_confirmed_at &&
-        claims.email === user.email &&
-        claims.amr?.some((x) => x.method === 'otp') &&
-        !claims.amr.some((x) => x.method === 'password'),
-      'email_link_required',
-    )
   return user
 }
 
+let roster
+export function registrationSet() {
+  if (roster) return roster
+  const packed = Buffer.from(process.env.VIBEX_26_ROSTER || '', 'base64')
+  if (packed.length !== 32 + 1524 * 16) throw Error('Roster unavailable')
+  const key = packed.subarray(0, 32)
+  const tags = new Set()
+  for (let i = 32; i < packed.length; i += 16) tags.add(packed.subarray(i, i + 16).toString('hex'))
+  if (tags.size !== 1524) throw Error('Roster incomplete')
+  roster = {
+    size: tags.size,
+    includes: (email) =>
+      tags.has(
+        createHmac('sha256', key)
+          .update('vibex26-registration:' + email)
+          .digest('hex')
+          .slice(0, 32),
+      ),
+  }
+  return roster
+}
+
+// Bound failed guesses per function instance. No addresses or client IPs are logged.
+const misses = new Map()
+function lookupBudget(headers) {
+  const requester = headers['x-vercel-forwarded-for'] || headers['x-real-ip']
+  if (!requester) return
+  const token = createHmac('sha256', process.env.ISSUANCE_SECRET).update(String(requester)).digest('hex')
+  let window = misses.get(token)
+  if (!window || Date.now() >= window.until) {
+    if (misses.size >= 4096) misses.delete(misses.keys().next().value)
+    window = { until: Date.now() + 60000, count: 0 }
+    misses.set(token, window)
+  }
+  requireValue(window.count < 12, 'slow_down')
+  return window
+}
+
 export async function claim(email, name, storage = { read, write }) {
+  // Eligibility uses the literal registration address, even for Gmail. Only the
+  // immutable receipt ID uses the previous inbox normalization for compatibility.
+  requireValue(typeof email === 'string' && email.length <= 320, 'registration_required')
+  email = email.trim().toLowerCase()
+  requireValue(registrationSet().includes(email), 'registration_required')
   const id = keyFor(email)
   const path = 'vibex26/' + id + '.json'
   const previous = await storage.read(path)
@@ -152,10 +186,18 @@ export default async function handler(req, res) {
       requireValue(uuid.test(args.receipt_id), 'invalid_request')
       data = await read('vibex26/' + args.receipt_id + '.json')
     } else if (action === 'vibex_claim') {
-      const user = await account(req.headers, true)
-      data = await claim(user.email, args.full_name)
+      const budget = lookupBudget(req.headers)
+      try {
+        data = await claim(args.email, args.full_name)
+      } catch (error) {
+        if (error.message === 'registration_required') {
+          if (budget) budget.count++
+          if (args.full_name === null) return res.status(200).json({ data: null })
+        }
+        throw error
+      }
     } else if (action === 'propose_hackathon') {
-      const user = await account(req.headers, false)
+      const user = await account(req.headers)
       const event = proposal(args)
       const date = new Date().toISOString().slice(0, 10)
       const key = createHmac('sha256', process.env.ISSUANCE_SECRET)
@@ -177,7 +219,8 @@ export default async function handler(req, res) {
     } else throw new ClientError('invalid_request')
     return res.status(200).json({ data })
   } catch (err) {
-    if (err instanceof ClientError) return res.status(400).json({ error: err.message })
+    if (err instanceof ClientError)
+      return res.status(err.message === 'slow_down' ? 429 : 400).json({ error: err.message })
     return res.status(503).json({ error: 'temporarily_unavailable' })
   }
 }

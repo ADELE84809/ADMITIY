@@ -1,8 +1,7 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route, useLocation, Navigate, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import './index.css'
-import { eventSignIn } from './lib/supabase'
 import App from './App'
 import { setSeo } from './lib/seo'
 import Auth from './pages/Auth'
@@ -64,16 +63,8 @@ function AuthGate() {
 
 // Public routes (blog) must be crawlable without sign-in; everything else sits behind AuthGate.
 function PublicRoutes() {
-  const { user, loading, recovering } = useAuth()
+  const { user } = useAuth()
   const { pathname, hash } = useLocation()
-  const incoming = React.useRef(eventSignIn)
-  const navigate = useNavigate()
-  const returningToEvent = incoming.current && !!user && !loading && pathname === '/' && !recovering
-  React.useEffect(() => {
-    if (loading || !incoming.current) return
-    incoming.current = false
-    if (user && pathname === '/' && !recovering) navigate('/hackathons/vibex-codes-26#claim', { replace: true })
-  }, [user, loading, recovering, pathname, navigate])
   React.useEffect(() => {
     setSeo(pathname.replace(/\/+$/, '') || '/')
   }, [pathname])
@@ -81,7 +72,6 @@ function PublicRoutes() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, hash])
-  if(returningToEvent)return <p className="p-6" role="status">Opening your certificate…</p>
   return (
     <Routes>
       <Route path="/hackathons" element={<Hackathons />} />

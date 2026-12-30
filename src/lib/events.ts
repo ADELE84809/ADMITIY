@@ -7,7 +7,7 @@ const endpoint = 'https://admitiy-events.vercel.app/api/events'
 export async function eventRequest(action: Action, args: Record<string, unknown> = {}): Promise<Result> {
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' }
-    if (action === 'propose_hackathon' || action === 'vibex_claim') {
+    if (action === 'propose_hackathon') {
       const {
         data: { session },
       } = await supabase.auth.getSession()

@@ -13,10 +13,6 @@ function validProjectUrl(value: string) {
 }
 export const isSupabaseConfigured = Boolean(supabaseAnonKey && validProjectUrl(supabaseUrl))
 
-// A provider may redirect to the site root when the event URL is not allowlisted.
-export const eventSignIn = typeof window !== 'undefined' &&
-  new URLSearchParams(window.location.hash.slice(1)).get('type') === 'magiclink'
-
 export const supabase = createClient(isSupabaseConfigured ? supabaseUrl : 'https://placeholder.invalid', isSupabaseConfigured ? supabaseAnonKey : 'placeholder-key', {
   auth: {
     persistSession: true,
