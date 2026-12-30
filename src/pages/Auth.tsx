@@ -7,8 +7,8 @@ import Deadlines from '../components/Deadlines'
 import { guides } from '../data/guides'
 
 const tools = [
-  { title: 'Explore colleges', icon: Building2, path: '/universities', text: 'Compare programmes, tuition and entry requirements.', color: 'bg-primary-50 text-primary-700' },
-  { title: 'Find scholarships', icon: Wallet, path: '/scholarships', text: 'Check who qualifies and how much each award covers.', color: 'bg-emerald-50 text-emerald-700' },
+  { title: 'Explore colleges', icon: Building2, path: '/universities', text: 'Search by city and country, then save a shortlist.', color: 'bg-primary-50 text-primary-700' },
+  { title: 'Find scholarships', icon: Wallet, path: '/scholarships', text: 'Explore 300+ awards by field and eligibility.', color: 'bg-emerald-50 text-emerald-700' },
   { title: 'Build a roadmap', icon: Map, path: '/roadmaps', text: 'Turn your goals into a checklist for your school year.', color: 'bg-violet-50 text-violet-700' },
   { title: 'Practise applying', icon: FilePenLine, path: '/simulator', text: 'Try a practice application and save your draft.', color: 'bg-amber-50 text-amber-800' },
 ]
@@ -32,23 +32,23 @@ export default function Auth() {
     <div className="min-h-screen bg-white">
       <PublicHeader />
       <main id="content">
-        <section className="relative isolate bg-[#0a2140] text-white">
+        <section className="relative isolate bg-[#0a2140] text-white landing-plan">
           <img className="absolute inset-0 -z-20 size-full object-cover object-[62%_45%]" alt=""
             src="https://images.pexels.com/photos/19554793/pexels-photo-19554793.jpeg?auto=compress&cs=tinysrgb&w=1920"
             srcSet={[800, 1280, 1920].map(w => 'https://images.pexels.com/photos/19554793/pexels-photo-19554793.jpeg?auto=compress&cs=tinysrgb&w=' + w + ' ' + w + 'w').join(', ')}
             sizes="100vw" />
           <div className="campus-shade absolute inset-0 -z-10" />
-          <div className="public-width py-14 sm:py-20 lg:py-24">
+          <div className="public-width py-14 sm:py-20 lg:py-28">
             <p className="kicker flex items-center gap-3 text-blue-100"><span className="w-8 h-0.5 bg-blue-200" />College admissions planner</p>
             <h1 className="font-serif text-[clamp(2.55rem,5.7vw,5.4rem)] leading-[1.1] tracking-[-0.045em] mt-6">
               Your college plan,<br /><em className="text-[#bfdeff]">step by step.</em>
             </h1>
             <p className="max-w-[31rem] text-base sm:text-lg leading-relaxed sm:leading-relaxed mt-6 text-slate-100">
-              Compare universities, find scholarships and practise your application. Keep track of what’s due next in one place.
+              Explore 3,000+ institutions across 10 countries, compare funding and practise your application before the deadline.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link to="/signup" className="btn-primary inline-flex gap-3 items-center justify-center min-h-12 max-[420px]:w-full">
-                Start my plan <ArrowRight size={18} />
+                Get started <ArrowRight size={18} />
               </Link>
               <Link to="/blog" className="inline-flex gap-2 items-center justify-center rounded-lg border border-white/60 bg-white/10 px-5 min-h-12 hover:bg-white/20 font-medium max-[420px]:w-full">
                 <BookOpen size={18} /> Read free guides

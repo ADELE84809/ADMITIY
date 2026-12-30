@@ -1,3 +1,6 @@
+import {funding} from '../data/opportunities'
+import {useOutletContext} from 'react-router-dom'
+import {ids,storeIds,track} from '../lib/progress'
 import { awards, deadlineState, displayDate, mergeAwards, reviewed } from '../data/admissions'
 import { useState, useEffect, useMemo } from 'react'
 import {
@@ -26,6 +29,16 @@ const levelColors: Record<string, string> = {
 }
 
 export default function Scholarships() {
+  const context=useOutletContext<{userId:string}>()
+  const user=context?.userId
+  const key='admitiy:funding:'+user
+  const [saved,setSaved]=useState(()=>ids(key))
+  const [onlySaved,setOnlySaved]=useState(()=>new URLSearchParams(window.location.search).get('saved')==='1')
+  const [destination,setDestination]=useState('')
+  const [temporary,setTemporary]=useState(false)
+  const country=(s:Scholarship)=>s.id.startsWith('sydney-')?'Australia':awards.includes(s)?'United Kingdom':s.id.startsWith('global-')?s.category:'Other listings'
+  const [audience,setAudience]=useState('')
+  const [limit,setLimit]=useState(18)
   const [scholarships, setScholarships] = useState<Scholarship[]>([])
   const [includePast, setIncludePast] = useState(false)
   const [loadError, setLoadError] = useState(false)
@@ -41,7 +54,14 @@ export default function Scholarships() {
         .select('*')
         .order('posted_date', { ascending: false })
       setLoadError(Boolean(error))
-      setScholarships(mergeAwards(data ?? []))
+      const list=mergeAwards([...(data??[]),...funding])
+      const seen=new Set<string>()
+      setScholarships(list.filter(x=>{
+        const url=x.website_url?.replace(/\/$/,'')
+        const title=(x.name+' '+x.provider).toLowerCase().replace(/[^a-z0-9]/g,'')
+        if(!/^https?:\/\//i.test(url)||seen.has(url)||seen.has(title))return false
+        seen.add(url);seen.add(title);return true
+      }))
       setLoading(false)
     }
     load()
@@ -49,25 +69,29 @@ export default function Scholarships() {
 
   const categories = useMemo(() => Array.from(new Set(scholarships.map(s => s.category).filter(Boolean) as string[])).sort(), [scholarships])
 
+  useEffect(()=>setLimit(18),[search,filterCategory,sortBy,includePast,onlySaved,audience,destination])
   const filtered = useMemo(() => {
     let result = scholarships.filter(s => {
+      if(destination&&country(s)!==destination)return false
+      if(onlySaved&&!saved.includes(s.id))return false
+      if(audience && ![s.name,s.eligibility,s.description].join(' ').toLowerCase().includes(audience))return false
       if (!includePast && deadlineState(s.deadline) === 'Past deadline') return false
       const matchSearch = !search ||
         s.name.toLowerCase().includes(search.toLowerCase()) ||
         s.provider.toLowerCase().includes(search.toLowerCase()) ||
         s.eligibility?.toLowerCase().includes(search.toLowerCase()) ||
-        s.description.toLowerCase().includes(search.toLowerCase())
+        [s.description,s.level,s.category,s.amount].join(' ').toLowerCase().includes(search.toLowerCase())
       const matchCat = filterCategory === 'all' || s.category === filterCategory
       return matchSearch && matchCat
     })
-    if (sortBy === 'posted') result = result.sort((a, b) => new Date(b.posted_date).getTime() - new Date(a.posted_date).getTime())
+    if (sortBy === 'posted') result = result.sort((a, b) => (Date.parse(b.posted_date)||0) - (Date.parse(a.posted_date)||0))
     if (sortBy === 'name') result = result.sort((a, b) => a.name.localeCompare(b.name))
     return result
-  }, [scholarships, search, filterCategory, sortBy, includePast])
+  }, [scholarships, search, filterCategory, sortBy, includePast, audience, saved, onlySaved, destination])
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="planner">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="shimmer-bg h-56 rounded-xl" />)}
@@ -77,34 +101,37 @@ export default function Scholarships() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="planner">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Scholarships</h1>
-        <p className="text-neutral-600 text-sm">Review eligibility, award coverage and application dates. Check the provider’s current cycle before applying.</p>
-        {loadError && <p role="alert" className="text-sm mt-2 text-amber-800">The full directory is unavailable. Showing the editorial selection only.</p>}
+        <p className="kicker">Fund your studies</p><h1>Scholarships</h1>
+        <p className="text-neutral-600 text-sm">Compare coverage and eligibility. Dates and availability can change, so check the provider’s current round.</p>
+        {temporary&&<p role="alert">Storage unavailable. Saves last for this session.</p>}
+        {loadError && <p role="alert" className="text-sm mt-2 text-amber-800">Live listings are unavailable. Showing the built-in directory.</p>}
         <label className="flex gap-2 items-center text-sm mt-4"><input type="checkbox" checked={includePast} onChange={e => setIncludePast(e.target.checked)} />Include past deadlines</label>
-      </div>
-
-      <div className="card p-3 mb-6 border-warning-200 bg-warning-50">
-        <p className="text-xs text-warning-700 leading-relaxed">
-          <strong>Disclaimer:</strong> Always verify deadlines, eligibility, and requirements on the official scholarship provider's website before applying. Deadlines and criteria may change.
-        </p>
       </div>
 
       <div className="card p-4 mb-6">
         <div className="flex flex-col gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-            <input type="text" placeholder="Search scholarships..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
+            <input type="text" aria-label="Search scholarships" placeholder="Name, provider or eligibility" value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="all">All Categories</option>
+          <div className="catalogue-controls flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select className="input-field sm:w-auto text-sm" aria-label="Study destination" value={destination} onChange={e=>setDestination(e.target.value)}>
+              <option value="">Destination</option>
+              {[...new Set(scholarships.map(country))].sort().map(c=><option key={c}>{c}</option>)}
+            </select>
+            <button className="btn-secondary text-sm aria-pressed:bg-blue-100" aria-pressed={onlySaved} onClick={()=>setOnlySaved(!onlySaved)}>Saved ({saved.length})</button>
+            <select className="input-field sm:w-auto text-sm" aria-label="Eligibility keywords" value={audience} onChange={e=>setAudience(e.target.value)}>
+             <option value="">Eligibility</option><option value="international">International</option><option value="domestic">Domestic</option>
+            </select>
+            <select aria-label="Category" value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+              <option value="all">Categories</option>
               {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <div className="flex gap-2 sm:items-center">
-              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-                <option value="posted">Sort: Newest</option>
+            <div className="catalogue-order flex gap-2 sm:items-center">
+              <select aria-label="Sort" value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="posted">By date</option>
                 <option value="name">Sort: Name</option>
               </select>
               <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} scholarships</span>
@@ -117,10 +144,11 @@ export default function Scholarships() {
         <div className="card p-12 text-center">
           <DollarSign className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
           <p className="text-neutral-500 font-medium">No scholarships found</p>
+          <button className="btn-secondary mt-3" onClick={()=>{setOnlySaved(false);setAudience('');setDestination('');setFilterCategory('all');setSearch('')}}>Clear filters</button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map(s => (
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
+          {filtered.slice(0,limit).map(s => (
             <div key={s.id} className="card-hover p-5 flex flex-col">
               <div className="flex items-start justify-between gap-2 mb-3">
                 <div className="flex flex-wrap gap-1.5">
@@ -142,7 +170,7 @@ export default function Scholarships() {
                 </div>
                 <div className="flex items-center gap-2 text-xs text-neutral-600">
                   <Calendar className="w-3.5 h-3.5 text-error-500 shrink-0" />
-                  <span><strong>{s.deadline || 'Date unavailable'}</strong> · {deadlineState(s.deadline)}</span>
+                  <span>{s.deadline ? s.deadline+' · '+deadlineState(s.deadline) : 'Check current round with provider'}</span>
                 </div>
               </div>
 
@@ -159,6 +187,11 @@ export default function Scholarships() {
                 </div>
               )}
 
+              <button className="btn-secondary text-sm mt-3" aria-pressed={saved.includes(s.id)} onClick={()=>{
+                const next=saved.includes(s.id)?saved.filter(id=>id!==s.id):[...saved,s.id]
+                setSaved(next);setTemporary(!storeIds(key,next))
+                if(next.includes(s.id)&&user)void track(user,{kind:'scholarship',id:s.id})
+              }}>{saved.includes(s.id)?'Saved on this browser ✓':'Save scholarship'}</button>
               <a
                 href={s.website_url}
                 target="_blank"
@@ -178,6 +211,7 @@ export default function Scholarships() {
               </div>
             </div>
           ))}
+          {limit<filtered.length&&<button className="btn-secondary col-span-full" onClick={()=>setLimit(n=>n+18)}>Show more scholarships</button>}
         </div>
       )}
     </div>

@@ -22,6 +22,17 @@ const navItems = [
 ]
 
 export default function App() {
+  const [award,setAward]=useState('')
+  useEffect(()=>{
+    let timer:number
+    function show(e:Event){
+      setAward((e as CustomEvent<string>).detail)
+      clearTimeout(timer)
+      timer=window.setTimeout(()=>setAward(''),4500)
+    }
+    window.addEventListener('admitiy:award',show)
+    return ()=>{clearTimeout(timer);window.removeEventListener('admitiy:award',show)}
+  },[])
   const drawer = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const desktop = window.matchMedia('(min-width: 1024px)')
@@ -88,6 +99,7 @@ export default function App() {
 
   return (
     <div className="min-h-screen bg-neutral-50 flex">
+      {award&&<div className="fixed z-50 bottom-6 left-1/2 -translate-x-1/2 bg-slate-900 text-white py-3 px-5 rounded-xl shadow-xl text-sm w-max max-w-[92vw]" role="status">{award}</div>}
       {logoutError && <p role="alert" className="fixed top-4 right-4 z-50 rounded-lg bg-white shadow p-4 text-error-700">Sign out failed. Check your connection and retry.</p>}
       {/* Desktop Sidebar */}
       <aside className="hidden lg:flex w-64 flex-col fixed inset-y-0 left-0 bg-white border-r border-neutral-200 z-30">
@@ -96,7 +108,7 @@ export default function App() {
             <GraduationCap className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl font-bold text-neutral-900 tracking-tight">Admitiy</h1>
+            <p className="text-xl font-bold text-neutral-900 tracking-tight">Admitiy</p>
             <p className="text-xs text-neutral-500">College Admissions Companion</p>
           </div>
         </div>
@@ -122,10 +134,7 @@ export default function App() {
               <LogOut className="w-4 h-4" />
             </button>
           </div>
-          <div className="rounded-lg bg-gradient-to-br from-primary-50 to-secondary-50 p-3">
-            <p className="text-xs font-semibold text-primary-700">Admitiy Tip</p>
-            <p className="text-xs text-neutral-600 mt-1">Always verify data on official university websites before making decisions.</p>
-          </div>
+
         </div>
       </aside>
 
@@ -135,7 +144,7 @@ export default function App() {
           <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
             <GraduationCap className="w-5 h-5 text-white" />
           </div>
-          <h1 className="text-lg font-bold text-neutral-900">Admitiy</h1>
+          <p className="text-lg font-bold text-neutral-900">Admitiy</p>
         </div>
         <div className="flex items-center gap-3">
           <NotificationBell
@@ -159,7 +168,7 @@ export default function App() {
                 <div className="w-10 h-10 rounded-xl gradient-primary flex items-center justify-center">
                   <GraduationCap className="w-6 h-6 text-white" />
                 </div>
-                <h1 className="text-xl font-bold text-neutral-900">Admitiy</h1>
+                <p className="text-xl font-bold text-neutral-900">Admitiy</p>
               </div>
               <button aria-label="Close navigation" onClick={() => drawer.current?.close()} className="p-2 rounded-lg hover:bg-neutral-100">
                 <X className="w-5 h-5" />

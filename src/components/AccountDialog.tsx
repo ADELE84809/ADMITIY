@@ -100,15 +100,25 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
 
   const complete = mode === 'update' && notice
   return (
-    <dialog ref={dialog} aria-labelledby="account-title" className="m-auto w-[calc(100%-2rem)] max-w-md rounded-3xl p-0 shadow-2xl backdrop:bg-slate-950/65 backdrop:backdrop-blur-sm"
+    <dialog ref={dialog} aria-labelledby="account-title" className="account-panel m-auto w-[calc(100%-2rem)] rounded-3xl p-0 shadow-2xl backdrop:bg-slate-950/65 backdrop:backdrop-blur-sm"
       onCancel={e => { e.preventDefault(); if (!busy) onClose() }}
       onClick={e => { if (!busy && e.target === e.currentTarget) onClose() }}>
-      <div className="p-6 sm:p-8">
+      <div className="account-grid">
+        <aside className="account-photo">
+          <img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/University_of_Sydney_Main_Quadrangle.jpg/960px-University_of_Sydney_Main_Quadrangle.jpg" alt="" referrerPolicy="no-referrer" onError={e=>e.currentTarget.hidden=true}/>
+          <div><span className="kicker text-blue-100">Study abroad</span>
+            <p className="mt-3 text-4xl font-serif tracking-tight">Where will you study next?</p>
+            <a href="https://commons.wikimedia.org/wiki/File:University_of_Sydney_Main_Quadrangle.jpg" className="block text-white/90 text-xs mt-6 underline underline-offset-4" target="_blank" rel="noreferrer">University of Sydney · Wikimedia Commons</a>
+          </div>
+        </aside>
+        <div className="p-6 sm:p-9">
+
         <div className="flex items-center justify-between mb-6">
           <span className="inline-flex items-center gap-2 text-primary-700 font-semibold"><GraduationCap /> Admitiy</span>
           <button disabled={busy} onClick={onClose} className="p-3 -mr-2 rounded-full hover:bg-neutral-100" aria-label="Close"><X size={19}/></button>
         </div>
-        <h2 className="text-2xl font-bold tracking-tight mb-5" id="account-title">{complete ? 'All set' : labels[mode][0]}</h2>
+        <h2 className="font-serif text-3xl tracking-tight mb-2" id="account-title">{complete ? 'All set' : labels[mode][0]}</h2>
+        <p className="text-sm leading-6 text-slate-600 mb-6">{mode==='signup'?'Create a free account to save drafts and build your college list.':mode==='signin'?'Sign in to pick up your plan where you left off.':mode==='forgot'?'Enter your email to request a reset link.':'Choose a password you haven’t used here before.'}</p>
         {notice && <p role="status" className="mb-4 bg-emerald-50 text-emerald-900 rounded-xl p-3 text-sm">{notice}</p>}
         {complete ? <button className="btn-primary w-full" onClick={onClose}>Continue</button> :
         <form onSubmit={e => { e.preventDefault(); void submit() }}>
@@ -148,6 +158,7 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
             </button>}
           </fieldset>
         </form>}
+      </div>
       </div>
     </dialog>
   )

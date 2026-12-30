@@ -1,3 +1,7 @@
+import {track} from '../lib/progress'
+import {loadSchools,type School} from '../lib/directory'
+import {Campus,Credit} from '../components/Campus'
+import {useLocation} from 'react-router-dom'
 import { deadlineState } from '../data/admissions'
 import { useState, useEffect } from 'react'
 import { useParams, Link, useOutletContext } from 'react-router-dom'
@@ -13,7 +17,10 @@ type OutletContext = { addNotification: (title: string, message: string, type?: 
 
 export default function UniversityDetail() {
   const { id } = useParams<{ id: string }>()
-  const [uni, setUni] = useState<University | null>(null)
+  const [uni, setUni] = useState<School | null>(null)
+  const location=useLocation()
+  const back=typeof location.state?.back==='string'&&location.state.back.startsWith('/universities?')?location.state.back:'/universities'
+  const [partial,setPartial]=useState(false)
   const [loading, setLoading] = useState(true)
   const { addNotification, userId } = useOutletContext<OutletContext>()
 
@@ -22,23 +29,13 @@ export default function UniversityDetail() {
     setLoading(true)
     setUni(null)
     async function load() {
-      const { data, error } = await supabase.from('universities').select('*').eq('id', id).maybeSingle()
-      if (!active) return
-      if (error) console.error(error)
-      if (data) {
-        setUni(data as University)
-        // Increment universities explored
-        const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
-        if (progress) {
-          const newCount = (progress as { universities_explored: number }).universities_explored + 1
-          await supabase.from('user_progress').update({ universities_explored: newCount }).eq('user_id', userId)
-          if (newCount === 5) {
-            await addNotification('Achievement Unlocked!', 'You explored 5 universities. Explorer badge earned!', 'achievement')
-          }
-          if (newCount === 10) {
-            await addNotification('Achievement Unlocked!', 'You explored 10 universities. Degree Hunter badge earned!', 'achievement')
-          }
-        }
+      const {rows,partial}=await loadSchools()
+      if(!active)return
+      setPartial(partial)
+      const match=rows.find(r=>r.id===id||r.catalogueId===id)
+      if(match){
+        setUni(match)
+        void track(userId,{kind:'school',id:match.catalogueId||match.id})
       }
       setLoading(false)
     }
@@ -60,8 +57,8 @@ export default function UniversityDetail() {
       <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
         <div className="card p-12 text-center">
           <Building2 className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
-          <p className="text-neutral-500 font-medium">University not found</p>
-          <Link to="/universities" className="text-primary-600 hover:underline mt-2 inline-block">Back to universities</Link>
+          <p className="text-neutral-500 font-medium">{partial?'Directory unavailable. Please try again.':'University not found'}</p>
+          <Link to={back} className="text-primary-600 hover:underline mt-2 inline-block">Back to universities</Link>
         </div>
       </div>
     )
@@ -70,19 +67,13 @@ export default function UniversityDetail() {
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
       {/* Back link */}
-      <Link to="/universities" className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-700 mb-4 transition-colors">
+      <Link to={back} className="inline-flex items-center gap-2 text-sm text-neutral-500 hover:text-neutral-700 mb-4 transition-colors">
         <ArrowLeft className="w-4 h-4" /> Back to Universities
       </Link>
 
       {/* Hero Image */}
       <div className="relative h-56 sm:h-72 rounded-2xl overflow-hidden mb-6 bg-neutral-200">
-        {uni.image_url ? (
-          <img src={uni.image_url} alt={`${uni.name} campus`} className="w-full h-full object-cover" />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center">
-            <Building2 className="w-16 h-16 text-neutral-300" />
-          </div>
-        )}
+        <Campus school={uni}/>
         <div className="absolute inset-0 bg-gradient-to-t from-black/70 to-transparent" />
         <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-6 text-white">
           <div className="flex items-center gap-2 mb-2">
@@ -99,30 +90,22 @@ export default function UniversityDetail() {
         </div>
       </div>
 
-      {/* Verification Warning */}
-      <div className="card p-4 mb-6 border-warning-200 bg-warning-50">
-        <div className="flex items-start gap-3">
-          <AlertTriangle className="w-5 h-5 text-warning-600 shrink-0 mt-0.5" />
-          <div>
-            <h3 className="font-semibold text-warning-800 text-sm mb-1">This page is for convenience only — always double-check!</h3>
-            <p className="text-xs text-warning-700 leading-relaxed">
-              The information on this page is compiled to help you plan efficiently. Admissions data, deadlines, tuition,
-              and requirements can change at any time. Before making any decisions or submitting applications, please verify
-              all information on the official {uni.name} website. If data is unavailable or uncertain, we will note that you
-              should check the official website directly.
-            </p>
-            <a
-              href={uni.website_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-xs font-medium text-primary-600 hover:text-primary-700 mt-2"
-            >
-              <ExternalLink className="w-3.5 h-3.5" /> Visit official website
-            </a>
-          </div>
-        </div>
+      <Credit school={uni}/>
+      <p className="planning-note">{uni.source && uni.source+' · '}Check current fees and application dates with the institution.</p>
+      <div className="flex flex-wrap gap-2 mb-6 text-sm">
+        {[[uni.website_url,'Official website'],[uni.apply,'Admissions'],[uni.aid,'Financial aid']].map(([url,label])=>url&&
+          <a href={url} key={label} target="_blank" rel="noreferrer" className="btn-secondary inline-flex gap-2 items-center">{label} <ExternalLink size={15}/></a>)}
       </div>
-
+      {uni.id===uni.catalogueId?<section className="card p-6 mb-6">
+        <h2 className="text-xl font-bold">Before you shortlist {uni.name}</h2>
+        {uni.enrollment!=null&&<p className="mt-2 text-sm text-slate-600">{uni.enrollment.toLocaleString()} students enrolled across the 2023–24 academic year (IPEDS).</p>}
+        <ul className="list-disc ml-5 text-sm text-slate-700 space-y-2 mt-4">
+          <li>Check prerequisite subjects, teaching language and the intake for your programme.</li>
+          <li>Compare tuition for your residency status, housing and travel in {uni.location}.</li>
+          <li>Note separate dates for admission, scholarships and supporting documents.</li>
+        </ul>
+        <div className="mt-5 flex gap-4 text-primary-700 text-sm flex-wrap"><Link to="/scholarships">Find funding →</Link><Link to="/roadmaps">Plan deadlines →</Link></div>
+      </section>:<>
       {/* Quick Stats Grid */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-6">
         <StatCard
@@ -154,7 +137,7 @@ export default function UniversityDetail() {
       {/* Description */}
       {uni.description && (
         <div className="card p-5 mb-6">
-          <h2 className="font-bold text-neutral-900 text-lg mb-3">About {uni.short_name || uni.name}</h2>
+          <h2 className="font-bold text-neutral-900 text-lg mb-3">About {uni.name}</h2>
           <p className="text-neutral-700 text-sm leading-relaxed">{uni.description}</p>
         </div>
       )}
@@ -240,15 +223,16 @@ export default function UniversityDetail() {
         />
       </div>
 
+      </>}
       {/* CTA */}
       <div className="card p-5 bg-gradient-to-br from-primary-50 to-secondary-50 border-primary-100">
         <div className="flex items-center justify-between flex-wrap gap-4">
           <div>
-            <h3 className="font-bold text-neutral-900 text-base">Ready to apply to {uni.short_name || uni.name}?</h3>
+            <h3 className="font-bold text-neutral-900 text-base">Ready to apply to {uni.name}?</h3>
             <p className="text-sm text-neutral-600 mt-1">Practice your application with our simulator or build a custom roadmap.</p>
           </div>
-          <div className="flex gap-2">
-            <Link to="/simulator" className="btn-primary text-sm">Practice Application</Link>
+          <div className="flex flex-wrap gap-2">
+            <Link to="/simulator" state={{college:uni.name}} className="btn-primary text-sm">Practice Application</Link>
             <Link to="/roadmaps" className="btn-secondary text-sm">Build Roadmap</Link>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import {track} from '../lib/progress'
 import { useState, useEffect, useCallback } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
@@ -159,16 +160,7 @@ export default function Roadmaps() {
       setNewTitle(''); setNewDesc(''); setNewGrade('')
       setExpandedRoadmap(data.id)
 
-      const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
-      if (progress) {
-        const p = progress as { xp: number; badges: string[] }
-        const newBadges = [...p.badges]
-        if (!newBadges.includes('first_steps')) {
-          newBadges.push('first_steps')
-          await addNotification('Achievement Unlocked!', 'You created your first roadmap! First Steps badge earned.', 'achievement')
-        }
-        await supabase.from('user_progress').update({ xp: p.xp + 50, badges: newBadges }).eq('user_id', userId)
-      }
+      await track(userId,{kind:'roadmap'})
       await addNotification('Roadmap Created', `"${newTitle}" is ready. Start adding tasks to track your progress!`, 'success', '/roadmaps')
     }
   }
@@ -202,13 +194,7 @@ export default function Roadmaps() {
       if (!insertedTasks) return setFailure('Roadmap saved, but the tasks could not be added. You can add them manually.')
       await addNotification('Roadmap Created!', `"${template.name}" with ${template.tasks.length} tasks is ready.`, 'success', '/roadmaps')
 
-      const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
-      if (progress) {
-        const p = progress as { xp: number; badges: string[] }
-        const newBadges = [...p.badges]
-        if (!newBadges.includes('first_steps')) newBadges.push('first_steps')
-        await supabase.from('user_progress').update({ xp: p.xp + 50, badges: newBadges }).eq('user_id', userId)
-      }
+      await track(userId,{kind:'roadmap'})
     }
   }
 
@@ -247,22 +233,9 @@ export default function Roadmaps() {
       [roadmapId]: prev[roadmapId].map(t => t.id === task.id ? { ...t, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null } : t),
     }))
 
-    const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
-    if (progress) {
-      const p = progress as { xp: number; completed_tasks: number; badges: string[] }
-      const newCount = Math.max(0, p.completed_tasks + (newCompleted ? 1 : -1))
-      const newBadges = [...p.badges]
-      if (newCount === 10 && !newBadges.includes('scholar')) {
-        newBadges.push('scholar')
-        await addNotification('Achievement Unlocked!', 'You completed 10 tasks! Scholar badge earned.', 'achievement')
-      }
-      await supabase.from('user_progress').update({
-        xp: Math.max(0, p.xp + (newCompleted ? 1 : -1) * task.xp_reward),
-        completed_tasks: newCount,
-        badges: newBadges,
-      }).eq('user_id', userId)
-    }
-    if (newCompleted) await addNotification('Task Completed!', `"${task.title}" — +${task.xp_reward} XP earned!`, 'success')
+    const done = newCompleted && tasks[roadmapId].every(t=>t.id===task.id||t.completed)
+    const credited = await track(userId,{kind:'task',complete:newCompleted,reward:task.xp_reward,finished:done})
+    if (newCompleted && credited) await addNotification('Task Completed!', `"${task.title}" — +${task.xp_reward} XP earned!`, 'success')
   }
 
   const deleteRoadmap = async (id: string) => {

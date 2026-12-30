@@ -1,0 +1,306 @@
+[
+ [
+  "Planet Hunters TESS",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Look for recurring dips in stellar brightness. Compare candidate transit shapes with irregular changes in light.",
+  "https://science.nasa.gov/citizen-science/planet-hunters-tess/",
+  "Online"
+ ],
+ [
+  "Galaxy Zoo",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Classify spiral arms, bars and other galaxy features. Notice where two orientations could give different answers.",
+  "https://science.nasa.gov/citizen-science/galaxy-zoo/",
+  "Online"
+ ],
+ [
+  "Galaxy Zoo: Clump Scout II",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Identify concentrated patches of star formation and distinguish them from nearby objects.",
+  "https://science.nasa.gov/citizen-science/galaxy-zoo-clump-scout-ii/",
+  "Online"
+ ],
+ [
+  "Backyard Worlds: Binaries",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Look for pairs of faint objects moving together across multiple images of the same sky area.",
+  "https://science.nasa.gov/citizen-science/backyard-worlds-binaries/",
+  "Online"
+ ],
+ [
+  "Artifact InSPECtor",
+  "NASA Citizen Science",
+  "Data science",
+  "Separate patterns introduced by a telescope from possible astronomical signals. Track the errors you find hardest to label.",
+  "https://science.nasa.gov/citizen-science/artifact-inspector/",
+  "Online"
+ ],
+ [
+  "Overlap Zoo",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Examine where one galaxy crosses another. Look for evidence of dust blocking light from the more distant galaxy.",
+  "https://science.nasa.gov/citizen-science/overlap-zoo/",
+  "Online"
+ ],
+ [
+  "Rubin Comet Catchers",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Review moving objects for a diffuse glow or a tail. Record what would make a classification uncertain.",
+  "https://science.nasa.gov/citizen-science/rubin-comet-catchers/",
+  "Online"
+ ],
+ [
+  "Redshift Wrangler",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Work with spectra to identify features researchers use to estimate distances.",
+  "https://science.nasa.gov/citizen-science/redshift-wrangler/",
+  "Online"
+ ],
+ [
+  "Cloudspotting on Mars",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Search observations of the Martian atmosphere for the signatures of clouds.",
+  "https://science.nasa.gov/citizen-science/cloudspotting/",
+  "Online"
+ ],
+ [
+  "Disk Detective",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Compare images at different wavelengths to help identify stars that may have surrounding disks.",
+  "https://science.nasa.gov/citizen-science/disk-detective/",
+  "Online"
+ ],
+ [
+  "Active Asteroids",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Look for dust or tails around asteroids and learn to recognise confusing image artefacts.",
+  "https://science.nasa.gov/citizen-science/active-asteroids/",
+  "Online"
+ ],
+ [
+  "Aurorasaurus",
+  "NASA Citizen Science",
+  "Earth science",
+  "Explore observations of auroras. Compare reports with space weather conditions and note gaps in geographic coverage.",
+  "https://science.nasa.gov/citizen-science/aurorasaurus/",
+  "Check location and equipment"
+ ],
+ [
+  "Backyard Worlds: Planet 9",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Find objects moving against a star field in repeated infrared observations.",
+  "https://science.nasa.gov/citizen-science/backyard-worlds-planet-9/",
+  "Online"
+ ],
+ [
+  "Exoplanet Watch",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Explore how transit timing is measured and compare the precision of repeated observations.",
+  "https://science.nasa.gov/citizen-science/exoplanet-watch/",
+  "Check location and equipment"
+ ],
+ [
+  "Dark Energy Explorers",
+  "NASA Citizen Science",
+  "Data science",
+  "Review potential galaxy detections and distinguish real spectral signals from noise.",
+  "https://science.nasa.gov/citizen-science/dark-energy-explorers/",
+  "Online"
+ ],
+ [
+  "Mountain Rain or Snow",
+  "NASA Citizen Science",
+  "Earth science",
+  "Help classify precipitation in participating regions. Consider why reports near freezing are especially informative.",
+  "https://science.nasa.gov/citizen-science/mountain-rain-or-snow/",
+  "Check location and equipment"
+ ],
+ [
+  "The Sungrazer Project",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Search solar observatory imagery for small comets passing near the Sun.",
+  "https://science.nasa.gov/citizen-science/the-sungrazer-project/",
+  "Check location and equipment"
+ ],
+ [
+  "Daily Minor Planet",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Review sequences of asteroid candidates and flag motion consistent with a real object.",
+  "https://science.nasa.gov/citizen-science/daily-minor-planet/",
+  "Online"
+ ],
+ [
+  "Landslide Reporter",
+  "NASA Citizen Science",
+  "Earth science",
+  "Use published reports to help locate landslide events. Compare dates and places across independent accounts.",
+  "https://science.nasa.gov/citizen-science/landslide-reporter/",
+  "Online"
+ ],
+ [
+  "Spritacular",
+  "NASA Citizen Science",
+  "Earth science",
+  "Learn how observers document brief flashes above thunderstorms using existing images.",
+  "https://science.nasa.gov/citizen-science/spritacular/",
+  "Check location and equipment"
+ ],
+ [
+  "Burst Chaser",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Assess short changes in brightness in gamma-ray burst observations.",
+  "https://science.nasa.gov/citizen-science/burst-chaser/",
+  "Online"
+ ],
+ [
+  "Backyard Worlds: Cool Neighbors",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Use infrared image sequences to examine candidate brown dwarfs in the solar neighbourhood.",
+  "https://science.nasa.gov/citizen-science/backyard-worlds-cool-neighbors/",
+  "Online"
+ ],
+ [
+  "Cloudspotting on Mars: Shapes",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Classify cloud shapes on Mars and look for patterns across seasons.",
+  "https://science.nasa.gov/citizen-science/cloudspotting-on-mars-shapes/",
+  "Online"
+ ],
+ [
+  "JunoCam",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Explore spacecraft images of Jupiter. Compare processing choices and how they change the visible cloud structure.",
+  "https://science.nasa.gov/citizen-science/junocam-2/",
+  "Check location and equipment"
+ ],
+ [
+  "Snapshot Wisconsin",
+  "NASA Citizen Science",
+  "Ecology",
+  "Identify species in trail camera images. Keep track of how night lighting affects identification.",
+  "https://science.nasa.gov/citizen-science/snapshot-wisconsin/",
+  "Online"
+ ],
+ [
+  "Galaxy Zoo: Tidal Tales",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Study galaxy encounters by spotting distorted shapes, bridges and streams of stars.",
+  "https://science.nasa.gov/citizen-science/tidal-tales/",
+  "Online"
+ ],
+ [
+  "Impact Flash!",
+  "NASA Citizen Science",
+  "Planetary science",
+  "Review possible flashes from lunar impacts and look for alternative explanations.",
+  "https://science.nasa.gov/citizen-science/impact-flash/",
+  "Check location and equipment"
+ ],
+ [
+  "Ozone Where We Live",
+  "NASA Citizen Science",
+  "Earth science",
+  "Explore local air quality data and compare ozone patterns across locations.",
+  "https://science.nasa.gov/citizen-science/ozone-where-we-live/",
+  "Check location and equipment"
+ ],
+ [
+  "Fresh Eyes on Ice",
+  "NASA Citizen Science",
+  "Earth science",
+  "Compare observations of seasonal ice cover using records from participating communities.",
+  "https://science.nasa.gov/citizen-science/fresh-eyes-on-ice/",
+  "Check location and equipment"
+ ],
+ [
+  "Eclipsing Binary Patrol",
+  "NASA Citizen Science",
+  "Astronomy",
+  "Inspect brightness curves from pairs of stars and look for the repeated pattern of eclipses.",
+  "https://science.nasa.gov/citizen-science/eclipsing-binary-patrol/",
+  "Check location and equipment"
+ ],
+ [
+  "MIT PRIMES",
+  "MIT",
+  "Mathematics",
+  "Explore mentored mathematics research. Check the problem set and location rules for your track.",
+  "https://math.mit.edu/research/highschool/primes/",
+  "United States"
+ ],
+ [
+  "Research Science Institute (RSI)",
+  "Center for Excellence in Education",
+  "STEM",
+  "Review the research placement model and application route for your country before assembling references.",
+  "https://www.cee.org/programs/research-science-institute",
+  "United States"
+ ],
+ [
+  "BU Research in Science & Engineering (RISE)",
+  "Boston University",
+  "STEM",
+  "Compare a lab internship with the group practicum and see which better matches your interests.",
+  "https://www.bu.edu/summer/high-school-programs/rise-internship-practicum/",
+  "United States"
+ ],
+ [
+  "Garcia Summer Scholars",
+  "Stony Brook University",
+  "Materials science",
+  "Explore materials research and the kinds of projects students can complete in a summer.",
+  "https://www.stonybrook.edu/commcms/garcia/summer_program/program_description",
+  "United States"
+ ],
+ [
+  "High School Honors Science, Math and Engineering Program (HSHSP)",
+  "Michigan State University",
+  "STEM",
+  "Explore how students join a research team and present their work in a final research paper.",
+  "https://education.msu.edu/hshsp/",
+  "United States"
+ ],
+ [
+  "Secondary Student Training Program (SSTP)",
+  "University of Iowa",
+  "STEM",
+  "Look at faculty research areas and identify a question you would like to investigate with a mentor.",
+  "https://belinblank.education.uiowa.edu/students/sstp/",
+  "United States"
+ ],
+ [
+  "Student Science Training Program (SSTP)",
+  "University of Florida",
+  "STEM",
+  "Review the expectations of a residential research placement, including seminars and written work.",
+  "https://www.cpet.ufl.edu/students/uf-cpet-summer-programs/student-science-training-program/",
+  "United States"
+ ],
+ [
+  "Stanford Institutes of Medicine Summer Research Program (SIMR)",
+  "Stanford University",
+  "Biomedical",
+  "Read about the research areas available to high school students and check local residency requirements.",
+  "https://simr.stanford.edu/",
+  "United States"
+ ]
+]

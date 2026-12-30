@@ -247,7 +247,7 @@ export const BADGES = [
   { id: 'streak_7', name: 'Week Warrior', icon: 'Flame', description: '7-day streak', xp: 100 },
   { id: 'streak_30', name: 'Unstoppable', icon: 'Trophy', description: '30-day streak', xp: 300 },
   { id: 'degree_hunter', name: 'Degree Hunter', icon: 'Target', description: 'Explored 10 universities', xp: 200 },
-  { id: 'scholarship_seeker', name: 'Scholarship Seeker', icon: 'DollarSign', description: 'Viewed 5 scholarships', xp: 100 },
-  { id: 'research_star', name: 'Research Star', icon: 'Microscope', description: 'Viewed 3 research opportunities', xp: 100 },
+  { id: 'scholarship_seeker', name: 'Scholarship Seeker', icon: 'DollarSign', description: 'Saved 5 scholarships', xp: 100 },
+  { id: 'research_star', name: 'Research Star', icon: 'Microscope', description: 'Opened 3 research projects', xp: 100 },
   { id: 'roadmap_master', name: 'Roadmap Master', icon: 'Map', description: 'Completed all tasks in a roadmap', xp: 250 },
 ] as const

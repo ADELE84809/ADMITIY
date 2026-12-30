@@ -1,3 +1,6 @@
+import {useLocation} from 'react-router-dom'
+import {loadSchools,matchSchool,type School} from '../lib/directory'
+import {track,ids} from '../lib/progress'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
@@ -93,11 +96,18 @@ const initialFormData: FormData = {
 
 export default function ApplicationSimulator() {
   const [step, setStep] = useState(0)
+  useEffect(()=>{
+    document.querySelector('main')?.scrollIntoView?.({behavior:'instant',block:'start'})
+  },[step])
   const [submitted, setSubmitted] = useState(false)
-  const [formData, setFormData] = useState<FormData>(initialFormData)
+  const college=useLocation().state?.college
+  const [formData,setFormData]=useState<FormData>(()=>typeof college==='string'?{...initialFormData,colleges:[college]}:initialFormData)
+  const [schools,setSchools]=useState<School[]>([])
+  useEffect(()=>{loadSchools().then(({rows})=>setSchools(rows))},[])
   const { addNotification, userId } = useOutletContext<OutletContext>()
 
   const [busy, setBusy] = useState(false)
+  const [collegeError,setCollegeError]=useState('')
   const [draftId, setDraftId] = useState<string>()
   const [resume, setResume] = useState<{ id: string; form: FormData }>()
   const [statusMessage, setStatusMessage] = useState('')
@@ -120,11 +130,17 @@ export default function ApplicationSimulator() {
     return () => { active = false }
   }, [userId])
 
-  const update = (field: keyof FormData, value: unknown) => setFormData(prev => ({ ...prev, [field]: value }))
+  const update = (field: keyof FormData, value: unknown) => {setStatusMessage('');setFormData(prev => ({ ...prev, [field]: value }))}
 
-  const addCollege = () => {
-    if (!formData.collegeInput.trim()) return
-    update('colleges', [...formData.colleges, formData.collegeInput.trim()])
+  const shortlist=ids('admitiy:list:'+userId)
+  const suggestions=schools.filter(s=>formData.collegeInput.trim()?matchSchool(s,formData.collegeInput):shortlist.includes(s.catalogueId||s.id)).slice(0,6)
+  const addCollege = (name=formData.collegeInput.trim()) => {
+    if(!name)return
+    if(formData.colleges.length>=20)return setCollegeError('The practice list holds up to 20 colleges.')
+    if(formData.colleges.some(n=>n.toLowerCase()===name.toLowerCase()))return setCollegeError('Already on your list.')
+    setStatusMessage('')
+    setCollegeError('')
+    update('colleges', [...formData.colleges, name])
     update('collegeInput', '')
   }
 
@@ -211,6 +227,10 @@ export default function ApplicationSimulator() {
 
   const persist = async (status: 'draft' | 'submitted') => {
     if (busy) return
+    if(status==='submitted' && (!formData.colleges.length || !formData.schoolName.trim() || problems.length)){
+      setStatusMessage('Choose a college, enter your school and resolve the highlighted checks before finishing. You can save a draft at any time.')
+      return
+    }
     setBusy(true)
     setStatusMessage('')
     const table = supabase.from('application_simulations')
@@ -233,23 +253,43 @@ export default function ApplicationSimulator() {
     setDraftId(undefined)
     setStatusMessage('')
     setSubmitted(true)
-    const { data: progress } = await supabase.from('user_progress').select('*').eq('user_id', userId).maybeSingle()
-    if (progress) {
-      const p = progress as { xp: number; simulations_completed: number; badges: string[] }
-      const newBadges = [...p.badges]
-      if (!newBadges.includes('test_ready')) newBadges.push('test_ready')
-      await supabase.from('user_progress').update({
-        xp: p.xp + 200,
-        simulations_completed: p.simulations_completed + 1,
-        badges: newBadges,
-      }).eq('user_id', userId)
-    }
-
+    await track(userId,{kind:'simulation',id:data.id})
     await addNotification('Practice complete', 'Your simulation has been saved. No application was sent.', 'achievement', '/simulator')
   }
 
   const essayWordCount = formData.essay1.trim() ? formData.essay1.trim().split(/\s+/).length : 0
 
+  const f=formData
+  const extraWords=f.additionalInfo.trim()?f.additionalInfo.trim().split(/\s+/).length:0
+  const sat=[f.satMath,f.satReading]
+  const validSat=(v:string)=>/^\d{3}$/.test(v)&&+v>=200&&+v<=800&&+v%10===0
+  const satTotal=!f.testOptional&&sat.every(validSat)?String(+sat[0]+ +sat[1]):'Not reported'
+  const problems:[number,string][]=[]
+  if(!f.testOptional && sat.some(Boolean)&&!sat.every(validSat))problems.push([4,'Enter both SAT sections in 10-point steps from 200 to 800 or leave both blank.'])
+  if(!f.testOptional && [f.actComposite,f.actMath,f.actEnglish,f.actReading,f.actScience].some(x=>x&&(!/^\d+$/.test(x)||+x<1||+x>36)))problems.push([4,'ACT scores must be whole numbers from 1 to 36.'])
+  if(f.classRank&&f.classSize&&+f.classRank>+f.classSize)problems.push([3,'Class rank exceeds class size.'])
+  let hours=0
+  for(const [i,a] of f.activities.entries()){
+    if(!a.name?.trim()||![a.hoursPerWeek,a.weeksPerYear].every(x=>Number.isFinite(+x)&&+x>0)||+a.hoursPerWeek>168||+a.weeksPerYear>52)
+      problems.push([5,'Activity '+(i+1)+' needs a name, hours per week (up to 168) and weeks per year (up to 52).'])
+    else hours+=Number(a.hoursPerWeek)*Number(a.weeksPerYear)
+  }
+  if(essayWordCount>650)problems.push([7,'Shorten your main essay by '+(essayWordCount-650)+' words.'])
+  if(extraWords>300)problems.push([7,'Shorten additional information by '+(extraWords-300)+' words.'])
+  const ready=[!!f.colleges.length,!!(f.firstName&&f.lastName),!!(f.liveWith||f.parent1Education||f.parent1Name),
+    !!f.schoolName.trim(),!!(f.testOptional||f.actComposite||satTotal!=='Not reported'),!!f.activities.length,!!f.honors.some(h=>h.title),essayWordCount>=250]
+    .map((v,i)=>v&&!problems.some(([n])=>n===i))
+  const notes:[number,string][]=[...problems]
+  if(!ready[0])notes.push([0,'Choose a practice college.'])
+  if(!f.schoolName.trim())notes.push([3,'Enter a sample school name.'])
+  function exportPlan(){
+    const text=['Admitiy practice checklist',...f.colleges,'',...notes.map(([n,t])=>steps[n].label+' • '+t),
+      ...steps.slice(0,8).map((s,i)=>s.label+' — '+(ready[i]?'Practised':'Review if relevant')),
+      'Main essay • '+essayWordCount+' words','Activity hours per year • '+hours,'No application has been sent.'].join('\n')
+    const a=document.createElement('a')
+    a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download='practice-checklist.txt';a.click()
+    setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  }
   if (submitted) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-3xl mx-auto">
@@ -268,14 +308,14 @@ export default function ApplicationSimulator() {
               <p><strong>Colleges ({formData.colleges.length}):</strong> {formData.colleges.join(', ') || 'None selected'}</p>
               <p><strong>School:</strong> {formData.schoolName || 'N/A'}</p>
               <p><strong>GPA:</strong> {formData.gpa || 'N/A'}/{formData.gpaScale || '4.0'}</p>
-              <p><strong>SAT Total:</strong> {formData.satMath && formData.satReading ? Number(formData.satMath) + Number(formData.satReading) : 'Not reported'}</p>
-              <p><strong>ACT Composite:</strong> {formData.actComposite || 'Not reported'}</p>
+              <p><strong>SAT Total:</strong> {satTotal}</p>
+              <p><strong>ACT Composite:</strong> {formData.testOptional?'Not reported':formData.actComposite || 'Not reported'}</p>
               <p><strong>Activities:</strong> {formData.activities.length} listed</p>
               <p><strong>Honors:</strong> {formData.honors.length} listed</p>
               <p><strong>Personal Essay:</strong> {essayWordCount} words {essayWordCount >= 250 && essayWordCount <= 650 ? '(within range)' : '(outside 250-650 range)'}</p>
             </div>
           </div>
-          <button onClick={() => { setSubmitted(false); setStep(0); setFormData(initialFormData) }} className="btn-primary">
+          <button onClick={() => { setSubmitted(false); setCollegeError(''); setStep(0); setFormData(initialFormData) }} className="btn-primary">
             Start New Application
           </button>
         </div>
@@ -293,42 +333,41 @@ export default function ApplicationSimulator() {
             <FileText className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">Common App Simulator</h1>
-            <p className="text-white/70 text-xs mt-0.5">Full practice application — 9 sections, just like the real Common App</p>
+            <h1 className="text-3xl font-serif tracking-tight">Common App Simulator</h1>
+            <p className="text-blue-100 text-sm mt-0.5">{ready.filter(Boolean).length} of 8 sections practised · Review before finishing</p>
           </div>
         </div>
       </div>
 
-      <div className="card p-3 mb-5 border-warning-200 bg-warning-50">
-        <div className="flex items-start gap-2">
-          <Info className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
-          <p className="text-xs text-warning-700 leading-relaxed">
-            <strong>Disclaimer:</strong> For practice only. Use sample personal details. Drafts omit family fields other than names, counselor contact details and disciplinary history.
+      <div className="planning-note">Practice only. Use sample details. Family details beyond names, counsellor contacts and disciplinary history are omitted from drafts.
             {resume && <button className="underline block mt-2 font-semibold" onClick={() => {
               if (formData !== initialFormData && !confirm('Replace your current work with your saved draft?')) return
               setFormData(resume.form); setDraftId(resume.id); setResume(undefined); setStep(0)
             }}>Resume saved draft</button>}
-            When you apply for real, use the official Common App at <a href="https://www.commonapp.org" target="_blank" rel="noopener noreferrer" className="underline font-medium">commonapp.org</a>.
-            Always verify requirements on each college's official website.
-          </p>
-        </div>
+        {' '}For real applications use the <a href="https://www.commonapp.org" className="underline" target="_blank" rel="noreferrer">official Common App</a>.
       </div>
-
+      {problems.some(([n])=>n===step)&&<div className="mb-4 text-sm text-amber-900 bg-amber-50 p-4 rounded-xl">{problems.filter(([n])=>n===step).map(([,t])=><p key={t}>{t}</p>)}</div>}
       {/* Progress Steps - Common App style sidebar/timeline */}
-      <div className="card p-3 sm:p-4 mb-5 overflow-x-auto">
+      <div className="card mb-5 p-3 sm:hidden">
+        <label className="text-sm font-semibold">Section {step+1} of 9
+          <select className="input-field mt-2" aria-label="Practice section" value={step} onChange={e=>setStep(Number(e.target.value))}>
+          {steps.map(s=><option value={s.id} key={s.id}>{s.label}{ready[s.id]?' ✓':''}</option>)}</select>
+        </label>
+      </div>
+      <div className="card p-3 sm:p-4 mb-5 hidden sm:block overflow-x-auto">
         <div className="flex items-center justify-between min-w-[600px] sm:min-w-0">
           {steps.map((s, i) => (
             <div key={s.id} className="flex items-center flex-1 last:flex-none">
               <button
-                onClick={() => setStep(s.id)}
+                aria-current={step===s.id?"step":undefined} onClick={() => setStep(s.id)}
                 className="flex flex-col items-center gap-1 group"
               >
-                <div className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${step === s.id ? 'bg-primary-600 text-white scale-110' : step > s.id ? 'bg-success-500 text-white' : 'bg-neutral-100 text-neutral-400 group-hover:bg-neutral-200'}`}>
-                  {step > s.id ? <Check className="w-4 h-4" /> : <s.icon className="w-4 h-4" />}
+                <div className={`w-9 h-9 rounded-full flex items-center justify-center transition-all duration-300 ${step === s.id ? 'bg-primary-600 text-white scale-110' : ready[s.id] ? 'bg-success-500 text-white' : 'bg-neutral-100 text-neutral-400 group-hover:bg-neutral-200'}`}>
+                  {ready[s.id] ? <Check className="w-4 h-4" /> : <s.icon className="w-4 h-4" />}
                 </div>
-                <span className={`text-[10px] font-medium ${step === s.id ? 'text-primary-700' : 'text-neutral-400'}`}>{s.label}</span>
+                <span className={`text-xs font-medium ${step === s.id ? 'text-primary-700' : 'text-neutral-600'}`}>{s.label}</span>
               </button>
-              {i < steps.length - 1 && <div className={`h-0.5 flex-1 mx-1.5 ${step > s.id ? 'bg-success-500' : 'bg-neutral-200'}`} />}
+              {i < steps.length - 1 && <div className={`h-0.5 flex-1 mx-1.5 ${ready[s.id] ? 'bg-success-500' : 'bg-neutral-200'}`} />}
             </div>
           ))}
         </div>
@@ -342,23 +381,28 @@ export default function ApplicationSimulator() {
           <div className="space-y-5">
             <div>
               <h2 className="font-bold text-neutral-900 text-lg mb-1">My Colleges</h2>
-              <p className="text-sm text-neutral-500">Add the colleges you want to apply to. You can apply to up to 20 colleges through the Common App.</p>
+              <p className="text-sm text-neutral-600">Choose up to 20 practice targets. Check each school’s application route, especially outside the US.</p>
             </div>
 
             <div className="flex gap-2">
               <input
                 type="text"
                 value={formData.collegeInput}
-                onChange={e => update('collegeInput', e.target.value)}
+                onChange={e => {setCollegeError('');update('collegeInput', e.target.value)}}
                 onKeyDown={e => e.key === 'Enter' && (e.preventDefault(), addCollege())}
-                placeholder="Type a college name and press Enter..."
+                placeholder="College name" aria-label="College name"
                 className="input-field text-sm"
               />
-              <button onClick={addCollege} className="btn-primary shrink-0 text-sm">
+              <button onClick={()=>addCollege()} className="btn-primary shrink-0 text-sm">
                 <Plus className="w-4 h-4 inline mr-1" /> Add
               </button>
             </div>
 
+            {collegeError&&<p role="alert" className="text-sm text-amber-900">{collegeError}</p>}
+            {suggestions.length>0&&<div className="divide-y border rounded-xl">
+              <p className="p-3 text-xs text-slate-600">{formData.collegeInput.trim()?'Directory matches':'Your saved universities'}</p>
+              {suggestions.map(s=><button key={s.id} onClick={()=>addCollege(s.name)} className="w-full p-3 text-left hover:bg-blue-50 flex justify-between items-center gap-3 text-sm"><span>{s.name}<small className="block text-slate-500">{s.country}</small></span><Plus size={17}/></button>)}
+            </div>}
             {formData.colleges.length > 0 ? (
               <div className="space-y-2">
                 {formData.colleges.map((c, i) => (
@@ -367,7 +411,7 @@ export default function ApplicationSimulator() {
                       <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center text-primary-600 font-bold text-sm">{i + 1}</div>
                       <span className="text-sm font-medium text-neutral-800">{c}</span>
                     </div>
-                    <button onClick={() => removeCollege(i)} className="text-neutral-400 hover:text-error-500 transition-colors">
+                    <button aria-label={"Remove "+c} onClick={() => {setCollegeError('');removeCollege(i)}} className="text-neutral-400 hover:text-error-500 transition-colors">
                       <Trash2 className="w-4 h-4" />
                     </button>
                   </div>
@@ -534,11 +578,10 @@ export default function ApplicationSimulator() {
                 <SectionTitle text="SAT Scores" />
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <Field label="SAT Math" value={formData.satMath} onChange={v => update('satMath', v)} placeholder="750" />
-                  <Field label="SAT Reading" value={formData.satReading} onChange={v => update('satReading', v)} placeholder="730" />
-                  <Field label="SAT Writing" value={formData.satWriting} onChange={v => update('satWriting', v)} placeholder="720" />
+                  <Field label="SAT Reading and Writing" value={formData.satReading} onChange={v => update('satReading', v)} placeholder="730" />
                   <Field label="Test Date" value={formData.satTestDate} onChange={v => update('satTestDate', v)} type="date" />
                 </div>
-                <p className="text-xs text-neutral-400">SAT Total: {formData.satMath && formData.satReading ? Number(formData.satMath) + Number(formData.satReading) : '—'}</p>
+                <p className="text-xs text-neutral-400">SAT Total: {satTotal}</p>
 
                 <SectionTitle text="ACT Scores" />
                 <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
@@ -694,7 +737,7 @@ export default function ApplicationSimulator() {
 
             <div>
               <label className="text-sm font-semibold text-neutral-800 block mb-2">Common App Personal Essay</label>
-              <p className="text-xs text-neutral-500 mb-2">Select a prompt and write 250-650 words. The essay is sent to every college you apply to.</p>
+              <p className="text-xs text-neutral-500 mb-2">Select a prompt and write 250-650 words. Use a specific moment, explain your choices and reflect on what changed.</p>
               <select
                 value={formData.essayPrompt}
                 onChange={e => update('essayPrompt', Number(e.target.value))}
@@ -722,7 +765,7 @@ export default function ApplicationSimulator() {
 
             <div className="border-t border-neutral-100 pt-4">
               <label className="text-sm font-semibold text-neutral-800 block mb-2">Additional Information (optional)</label>
-              <p className="text-xs text-neutral-500 mb-2">Use this space to provide context about your situation, such as disruptions in education, family circumstances, or anything else not covered elsewhere (650 words max).</p>
+              <p className="text-xs text-neutral-500 mb-2">Use this space to provide context about your situation, such as disruptions in education, family circumstances, or anything else not covered elsewhere (300 words max).</p>
               <textarea
                 value={formData.additionalInfo}
                 onChange={e => update('additionalInfo', e.target.value)}
@@ -748,11 +791,18 @@ export default function ApplicationSimulator() {
         {step === 8 && (
           <div className="space-y-4">
             <div>
-              <h2 className="font-bold text-neutral-900 text-lg mb-1">Review & Submit</h2>
-              <p className="text-sm text-neutral-600">Review every section before submitting. This is a practice simulation.</p>
+              <h2 className="font-bold text-neutral-900 text-lg mb-1">Review your practice application</h2>
+              <p className="text-sm text-neutral-600">Review sections that apply to you. Nothing here is sent to a college.</p>
             </div>
 
-            <ReviewSection title="Colleges" items={[
+            <div className="rounded-xl p-4 bg-slate-50 space-y-3">
+              <h3 className="font-semibold">Review checklist</h3>
+              <p className="text-sm">{hours.toLocaleString()} activity hours per year · {essayWordCount} essay words</p>
+              {notes.map(([n,t])=><button key={t} className="block text-left text-sm underline text-amber-900" onClick={()=>setStep(n)}>{t} Edit {steps[n].label} →</button>)}
+              <div className="flex gap-2 flex-wrap">{steps.slice(0,8).map((s,i)=><button key={s.id} onClick={()=>setStep(i)} className="btn-secondary text-xs">{ready[i]?'✓ ':''}{s.label}</button>)}</div>
+              <button onClick={exportPlan} className="text-sm font-semibold text-blue-700">Download checklist ↓</button>
+            </div>
+            <ReviewSection title="Colleges"  items={[
               ['Colleges Applied To', formData.colleges.join(', ') || 'None'],
               ['Application Plan', formData.applicationPlan || 'Not selected'],
             ]} />
@@ -780,8 +830,8 @@ export default function ApplicationSimulator() {
             ]} />
 
             <ReviewSection title="Test Scores" items={[
-              ['SAT Total', formData.satMath && formData.satReading ? String(Number(formData.satMath) + Number(formData.satReading)) : 'Not reported'],
-              ['ACT Composite', formData.actComposite || 'Not reported'],
+              ['SAT Total', satTotal],
+              ['ACT Composite', formData.testOptional?'Not reported':formData.actComposite || 'Not reported'],
               ['AP Scores', formData.apScores.length > 0 ? `${formData.apScores.length} scores` : 'None'],
               ['Test Optional', formData.testOptional ? 'Yes' : 'No'],
             ]} />
@@ -798,7 +848,7 @@ export default function ApplicationSimulator() {
               ['Disciplinary History', formData.disciplinaryHistory || 'Not answered'],
             ]} />
 
-            <div className="bg-warning-50 border border-warning-200 rounded-lg p-4">
+            <div className="planning-note">
               <p className="text-xs text-warning-700 leading-relaxed">
                 This is a <strong>simulation</strong> only — no data is sent to any college.
               </p>
@@ -852,7 +902,7 @@ function Field({ label, value, onChange, placeholder, type = 'text' }: { label: 
     <div>
       <label className="text-xs font-medium text-neutral-600 block mb-1">{label}</label>
       <input
-        type={type}
+        type={type} aria-label={label}
         value={value}
         onChange={e => onChange(e.target.value)}
         placeholder={placeholder}
@@ -866,7 +916,7 @@ function SelectField({ label, value, onChange, options }: { label: string; value
   return (
     <div>
       <label className="text-xs font-medium text-neutral-600 block mb-1">{label}</label>
-      <select value={value} onChange={e => onChange(e.target.value)} className="input-field text-sm">
+      <select aria-label={label} value={value} onChange={e => onChange(e.target.value)} className="input-field text-sm">
         {options.map(o => <option key={o} value={o}>{o || 'Select...'}</option>)}
       </select>
     </div>

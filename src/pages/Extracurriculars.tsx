@@ -1,3 +1,4 @@
+import {activities as ideas} from '../data/opportunities'
 import { useState, useEffect, useMemo } from 'react'
 import {
   Trophy, Search, Filter, Clock, Star, Target, Zap,
@@ -37,14 +38,15 @@ export default function Extracurriculars() {
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterCategory, setFilterCategory] = useState('all')
-  const [filterPrestige, setFilterPrestige] = useState('all')
-  const [sortBy, setSortBy] = useState('prestige')
+  const [difficulty, setDifficulty] = useState('all')
+  const [sortBy, setSortBy] = useState('name')
   const [expanded, setExpanded] = useState<string | null>(null)
 
   useEffect(() => {
     async function load() {
       const { data } = await supabase.from('extracurriculars').select('*').order('name', { ascending: true })
-      if (data) setActivities(data as Extracurricular[])
+      const rows=[...ideas,...(data||[])]
+      setActivities(rows.filter((x,i)=>rows.findIndex(y=>y.name.toLowerCase()===x.name.toLowerCase())===i))
       setLoading(false)
     }
     load()
@@ -56,24 +58,22 @@ export default function Extracurriculars() {
     let result = activities.filter(a => {
       const matchSearch = !search ||
         a.name.toLowerCase().includes(search.toLowerCase()) ||
-        a.description.toLowerCase().includes(search.toLowerCase())
+        [a.description,a.impact,...(a.skills_developed||[])].join(' ').toLowerCase().includes(search.toLowerCase())
       const matchCat = filterCategory === 'all' || a.category === filterCategory
-      const matchPrestige = filterPrestige === 'all' || a.prestige === filterPrestige
-      return matchSearch && matchCat && matchPrestige
+      const matchDifficulty = difficulty === 'all' || a.difficulty === difficulty
+      return matchSearch && matchCat && matchDifficulty
     })
-    const prestigeOrder = { 'Very High': 4, 'High': 3, 'Moderate': 2, 'Low': 1 }
-    if (sortBy === 'prestige') result = result.sort((a, b) => (prestigeOrder[b.prestige as keyof typeof prestigeOrder] || 0) - (prestigeOrder[a.prestige as keyof typeof prestigeOrder] || 0))
     if (sortBy === 'name') result = result.sort((a, b) => a.name.localeCompare(b.name))
     if (sortBy === 'difficulty') result = result.sort((a, b) => {
       const order = { 'Easy': 1, 'Moderate': 2, 'Hard': 3, 'Very Hard': 4 }
       return (order[b.difficulty as keyof typeof order] || 0) - (order[a.difficulty as keyof typeof order] || 0)
     })
     return result
-  }, [activities, search, filterCategory, filterPrestige, sortBy])
+  }, [activities, search, filterCategory, difficulty, sortBy])
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="planner">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3, 4].map(i => <div key={i} className="shimmer-bg h-48 rounded-xl" />)}
@@ -83,27 +83,10 @@ export default function Extracurriculars() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="planner">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Extracurricular Activities</h1>
-        <p className="text-neutral-600 text-sm">Browse {activities.length} verified extracurriculars with real data on impact, time commitment, and how colleges evaluate them.</p>
-      </div>
-
-      {/* Info Banner */}
-      <div className="card p-4 mb-6 bg-gradient-to-br from-secondary-50 to-primary-50 border-secondary-100">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-secondary-100 flex items-center justify-center shrink-0">
-            <Lightbulb className="w-5 h-5 text-secondary-600" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-neutral-800 text-sm mb-1">How to Choose Extracurriculars</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              Colleges look for <strong>depth over breadth</strong> — 2-3 sustained activities with leadership and impact
-              beat 10 superficial ones. Choose activities aligned with your interests and demonstrate genuine commitment.
-              The prestige and difficulty ratings are based on real admissions outcomes data.
-            </p>
-          </div>
-        </div>
+        <p className="kicker">Beyond the classroom</p><h1>Extracurricular Activities</h1>
+        <p className="text-neutral-600 text-sm">Explore {activities.length} activities by interest, skill and time. Difficulty and time are planning estimates.</p>
       </div>
 
       {/* Filters */}
@@ -111,20 +94,19 @@ export default function Extracurriculars() {
         <div className="flex flex-col gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-            <input type="text" placeholder="Search activities..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
+            <input type="text" aria-label="Search activities..." placeholder="Search activities..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-            <select value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="catalogue-controls flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <select aria-label="Activity category" value={filterCategory} onChange={e => setFilterCategory(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Categories</option>
               {categories.map(c => <option key={c} value={c}>{c}</option>)}
             </select>
-            <select value={filterPrestige} onChange={e => setFilterPrestige(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="all">All Prestige Levels</option>
-              <option>Very High</option><option>High</option><option>Moderate</option><option>Low</option>
+            <select aria-label="Difficulty" value={difficulty} onChange={e=>setDifficulty(e.target.value)} className="input-field sm:w-auto text-sm">
+              <option value="all">Difficulty</option><option>Easy</option><option>Moderate</option><option>Hard</option><option>Very Hard</option>
             </select>
-            <div className="flex gap-2 sm:items-center">
-              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-                <option value="prestige">Sort: Prestige</option>
+            <div className="catalogue-order flex gap-2 sm:items-center">
+              <select aria-label="Sort" value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+
                 <option value="name">Sort: Name</option>
                 <option value="difficulty">Sort: Difficulty</option>
               </select>
@@ -147,6 +129,7 @@ export default function Extracurriculars() {
             return (
               <div key={a.id} className="card overflow-hidden">
                 <div
+                  role="button" aria-expanded={isExpanded} tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();setExpanded(isExpanded?null:a.id)}}}
                   className="p-4 cursor-pointer hover:bg-neutral-50 transition-colors"
                   onClick={() => setExpanded(isExpanded ? null : a.id)}
                 >
@@ -159,10 +142,7 @@ export default function Extracurriculars() {
                       <p className="text-xs text-neutral-600 leading-relaxed line-clamp-2">{a.description}</p>
                       <div className="flex items-center gap-4 mt-2 flex-wrap">
                         <span className="flex items-center gap-1 text-xs text-neutral-500">
-                          <Star className="w-3 h-3" /> <span className={prestigeColors[a.prestige]}>Prestige: {a.prestige}</span>
-                        </span>
-                        <span className="flex items-center gap-1 text-xs text-neutral-500">
-                          <Zap className="w-3 h-3" /> <span className={difficultyColors[a.difficulty]}>Difficulty: {a.difficulty}</span>
+                                                    <Zap className="w-3 h-3" /> <span className={difficultyColors[a.difficulty]}>Difficulty: {a.difficulty}</span>
                         </span>
                         {a.time_commitment && (
                           <span className="flex items-center gap-1 text-xs text-neutral-500">
@@ -182,13 +162,13 @@ export default function Extracurriculars() {
                       <p className="text-sm text-neutral-700 leading-relaxed">{a.impact}</p>
                     </div>
                     <div>
-                      <h4 className="text-xs font-semibold text-neutral-700 uppercase tracking-wide mb-1">How Colleges View It</h4>
+                      <h4 className="text-xs font-semibold text-neutral-700 uppercase tracking-wide mb-1">{a.id.startsWith('idea-')?'Document your work':'Application context'}</h4>
                       <p className="text-sm text-neutral-700 leading-relaxed">{a.college_value || 'N/A'}</p>
                     </div>
                     {a.evidence && (
                       <div className="bg-neutral-50 rounded-lg p-3 border-l-2 border-primary-300">
                         <h4 className="text-xs font-semibold text-neutral-700 uppercase tracking-wide mb-1 flex items-center gap-1">
-                          <Target className="w-3 h-3" /> Proven Data
+                          <Target className="w-3 h-3" /> Planning notes
                         </h4>
                         <p className="text-xs text-neutral-600 leading-relaxed italic">{a.evidence}</p>
                       </div>

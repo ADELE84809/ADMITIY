@@ -1,3 +1,6 @@
+import {projects} from '../data/opportunities'
+import {track} from '../lib/progress'
+import {useAuth} from '../lib/AuthContext'
 import { deadlineState } from '../data/admissions'
 import { useState, useEffect, useMemo } from 'react'
 import {
@@ -23,22 +26,27 @@ const prestigeColors: Record<string, string> = {
 }
 
 export default function Research() {
+  const {user}=useAuth()
+  const [online,setOnline]=useState(false)
+  const [limit,setLimit]=useState(12)
   const [opportunities, setOpportunities] = useState<ResearchOpportunity[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterField, setFilterField] = useState('all')
   const [filterPaid, setFilterPaid] = useState('all')
-  const [sortBy, setSortBy] = useState('prestige')
+  const [sortBy, setSortBy] = useState('name')
 
   useEffect(() => {
     async function load() {
       const { data } = await supabase.from('research_opportunities').select('*').order('name', { ascending: true })
-      if (data) setOpportunities(data as ResearchOpportunity[])
+      const rows=[...(data||[]),...projects]
+      setOpportunities(rows.filter((x,i)=>/^https?:\/\//i.test(x.website_url)&&rows.findIndex(y=>y.website_url===x.website_url||y.name.toLowerCase()===x.name.toLowerCase())===i))
       setLoading(false)
     }
     load()
   }, [])
 
+  useEffect(()=>setLimit(12),[search,filterField,filterPaid,online,sortBy])
   const fields = useMemo(() => Array.from(new Set(opportunities.map(o => o.field))).sort(), [opportunities])
 
   const filtered = useMemo(() => {
@@ -46,20 +54,20 @@ export default function Research() {
       const matchSearch = !search ||
         o.name.toLowerCase().includes(search.toLowerCase()) ||
         o.organization.toLowerCase().includes(search.toLowerCase()) ||
-        o.description.toLowerCase().includes(search.toLowerCase())
+        [o.description,o.location,o.field,o.eligibility].join(' ').toLowerCase().includes(search.toLowerCase())
       const matchField = filterField === 'all' || o.field === filterField
-      const matchPaid = filterPaid === 'all' || (filterPaid === 'paid' && o.is_paid) || (filterPaid === 'unpaid' && !o.is_paid)
-      return matchSearch && matchField && matchPaid
+      const matchPaid = filterPaid === 'all' || (filterPaid === 'paid' && o.is_paid) || (filterPaid === 'unpaid' && !o.is_paid && o.stipend!=='Check fees and funding')
+      return matchSearch && matchField && matchPaid && (!online || o.is_remote)
     })
     const prestigeOrder = { 'Very High': 3, 'High': 2, 'Moderate': 1 }
     if (sortBy === 'prestige') result = result.sort((a, b) => (prestigeOrder[b.prestige as keyof typeof prestigeOrder] || 0) - (prestigeOrder[a.prestige as keyof typeof prestigeOrder] || 0))
     if (sortBy === 'name') result = result.sort((a, b) => a.name.localeCompare(b.name))
     return result
-  }, [opportunities, search, filterField, filterPaid, sortBy])
+  }, [opportunities, search, filterField, filterPaid, sortBy,online])
 
   if (loading) {
     return (
-      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+      <div className="planner">
         <div className="shimmer-bg h-20 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {[1, 2, 3, 4].map(i => <div key={i} className="shimmer-bg h-56 rounded-xl" />)}
@@ -69,51 +77,32 @@ export default function Research() {
   }
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="planner">
       <div className="mb-6">
-        <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Research Opportunities</h1>
-        <p className="text-neutral-600 text-sm">Explore {opportunities.length} research listings. Check each programme’s eligibility and application cycle.</p>
-      </div>
-
-      <div className="card p-4 mb-6 bg-gradient-to-br from-primary-50 to-accent-50 border-primary-100">
-        <div className="flex items-start gap-3">
-          <div className="w-10 h-10 rounded-lg bg-primary-100 flex items-center justify-center shrink-0">
-            <Microscope className="w-5 h-5 text-primary-600" />
-          </div>
-          <div>
-            <h3 className="font-semibold text-neutral-800 text-sm mb-1">Why Research Matters</h3>
-            <p className="text-xs text-neutral-600 leading-relaxed">
-              Compare mentorship, weekly time, fees and what you can actually learn. Ask who will review your work and whether you can share the results.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div className="card p-3 mb-6 border-warning-200 bg-warning-50">
-        <p className="text-xs text-warning-700 leading-relaxed">
-          <strong>Disclaimer:</strong> Always verify eligibility, deadlines, and program details on the official program website. Admission criteria and funding may change.
-        </p>
+        <p className="kicker">Explore a field</p><h1>Research Opportunities</h1>
+        <p className="text-neutral-600 text-sm">{opportunities.length} programmes and citizen science projects. Check age, availability, time and fees with each organiser.</p>
       </div>
 
       <div className="card p-4 mb-6">
         <div className="flex flex-col gap-3">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-            <input type="text" placeholder="Search research programs..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
+            <input type="text" aria-label="Search research programs..." placeholder="Search research programs..." value={search} onChange={e => setSearch(e.target.value)} className="input-field pl-10" />
           </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-            <select value={filterField} onChange={e => setFilterField(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+          <div className="catalogue-controls flex flex-col sm:flex-row sm:flex-wrap gap-2">
+            <button className="btn-secondary text-sm aria-pressed:bg-blue-100" aria-pressed={online} onClick={()=>setOnline(!online)}>Online only</button>
+            <select aria-label="Research field" value={filterField} onChange={e => setFilterField(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
               <option value="all">All Fields</option>
               {fields.map(f => <option key={f} value={f}>{f}</option>)}
             </select>
-            <select value={filterPaid} onChange={e => setFilterPaid(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="all">All (Paid/Unpaid)</option>
+            <select aria-label="Compensation" value={filterPaid} onChange={e => setFilterPaid(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+              <option value="all">All funding</option>
               <option value="paid">Paid Only</option>
-              <option value="unpaid">Unpaid/Free Only</option>
+              <option value="unpaid">Unpaid or volunteer</option>
             </select>
-            <div className="flex gap-2 sm:items-center">
-              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-                <option value="prestige">Sort: Prestige</option>
+            <div className="catalogue-order flex gap-2 sm:items-center">
+              <select aria-label="Sort" value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
+                <option value="prestige">Programme ratings</option>
                 <option value="name">Sort: Name</option>
               </select>
               <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} programs</span>
@@ -129,16 +118,14 @@ export default function Research() {
         </div>
       ) : (
         <div className="space-y-4">
-          {filtered.map(o => (
+          {filtered.slice(0,limit).map(o => (
             <div key={o.id} className="card-hover p-5">
               <div className="flex items-start gap-4 flex-wrap">
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-2">
                     <h3 className="font-bold text-neutral-900 text-base">{o.name}</h3>
                     <span className={`badge ${fieldColors[o.field] || 'bg-neutral-100 text-neutral-600'} text-xs`}>{o.field}</span>
-                    <span className={`badge ${prestigeColors[o.prestige] || prestigeColors['Moderate']} text-xs`}>
-                      <Star className="w-3 h-3 mr-0.5" />{o.prestige} Prestige
-                    </span>
+                    {o.is_remote&&<span className="badge bg-teal-50 text-teal-800">Remote</span>}
                   </div>
                   <p className="text-sm text-neutral-700 leading-relaxed mb-3">{o.description}</p>
 
@@ -180,7 +167,7 @@ export default function Research() {
                   {o.evidence && (
                     <div className="bg-neutral-50 rounded-lg p-3 border-l-2 border-primary-300 mb-3">
                       <p className="text-xs font-semibold text-neutral-700 mb-0.5 flex items-center gap-1">
-                        <Target className="w-3 h-3" /> Proven Data
+                        <Target className="w-3 h-3" /> Programme notes
                       </p>
                       <p className="text-xs text-neutral-600 leading-relaxed italic">{o.evidence}</p>
                     </div>
@@ -209,7 +196,7 @@ export default function Research() {
                       </p>
                     )}
                     <a
-                      href={o.website_url}
+                      href={o.website_url} onClick={()=>{if(user)void track(user.id,{kind:'research',id:o.id})}}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-primary text-xs inline-flex items-center gap-1"
@@ -230,6 +217,7 @@ export default function Research() {
               </div>
             </div>
           ))}
+          {limit<filtered.length&&<button className="btn-secondary w-full" onClick={()=>setLimit(n=>n+12)}>Show more projects</button>}
         </div>
       )}
     </div>

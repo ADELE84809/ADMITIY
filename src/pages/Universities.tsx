@@ -1,190 +1,223 @@
-import { useState, useEffect, useMemo } from 'react'
-import { Link } from 'react-router-dom'
-import { Search, Filter, Building2, MapPin, Users, TrendingUp, ArrowRight } from 'lucide-react'
-import { supabase, type University } from '../lib/supabase'
+import { useEffect, useState, useMemo } from 'react'
+import { Link, useSearchParams } from 'react-router-dom'
+import { ArrowUpRight, Search, Bookmark } from 'lucide-react'
+import { useAuth } from '../lib/AuthContext'
+import { loadSchools, matchSchool, type School } from '../lib/directory'
+import { ids, storeIds } from '../lib/progress'
+import { Campus } from '../components/Campus'
 
 export default function Universities() {
-  const [universities, setUniversities] = useState<University[]>([])
-  const [failed, setFailed] = useState(false)
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState(() => new URLSearchParams(window.location.search).get('q') ?? '')
-  const [filterType, setFilterType] = useState('all')
-  const [filterTag, setFilterTag] = useState('all')
-  const [sortBy, setSortBy] = useState('ranking')
-
+  const { user } = useAuth()
+  const [query, setQuery] = useSearchParams()
+  const get = (k: string) => query.get(k) || ''
+  const page = Math.max(1, Math.floor(Number(get('page')) || 1))
+  const [rows, setRows] = useState<School[]>([])
+  const [status, setStatus] = useState('loading')
+  const key = 'admitiy:list:' + user?.id
+  const [saved, setSaved] = useState(() => ids(key))
+  const [temporary, setTemporary] = useState(false)
   useEffect(() => {
-    async function load() {
-      const { data, error } = await supabase.from('universities').select('*').order('ranking', { ascending: true })
-      if (error) {
-        setFailed(true)
+    let active = true
+    loadSchools().then(({ rows, partial }) => {
+      if (active) {
+        setRows(rows)
+        setStatus(partial ? 'partial' : 'ready')
       }
-      if (data) setUniversities(data as University[])
-      setLoading(false)
-    }
-    load()
-  }, [])
-
-  const allTags = useMemo(() => {
-    const tags = new Set<string>()
-    universities.forEach(u => u.tags?.forEach(t => tags.add(t)))
-    return Array.from(tags).sort()
-  }, [universities])
-
-  const filtered = useMemo(() => {
-    let result = universities.filter(u => {
-      const matchSearch = !search ||
-        u.name.toLowerCase().includes(search.toLowerCase()) ||
-        u.location.toLowerCase().includes(search.toLowerCase()) ||
-        u.short_name?.toLowerCase().includes(search.toLowerCase())
-      const matchType = filterType === 'all' || u.type === filterType
-      const matchTag = filterTag === 'all' || u.tags?.includes(filterTag)
-      return matchSearch && matchType && matchTag
     })
-    if (sortBy === 'ranking') result = result.sort((a, b) => (a.ranking ?? Infinity) - (b.ranking ?? Infinity))
-    if (sortBy === 'acceptance') result = result.sort((a, b) => (a.acceptance_rate ?? Infinity) - (b.acceptance_rate ?? Infinity))
-    if (sortBy === 'name') result = result.sort((a, b) => a.name.localeCompare(b.name))
-    if (sortBy === 'tuition') result = result.sort((a, b) => (a.tuition ?? Infinity) - (b.tuition ?? Infinity))
-    return result
-  }, [universities, search, filterType, filterTag, sortBy])
-
-  if (loading) {
+    return () => {
+      active = false
+    }
+  }, [])
+  const update = (k: string, v: string) => {
+    const next = new URLSearchParams(query)
+    next.delete('page')
+    if (v) next.set(k, v)
+    else next.delete(k)
+    setQuery(next, { replace: k === 'q' })
+    if (k === 'page') window.scrollTo({ top: 0, behavior: 'instant' })
+  }
+  const countries = useMemo(() => [...new Set(rows.map((r) => r.country))].sort(), [rows])
+  const tags = useMemo(() => [...new Set(rows.flatMap((r) => r.tags || []))].sort(), [rows])
+  const filtered = rows.filter(
+    (s) =>
+      (!get('country') || s.country === get('country')) &&
+      (!get('type') || s.type === get('type')) &&
+      (!get('tag') || s.tags?.includes(get('tag'))) &&
+      (!get('saved') || saved.includes(s.catalogueId || s.id)) &&
+      matchSchool(s, get('q')),
+  )
+  const sort = get('sort')
+  if (sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name))
+  if (sort === 'ranking' || sort === 'acceptance_rate' || sort === 'tuition')
+    filtered.sort((a, b) => (a[sort] ?? Infinity) - (b[sort] ?? Infinity))
+  const pages = Math.max(1, Math.ceil(filtered.length / 18)),
+    current = Math.min(page, pages)
+  function filter(k: string, label: string, options: string[]) {
     return (
-      <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-        <div className="shimmer-bg h-20 rounded-xl mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="shimmer-bg h-72 rounded-xl" />)}
-        </div>
-      </div>
+      <select
+        aria-label={label}
+        className="input-field sm:w-auto max-w-full text-sm capitalize"
+        value={get(k)}
+        onChange={(e) => update(k, e.target.value)}
+      >
+        <option value="">{label}</option>
+        {options.map((x) => (
+          <option key={x} value={x}>
+            {k === 'type' && x === 'university' ? 'Type unlisted' : x}
+          </option>
+        ))}
+      </select>
     )
   }
-
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-      <div className="mb-6">
-        <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Universities</h1>
-        <p className="text-neutral-600 text-sm">Browse {universities.length} universities. Figures may come from earlier admissions cycles.</p>
-        {failed && <p role="alert">Could not load the directory. <button className="underline" onClick={() => window.location.reload()}>Retry</button></p>}
+    <div className="planner">
+      <p className="kicker">College search</p>
+      <h1>Universities</h1>
+      <p className="planning-note">
+        Confirm fees, admission requirements and dates with each institution before applying.
+      </p>
+      <div className="card p-4 space-y-3">
+        <label className="block relative">
+          <Search className="absolute top-3 left-3 text-slate-500" size={20} />
+          <input
+            className="input-field pl-11"
+            aria-label="Search universities"
+            placeholder="Name, city or abbreviation"
+            value={get('q')}
+            onChange={(e) => update('q', e.target.value)}
+          />
+        </label>
+        <div className="catalogue-controls flex gap-2 flex-wrap">
+          {filter('country', 'All countries', countries)}
+          {filter('type', 'All types', ['private', 'public', 'university'])}
+          {tags.length > 0 && filter('tag', 'All tags', tags)}
+          <select
+            className="input-field text-sm sm:w-auto"
+            aria-label="Sort universities"
+            value={sort}
+            onChange={(e) => update('sort', e.target.value)}
+          >
+            <option value="">Featured</option>
+            <option value="name">Name A–Z</option>
+            <option value="ranking">Ranking</option>
+            <option value="acceptance_rate">Acceptance rate</option>
+            <option value="tuition">Tuition</option>
+          </select>
+          <button
+            aria-pressed={!!get('saved')}
+            className="btn-secondary text-sm aria-pressed:bg-blue-100"
+            onClick={() => update('saved', get('saved') ? '' : '1')}
+          >
+            Saved ({saved.length})
+          </button>
+          {!!query.size && (
+            <button className="text-sm px-2 text-primary-700" onClick={() => setQuery({})}>
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
-
-      {/* Verification Notice */}
-      <div className="card p-3 mb-6 border-warning-200 bg-warning-50">
-        <p className="text-xs text-warning-700 leading-relaxed">
-          <strong>Disclaimer:</strong> Data shown here is compiled for your convenience. Always verify acceptance rates,
-          deadlines, tuition, and requirements on the official university website before applying.
+      {temporary && <p role="alert">Storage unavailable. Saves last for this session.</p>}
+      {status === 'partial' && (
+        <p role="status" className="planning-note">
+          Some records are unavailable.{' '}
+          <button className="underline" onClick={() => window.location.reload()}>
+            Retry
+          </button>
         </p>
+      )}
+      <p className="my-5 text-sm text-slate-600" role="status">
+        {status === 'loading'
+          ? 'Loading universities…'
+          : filtered.length.toLocaleString() +
+            ' institutions · ' +
+            countries.length +
+            ' countries in the directory'}
+      </p>
+      {!filtered.length && status !== 'loading' && (
+        <p className="card p-6">No matches. Try a broader search or clear filters.</p>
+      )}
+      <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-5">
+        {filtered.slice((current - 1) * 18, current * 18).map((s) => {
+          const saveId = s.catalogueId || s.id
+          const has = saved.includes(saveId)
+          return (
+            <article key={s.id} className="relative card-hover overflow-hidden group">
+              <Link
+                to={'/universities/' + s.id}
+                state={{ back: '/universities?' + query.toString() }}
+                className="block h-full"
+              >
+                <div className="relative aspect-[1.85] overflow-hidden">
+                  <Campus school={s} />
+                </div>
+                <div className="p-5">
+                  <div className="text-xs font-semibold text-blue-700">
+                    {s.location} · {s.country}
+                  </div>
+                  <h2 className="flex items-start gap-2 justify-between mt-2 text-lg font-bold leading-snug group-hover:text-primary-700">
+                    {s.name}
+                    <ArrowUpRight size={18} className="shrink-0 mt-1" />
+                  </h2>
+                  <div className="flex gap-3 text-xs text-slate-600 mt-3 flex-wrap">
+                    {s.type !== 'university' && <span className="capitalize">{s.type}</span>}
+                    {s.ranking != null && <span>Rank #{s.ranking}</span>}
+                    {s.acceptance_rate != null && <span>{(s.acceptance_rate * 100).toFixed(1)}% admitted</span>}
+                    {s.tuition != null && <span>${s.tuition.toLocaleString()} tuition</span>}
+                    {!s.tuition && s.enrollment != null && <span>{s.enrollment.toLocaleString()} enrolled</span>}
+                  </div>
+                </div>
+              </Link>
+              {s.photo && (
+                <a
+                  className="absolute top-2 left-2 text-xs text-white bg-slate-900/75 px-2 py-1 rounded"
+                  href={s.photo[4]}
+                  target="_blank"
+                  rel="noreferrer"
+                  title={s.photo[1] + ' · ' + s.photo[2]}
+                >
+                  Photo credits
+                </a>
+              )}
+              <button
+                className="absolute right-3 top-3 grid place-items-center bg-white rounded-full w-11 h-11 shadow-sm text-primary-700"
+                aria-label={(has ? 'Remove ' : 'Save ') + s.name}
+                aria-pressed={has}
+                onClick={() => {
+                  const next = has ? saved.filter((a) => a !== saveId) : [...saved, saveId]
+                  setSaved(next)
+                  setTemporary(!storeIds(key, next))
+                }}
+              >
+                <Bookmark size={19} fill={has ? 'currentColor' : 'none'} />
+              </button>
+            </article>
+          )
+        })}
       </div>
-
-      {/* Search & Filters */}
-      <div className="card p-4 mb-6">
-        <div className="flex flex-col gap-3">
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-neutral-400" />
-            <input
-              type="text"
-              placeholder="Search by name, location, or abbreviation..."
-              value={search}
-              onChange={e => setSearch(e.target.value)}
-              className="input-field pl-10"
-            />
-          </div>
-          <div className="flex flex-col sm:flex-row sm:flex-wrap gap-2">
-            <select value={filterType} onChange={e => setFilterType(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="all">All Types</option>
-              <option value="private">Private</option>
-              <option value="public">Public</option>
-            </select>
-            <select value={filterTag} onChange={e => setFilterTag(e.target.value)} className="w-full sm:w-auto px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-              <option value="all">All Tags</option>
-              {allTags.map(tag => <option key={tag} value={tag}>{tag}</option>)}
-            </select>
-            <div className="flex gap-2 sm:items-center">
-              <select value={sortBy} onChange={e => setSortBy(e.target.value)} className="flex-1 sm:flex-initial px-3 py-2 text-sm border border-neutral-200 rounded-lg bg-white focus:ring-2 focus:ring-primary-500 outline-none">
-                <option value="ranking">Sort: Ranking</option>
-                <option value="acceptance">Sort: Acceptance Rate</option>
-                <option value="name">Sort: Name</option>
-                <option value="tuition">Sort: Tuition</option>
-              </select>
-              <span className="text-sm text-neutral-500 self-center whitespace-nowrap">{filtered.length} results</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* University Grid */}
-      {filtered.length === 0 ? (
-        <div className="card p-12 text-center">
-          <Building2 className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
-          <p className="text-neutral-500 font-medium">No universities found</p>
-          <p className="text-sm text-neutral-400 mt-1">Try adjusting your search or filters</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filtered.map(uni => (
-            <Link
-              key={uni.id}
-              to={`/universities/${uni.id}`}
-              className="card-hover overflow-hidden group"
-            >
-              {/* Image */}
-              <div className="relative h-44 overflow-hidden bg-neutral-100">
-                {uni.image_url ? (
-                  <img
-                    src={uni.image_url}
-                    alt={`${uni.name} campus`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                    loading="lazy"
-                  />
-                ) : (
-                  <div className="w-full h-full flex items-center justify-center">
-                    <Building2 className="w-12 h-12 text-neutral-300" />
-                  </div>
-                )}
-                <div className="absolute top-3 left-3">
-                  <span className={`badge ${uni.type === 'private' ? 'bg-primary-100 text-primary-700' : 'bg-success-100 text-success-700'}`}>
-                    {uni.type}
-                  </span>
-                </div>
-                {uni.ranking && (
-                  <div className="absolute top-3 right-3 bg-white/90 backdrop-blur-sm rounded-lg px-2.5 py-1 text-xs font-bold text-neutral-700">
-                    #{uni.ranking}
-                  </div>
-                )}
-              </div>
-
-              {/* Content */}
-              <div className="p-4">
-                <h3 className="font-bold text-neutral-900 text-base group-hover:text-primary-600 transition-colors">{uni.name}</h3>
-                <p className="text-xs text-neutral-500 mt-1 flex items-center gap-1">
-                  <MapPin className="w-3 h-3" /> {uni.location}
-                </p>
-                <div className="grid grid-cols-2 gap-2 mt-3">
-                  <div className="flex items-center gap-1.5">
-                    <TrendingUp className="w-3.5 h-3.5 text-neutral-400" />
-                    <div>
-                      <p className="text-xs text-neutral-400">Accept Rate</p>
-                      <p className="text-xs font-semibold text-neutral-700">{uni.acceptance_rate != null ? (uni.acceptance_rate * 100).toFixed(1) + '%' : 'Check site'}</p>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-1.5">
-                    <Users className="w-3.5 h-3.5 text-neutral-400" />
-                    <div>
-                      <p className="text-xs text-neutral-400">Enrollment</p>
-                      <p className="text-xs font-semibold text-neutral-700">{uni.enrollment ? uni.enrollment.toLocaleString() : 'N/A'}</p>
-                    </div>
-                  </div>
-                </div>
-                <div className="flex items-center justify-between mt-3 pt-3 border-t border-neutral-100">
-                  <div>
-                    <p className="text-xs text-neutral-400">SAT Range</p>
-                    <p className="text-xs font-semibold text-neutral-700">{uni.sat_min && uni.sat_max ? `${uni.sat_min}-${uni.sat_max}` : 'Check site'}</p>
-                  </div>
-                  <ArrowRight className="w-4 h-4 text-primary-500 group-hover:translate-x-1 transition-transform" />
-                </div>
-              </div>
-            </Link>
-          ))}
+      {pages > 1 && (
+        <div className="flex justify-center items-center gap-3 mt-7 text-sm">
+          <button
+            className="btn-secondary disabled:opacity-50"
+            disabled={current === 1}
+            onClick={() => update('page', String(current - 1))}
+          >
+            Previous
+          </button>
+          {current} / {pages}
+          <button
+            className="btn-secondary disabled:opacity-50"
+            disabled={current === pages}
+            onClick={() => update('page', String(current + 1))}
+          >
+            Next
+          </button>
         </div>
       )}
+      <p className="planning-note mt-5">
+        Saved on this browser. Directory sources include NCES IPEDS 2024 and OpenAlex. Some figures reflect
+        previous cycles.
+      </p>
     </div>
   )
 }

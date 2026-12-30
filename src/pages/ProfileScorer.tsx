@@ -560,18 +560,7 @@ function Results({ saved, data, scores, overall, onReset }: { saved: boolean; da
         </div>
       </div>
 
-      {/* Disclaimer */}
-      <div className="card p-4 border-warning-200 bg-warning-50 mb-5">
-        <div className="flex items-start gap-2">
-          <AlertCircle className="w-4 h-4 text-warning-600 shrink-0 mt-0.5" />
-          <p className="text-xs text-warning-700 leading-relaxed">
-            <strong>Disclaimer:</strong> This score is an estimate based on self-reported data and general admissions trends.
-            It does not guarantee admission outcomes. College admissions consider many qualitative factors beyond what this tool measures.
-            Always research specific college requirements and craft an authentic application.
-          </p>
-        </div>
-      </div>
-
+      <p className="planning-note">This estimate uses your own answers. It cannot predict an admission decision.</p>
       <div className="flex justify-center">
         <button onClick={onReset} className="btn-secondary">
           <RefreshCw className="w-4 h-4 inline mr-1" /> Recalculate
