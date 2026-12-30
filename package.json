@@ -7,11 +7,15 @@
     "dev": "vite",
     "test": "vitest run",
     "build": "tsc && vite build && node scripts/prerender.mjs",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test:events": "npm --prefix events-api test"
   },
   "dependencies": {
+    "@fontsource/great-vibes": "^6.0.3",
+    "@fontsource/space-grotesk": "^6.0.2",
     "@supabase/supabase-js": "^2.14.0",
     "lucide-react": "^0.441.0",
+    "qrcode.react": "^4.2.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-router-dom": "^7.18.8"

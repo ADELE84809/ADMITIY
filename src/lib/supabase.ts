@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js'
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
-const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
+export const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 function validProjectUrl(value: string) {
   try {
     const url = new URL(value)
@@ -12,6 +12,10 @@ function validProjectUrl(value: string) {
   }
 }
 export const isSupabaseConfigured = Boolean(supabaseAnonKey && validProjectUrl(supabaseUrl))
+
+// A provider may redirect to the site root when the event URL is not allowlisted.
+export const eventSignIn = typeof window !== 'undefined' &&
+  new URLSearchParams(window.location.hash.slice(1)).get('type') === 'magiclink'
 
 export const supabase = createClient(isSupabaseConfigured ? supabaseUrl : 'https://placeholder.invalid', isSupabaseConfigured ? supabaseAnonKey : 'placeholder-key', {
   auth: {

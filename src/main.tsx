@@ -1,7 +1,8 @@
 import React from 'react'
 import ReactDOM from 'react-dom/client'
-import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate, useNavigate } from 'react-router-dom'
 import './index.css'
+import { eventSignIn } from './lib/supabase'
 import App from './App'
 import { setSeo } from './lib/seo'
 import Auth from './pages/Auth'
@@ -11,6 +12,7 @@ import { AuthProvider, useAuth } from './lib/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './pages/NotFound'
 
+const Hackathons = React.lazy(() => import('./pages/Hackathons'))
 const Dashboard = React.lazy(() => import('./pages/Dashboard'))
 const Universities = React.lazy(() => import('./pages/Universities'))
 const UniversityDetail = React.lazy(() => import('./pages/UniversityDetail'))
@@ -24,7 +26,8 @@ const ProfileScorer = React.lazy(() => import('./pages/ProfileScorer'))
 
 function AuthGate() {
   const { user, loading, recovering } = useAuth()
-  const { pathname } = useLocation()
+  const { pathname, search } = useLocation()
+  const returnTo = search === '?from=hackathons' ? '/hackathons#list' : '/'
 
   if (loading) {
     return (
@@ -40,8 +43,8 @@ function AuthGate() {
 
   return (
     <Routes>
-      <Route path="/signup" element={<Navigate to="/" replace />} />
-      <Route path="/signin" element={<Navigate to="/" replace />} />
+      <Route path="/signup" element={<Navigate to={returnTo} replace />} />
+      <Route path="/signin" element={<Navigate to={returnTo} replace />} />
       <Route path="/" element={<App key={user.id} />}>
         <Route index element={<Dashboard />} />
         <Route path="universities" element={<Universities />} />
@@ -61,8 +64,15 @@ function AuthGate() {
 
 // Public routes (blog) must be crawlable without sign-in; everything else sits behind AuthGate.
 function PublicRoutes() {
-  const { user } = useAuth()
+  const { user, loading, recovering } = useAuth()
   const { pathname, hash } = useLocation()
+  const incoming = React.useRef(eventSignIn)
+  const navigate = useNavigate()
+  React.useEffect(() => {
+    if (loading || !incoming.current) return
+    incoming.current = false
+    if (user && pathname === '/' && !recovering) navigate('/hackathons/vibex-codes-26#claim', { replace: true })
+  }, [user, loading, recovering, pathname, navigate])
   React.useEffect(() => {
     setSeo(pathname.replace(/\/+$/, '') || '/')
   }, [pathname])
@@ -72,6 +82,9 @@ function PublicRoutes() {
   }, [pathname, hash])
   return (
     <Routes>
+      <Route path="/hackathons" element={<Hackathons />} />
+      <Route path="/hackathons/vibex-codes-26" element={<Hackathons />} />
+      <Route path="/certificate/:id" element={<Hackathons />} />
       <Route path="/blog" element={<Blog signedIn={!!user} />} />
       <Route path="/blog/:slug" element={<BlogPost signedIn={!!user} />} />
       <Route path="*" element={<AuthGate />} />

@@ -1,7 +1,7 @@
 import { Outlet, NavLink as RouterNavLink } from 'react-router-dom'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import {
-  GraduationCap, Home, Building2, FileText, BookOpen, Map,
+  CodeXml, GraduationCap, Home, Building2, FileText, BookOpen, Map,
   Trophy, DollarSign, Microscope, Menu, X, Search, LogOut, BarChart3,
 } from 'lucide-react'
 import { supabase, type Notification } from './lib/supabase'
@@ -18,6 +18,7 @@ const navItems = [
   { path: '/scholarships', label: 'Scholarships', icon: DollarSign },
   { path: '/research', label: 'Research', icon: Microscope },
   { path: '/profile-scorer', label: 'Profile Scorer', icon: BarChart3 },
+  { path: '/hackathons', label: 'Hackathons', icon: CodeXml },
   { path: '/blog', label: 'Admissions blog', icon: BookOpen },
 ]
 

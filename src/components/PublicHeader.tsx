@@ -8,10 +8,11 @@ export default function PublicHeader({ signedIn = false }: { signedIn?: boolean 
   const trigger = useRef<HTMLButtonElement>(null)
   const reading = pathname.startsWith('/blog')
   const links = <>
-    {!reading && <>
+    {!reading && !pathname.startsWith("/hackathons") && !pathname.startsWith("/certificate/") && <>
       <a href="#features">Planning tools</a>
       <a href="#deadlines">Deadlines</a>
     </>}
+    <Link to="/hackathons" aria-current={pathname.startsWith('/hackathons') ? 'page' : undefined}>Hackathons</Link>
     <Link to="/blog" aria-current={pathname === '/blog' ? 'page' : undefined}>Admissions blog</Link>
     {reading && <Link to="/blog/sat-2026-guide-indian-students">SAT dates</Link>}
     <Link to="/blog/scholarships-indian-students-fully-funded">Scholarships</Link>
@@ -25,7 +26,7 @@ export default function PublicHeader({ signedIn = false }: { signedIn?: boolean 
         <Link to="/" className="flex items-center gap-2 text-[23px] font-bold tracking-tight" onClick={() => { setMenu(false); window.scrollTo(0, 0) }}>
           <img src="/admitiy-logo.svg" alt="" width="36" height="36" />Admitiy
         </Link>
-        <nav aria-label="Main navigation" className="public-links hidden lg:flex gap-7">{links}</nav>
+        <nav aria-label="Main navigation" className="public-links hidden lg:flex gap-4 xl:gap-7">{links}</nav>
         <div className="flex items-center gap-2 sm:gap-4">
           {signedIn ? <Link to="/" className="btn-primary text-sm">Dashboard</Link> : <>
             <Link to="/signin" onClick={() => setMenu(false)} className="text-sm font-semibold px-2 py-3 hover:text-primary-700">Sign in</Link>

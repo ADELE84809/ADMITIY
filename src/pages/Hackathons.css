@@ -1,0 +1,56 @@
+.event-page :is(h1, h2) {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-weight: 700;
+  line-height: 1.08;
+}
+.event-page [id] {
+  scroll-margin-top: 100px;
+}
+.event-page label {
+  font-weight: 500;
+  font-size: 0.9rem;
+  min-width: 0;
+}
+.event-page .input-field {
+  display: block;
+  margin-top: 0.4rem;
+  min-width: 0;
+  font-weight: 400;
+}
+.event-page button:disabled {
+  opacity: 0.65;
+}
+.event-page section,
+.event-page section > div {
+  min-width: 0;
+}
+.event-page .vibex-print svg {
+  display: block;
+}
+@media print {
+  @page {
+    size: landscape;
+    margin: 0;
+  }
+  body:has(.vibex-print) {
+    background: white;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  body:has(.vibex-print) *:not(:has(.vibex-print), .vibex-print, .vibex-print *) {
+    display: none !important;
+  }
+  body:has(.vibex-print) *:has(.vibex-print) {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    min-height: 0 !important;
+    max-width: none !important;
+  }
+  body .vibex-print {
+    width: min(100vw, 148vh);
+    margin: auto;
+    box-shadow: none;
+    border-radius: 0;
+  }
+}

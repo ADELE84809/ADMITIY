@@ -4,11 +4,13 @@ import { AuthProvider } from '../src/lib/AuthContext'
 import { metadata, site } from '../src/lib/seo'
 import { BLOG_POSTS } from '../src/data/blogPosts'
 import Auth from '../src/pages/Auth'
+import Hackathons from '../src/pages/Hackathons'
 import Blog from '../src/pages/Blog'
 import BlogPost from '../src/pages/BlogPost'
 
 export const pages = [
   { path: '/', updated: '' }, { path: '/blog', updated: '' },
+  { path: '/hackathons', updated: '' }, { path: '/hackathons/vibex-codes-26', updated: '' },
   ...BLOG_POSTS.map(p => ({ path: '/blog/' + p.slug, updated: p.updated })),
 ]
 export { site }
@@ -39,6 +41,8 @@ export function render(path: string) {
       <AuthProvider>
         <Routes>
           <Route path="/" element={<Auth />} />
+          <Route path="/hackathons" element={<Hackathons />} />
+          <Route path="/hackathons/vibex-codes-26" element={<Hackathons />} />
           <Route path="/blog" element={<Blog />} />
           <Route path="/blog/:slug" element={<BlogPost />} />
         </Routes>

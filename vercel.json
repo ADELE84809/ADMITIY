@@ -2,6 +2,18 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/hackathons",
+      "destination": "/hackathons.html"
+    },
+    {
+      "source": "/hackathons/vibex-codes-26",
+      "destination": "/hackathons/vibex-codes-26.html"
+    },
+    {
+      "source": "/certificate/:id",
+      "destination": "/app.html"
+    },
+    {
       "source": "/chatgpt",
       "destination": "/chatgpt/index.html"
     },

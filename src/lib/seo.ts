@@ -11,13 +11,20 @@ export function metadata(path: string) {
   const blog = path === '/blog'
   const post = BLOG_POSTS.find(p => path === '/blog/' + p.slug)
   const url = site + path
-  const indexable = home || blog || !!post
-  const title = post ? post.title + ' | Admitiy'
+  const event = path === '/hackathons/vibex-codes-26'
+  const directory = path === '/hackathons'
+  const indexable = directory || event || home || blog || !!post
+  const title = event ? 'VibeX Codes ’26 | Participation certificate and recap | Admitiy'
+    : directory ? 'Student hackathons | Find or list a coding event | Admitiy'
+    : path.startsWith('/certificate/') ? 'Certificate verification | Admitiy'
+    : post ? post.title + ' | Admitiy'
     : blog ? 'College admissions blog | IIT, SAT and scholarships | Admitiy'
     : home ? 'Admitiy | College admissions, scholarships and SAT planning'
     : path.startsWith('/blog/') ? 'Article not found | Admitiy' : 'Student account | Admitiy'
-  const summary = post?.excerpt ?? (blog ? 'Read admissions guides and debates about IIT, JEE, SAT retakes, college essays, UK scholarships and studying abroad after Class 12.' : description)
-  const keywords = post?.tags ?? topics
+  const summary = event ? 'Get your VibeX Codes ’26 participation certificate and revisit the 16 November 2026 online hackathon, judging and awards.'
+    : directory ? 'Explore coding challenges for students, get your VibeX Codes certificate or submit a hackathon for review.'
+    : post?.excerpt ?? (blog ? 'Read admissions guides and debates about IIT, JEE, SAT retakes, college essays, UK scholarships and studying abroad after Class 12.' : description)
+  const keywords = event || directory ? ['student hackathons','VibeX Codes 26','participation certificate','online coding competitions'] : post?.tags ?? topics
   const schema = []
   if (post) {
     schema.push({
@@ -34,8 +41,8 @@ export function metadata(path: string) {
       mainEntity: post.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     })
   } else if (indexable) {
-    schema.push({ '@context': 'https://schema.org', '@type': blog ? 'Blog' : 'WebSite',
-      name: blog ? 'Admitiy Blog' : 'Admitiy', url, description: summary })
+    schema.push({ '@context': 'https://schema.org', '@type': event ? 'WebPage' : directory ? 'CollectionPage' : blog ? 'Blog' : 'WebSite',
+      name: event || directory ? title : blog ? 'Admitiy Blog' : 'Admitiy', url, description: summary })
   }
   return {
     title, canonical: indexable ? url : '', schema,

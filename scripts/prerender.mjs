@@ -12,7 +12,7 @@ try {
   const seen = new Set()
   const urls = []
   for (const { path, updated } of [...pages, { path: '/app' }]) {
-    if (seen.has(path) || !/^\/(?:app|blog(?:\/[a-z0-9-]+)?)?$/.test(path)) throw Error('Invalid path ' + path)
+    if (seen.has(path) || !/^\/(?:app|hackathons(?:\/vibex-codes-26)?|blog(?:\/[a-z0-9-]+)?)?$/.test(path)) throw Error('Invalid path ' + path)
     seen.add(path)
     const { head, body } = render(path)
     const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
