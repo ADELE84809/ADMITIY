@@ -11,7 +11,7 @@
     "test:events": "npm --prefix events-api test"
   },
   "dependencies": {
-    "@fontsource/great-vibes": "^6.0.3",
+    "@fontsource/cormorant-garamond": "^6.0.2",
     "@fontsource/space-grotesk": "^6.0.2",
     "@supabase/supabase-js": "^2.14.0",
     "lucide-react": "^0.441.0",
