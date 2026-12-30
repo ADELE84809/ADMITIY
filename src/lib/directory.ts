@@ -119,13 +119,24 @@ export function combine(local: School[], remote: University[]) {
   return [...result.values()]
 }
 let directory: Promise<{ rows: School[]; partial: boolean }> | undefined
+let bundled: Promise<School[]> | undefined
+export function bundledSchools() {
+  if (!bundled)
+    bundled = fetch('/data/institutions.json', { signal: AbortSignal.timeout(15000) })
+      .then(async (r) => {
+        if (!r.ok) throw Error('Directory unavailable')
+        return ((await r.json()) as RecordRow[]).map(school)
+      })
+      .catch((error) => {
+        bundled = undefined
+        throw error
+      })
+  return bundled
+}
 export function loadSchools() {
   if (!directory)
     directory = Promise.allSettled([
-      fetch('/data/institutions.json').then(async (r) => {
-        if (!r.ok) throw Error()
-        return ((await r.json()) as RecordRow[]).map(school)
-      }),
+      bundledSchools(),
       Promise.resolve().then(() =>
         supabase
           .from('universities')
@@ -147,17 +158,27 @@ export function loadSchools() {
       })
   return directory
 }
+const searchIndex = new WeakMap<School, string>()
+export function schoolMatcher(term: string) {
+  const terms = fold(term).split(' ').filter(Boolean)
+  return (u: School) => {
+    if (!terms.length) return true
+    let search = searchIndex.get(u)
+    if (search === undefined) {
+      search = fold(
+        [
+          u.name,
+          u.location,
+          u.country,
+          u.short_name,
+          u.country === 'United Kingdom' ? 'UK' : u.country === 'United States' ? 'USA US' : '',
+        ].join(' '),
+      )
+      searchIndex.set(u, search)
+    }
+    return terms.every((t) => search!.includes(t))
+  }
+}
 export function matchSchool(u: School, term: string) {
-  const search = fold(
-    [
-      u.name,
-      u.location,
-      u.country,
-      u.short_name,
-      u.country === 'United Kingdom' ? 'UK' : u.country === 'United States' ? 'USA US' : '',
-    ].join(' '),
-  )
-  return fold(term)
-    .split(' ')
-    .every((t) => search.includes(t))
+  return schoolMatcher(term)(u)
 }

@@ -305,8 +305,11 @@ export default function VibeCertificate({ receipt, name }: { receipt?: Receipt; 
             <VedanshSignature />
             <Emblem prefix={prefix} />
             <path d="M134 642H430 M770 642H1066" stroke="#b09357" strokeWidth="1.4" />
-            <text x="282" y="671" fontSize="16" letterSpacing="1.6">
-              VEDANSH · ORGANISER
+            <text x="282" y="667" fontSize="18" fontWeight="600" letterSpacing="2.4">
+              VEDANSH
+            </text>
+            <text x="282" y="689" fontSize="16" fill="#40505e" letterSpacing=".5">
+              CEO &amp; Founder of Admitiy
             </text>
             <text
               x={receipt ? 886 : 918}

@@ -1,3 +1,5 @@
+import { owner } from './lib/owner'
+import { useAccountSync, usePlan, track } from './lib/progress'
 import { Outlet, NavLink as RouterNavLink } from 'react-router-dom'
 import { useState, useEffect, useCallback, useRef } from 'react'
 import {
@@ -46,6 +48,8 @@ export default function App() {
   const { user, signOut } = useAuth()
   const userId = user?.id || ''
 
+  useAccountSync(userId)
+  const {status} = usePlan(userId)
   const loadNotifications = useCallback(async () => {
     if (!userId) return
     const { data } = await supabase
@@ -54,26 +58,26 @@ export default function App() {
       .eq('user_id', userId)
       .order('created_at', { ascending: false })
       .limit(20)
-    if (data) setNotifications(data)
+    if (Array.isArray(data)) setNotifications(data)
   }, [userId])
 
   useEffect(() => {
     loadNotifications()
-    const interval = setInterval(loadNotifications, 30000)
+    const interval = setInterval(() => { if (!document.hidden && navigator.onLine) void loadNotifications() }, 90000)
     return () => clearInterval(interval)
   }, [loadNotifications])
 
   const addNotification = useCallback(async (title: string, message: string, type: string = 'info', link?: string) => {
     if (!userId) return
-    await supabase.from('notifications').insert({
-      user_id: userId,
+    const {data} = await supabase.from('notifications').insert({
+      ...owner(userId),
       title,
       message,
       type,
       link,
-    })
-    loadNotifications()
-  }, [userId, loadNotifications])
+    }).select().single()
+    if(data)setNotifications(prev=>[data,...prev.filter(n=>n.id!==data.id)].slice(0,20))
+  }, [userId])
 
   const markAsRead = useCallback(async (id: string) => {
     const { error } = await supabase.from('notifications').update({ is_read: true }).eq('id', id).eq('user_id', userId)
@@ -224,6 +228,7 @@ export default function App() {
         </header>
 
         <main className="min-h-screen">
+          {status==='offline' && <div role="status" className="mx-4 mt-3 px-4 py-2 text-sm text-amber-900 rounded-xl bg-amber-50">Reconnecting to your account. <button className="underline" onClick={()=>void track(userId,{kind:'reconcile'})}>Retry now</button></div>}
           <Outlet context={{ addNotification, userId }} />
         </main>
       </div>

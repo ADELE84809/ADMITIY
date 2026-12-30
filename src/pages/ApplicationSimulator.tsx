@@ -1,6 +1,7 @@
+import {owner} from '../lib/owner'
 import {useLocation} from 'react-router-dom'
-import {loadSchools,matchSchool,type School} from '../lib/directory'
-import {track,ids} from '../lib/progress'
+import {loadSchools,schoolMatcher,type School} from '../lib/directory'
+import {track,usePlan} from '../lib/progress'
 import { useEffect, useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import {
@@ -132,8 +133,13 @@ export default function ApplicationSimulator() {
 
   const update = (field: keyof FormData, value: unknown) => {setStatusMessage('');setFormData(prev => ({ ...prev, [field]: value }))}
 
-  const shortlist=ids('admitiy:list:'+userId)
-  const suggestions=schools.filter(s=>formData.collegeInput.trim()?matchSchool(s,formData.collegeInput):shortlist.includes(s.catalogueId||s.id)).slice(0,6)
+  const {list:shortlist}=usePlan(userId)
+  const matches=schoolMatcher(formData.collegeInput)
+  const suggestions:School[]=[]
+  for (const school of schools) {
+    if(formData.collegeInput.trim()?matches(school):shortlist.includes(school.catalogueId||school.id)) suggestions.push(school)
+    if(suggestions.length===6)break
+  }
   const addCollege = (name=formData.collegeInput.trim()) => {
     if(!name)return
     if(formData.colleges.length>=20)return setCollegeError('The practice list holds up to 20 colleges.')
@@ -193,7 +199,7 @@ export default function ApplicationSimulator() {
   }
 
   const buildSaveObject = (status: string) => ({
-    user_id: userId,
+    ...owner(userId),
     university_name: formData.colleges.length > 0 ? formData.colleges.join(', ') : 'Practice Application',
     personal_info: {
       colleges: formData.colleges, applicationPlan: formData.applicationPlan,

@@ -1,6 +1,6 @@
 import {funding} from '../data/opportunities'
 import {useOutletContext} from 'react-router-dom'
-import {ids,storeIds,track} from '../lib/progress'
+import {usePlan,track} from '../lib/progress'
 import { awards, deadlineState, displayDate, mergeAwards, reviewed } from '../data/admissions'
 import { useState, useEffect, useMemo } from 'react'
 import {
@@ -31,18 +31,16 @@ const levelColors: Record<string, string> = {
 export default function Scholarships() {
   const context=useOutletContext<{userId:string}>()
   const user=context?.userId
-  const key='admitiy:funding:'+user
-  const [saved,setSaved]=useState(()=>ids(key))
+  const {funding:saved}=usePlan(user||'')
   const [onlySaved,setOnlySaved]=useState(()=>new URLSearchParams(window.location.search).get('saved')==='1')
   const [destination,setDestination]=useState('')
-  const [temporary,setTemporary]=useState(false)
+
   const country=(s:Scholarship)=>s.id.startsWith('sydney-')?'Australia':awards.includes(s)?'United Kingdom':s.id.startsWith('global-')?s.category:'Other listings'
   const [audience,setAudience]=useState('')
   const [limit,setLimit]=useState(18)
-  const [scholarships, setScholarships] = useState<Scholarship[]>([])
+  const [scholarships, setScholarships] = useState<Scholarship[]>(()=>mergeAwards(funding))
   const [includePast, setIncludePast] = useState(false)
   const [loadError, setLoadError] = useState(false)
-  const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterCategory, setFilterCategory] = useState('all')
   const [sortBy, setSortBy] = useState('posted')
@@ -54,7 +52,8 @@ export default function Scholarships() {
         .select('*')
         .order('posted_date', { ascending: false })
       setLoadError(Boolean(error))
-      const list=mergeAwards([...(data??[]),...funding])
+      if(!data?.length)return
+      const list=mergeAwards([...funding,...data])
       const seen=new Set<string>()
       setScholarships(list.filter(x=>{
         const url=x.website_url?.replace(/\/$/,'')
@@ -62,7 +61,6 @@ export default function Scholarships() {
         if(!/^https?:\/\//i.test(url)||seen.has(url)||seen.has(title))return false
         seen.add(url);seen.add(title);return true
       }))
-      setLoading(false)
     }
     load()
   }, [])
@@ -89,23 +87,13 @@ export default function Scholarships() {
     return result
   }, [scholarships, search, filterCategory, sortBy, includePast, audience, saved, onlySaved, destination])
 
-  if (loading) {
-    return (
-      <div className="planner">
-        <div className="shimmer-bg h-20 rounded-xl mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {[1, 2, 3, 4, 5, 6].map(i => <div key={i} className="shimmer-bg h-56 rounded-xl" />)}
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="planner">
       <div className="mb-6">
         <p className="kicker">Fund your studies</p><h1>Scholarships</h1>
         <p className="text-neutral-600 text-sm">Compare coverage and eligibility. Dates and availability can change, so check the provider’s current round.</p>
-        {temporary&&<p role="alert">Storage unavailable. Saves last for this session.</p>}
+
         {loadError && <p role="alert" className="text-sm mt-2 text-amber-800">Live listings are unavailable. Showing the built-in directory.</p>}
         <label className="flex gap-2 items-center text-sm mt-4"><input type="checkbox" checked={includePast} onChange={e => setIncludePast(e.target.checked)} />Include past deadlines</label>
       </div>
@@ -188,10 +176,8 @@ export default function Scholarships() {
               )}
 
               <button className="btn-secondary text-sm mt-3" aria-pressed={saved.includes(s.id)} onClick={()=>{
-                const next=saved.includes(s.id)?saved.filter(id=>id!==s.id):[...saved,s.id]
-                setSaved(next);setTemporary(!storeIds(key,next))
-                if(next.includes(s.id)&&user)void track(user,{kind:'scholarship',id:s.id})
-              }}>{saved.includes(s.id)?'Saved on this browser ✓':'Save scholarship'}</button>
+                if(user)void track(user,{kind:'funding',id:s.id,saved:!saved.includes(s.id)})
+              }}>{saved.includes(s.id)?'Saved ✓':'Save scholarship'}</button>
               <a
                 href={s.website_url}
                 target="_blank"

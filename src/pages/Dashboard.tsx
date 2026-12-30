@@ -1,19 +1,34 @@
-import {track,ids} from '../lib/progress'
-import { useState, useEffect, useCallback } from 'react'
+import { usePlan, track } from '../lib/progress'
+import { useEffect } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import {
-  Flame, Trophy, Star, Target, TrendingUp, Award, Zap,
-  Building2, FileText, Map, BookOpen, DollarSign, Microscope,
-  Footprints, Compass, GraduationCap, ClipboardCheck, Map as MapIcon,
+  Flame,
+  Trophy,
+  Star,
+  Target,
+  TrendingUp,
+  Award,
+  Zap,
+  Building2,
+  FileText,
+  Map,
+  BookOpen,
+  DollarSign,
+  Microscope,
+  Footprints,
+  Compass,
+  GraduationCap,
+  ClipboardCheck,
+  Map as MapIcon,
   Sparkles,
 } from 'lucide-react'
-import {
-  supabase, getLevel, getXpForNextLevel, getXpProgress,
-  XP_PER_LEVEL, BADGES, type UserProgress,
-} from '../lib/supabase'
+import { getLevel, getXpForNextLevel, getXpProgress, BADGES } from '../lib/supabase'
 import AiInsight from '../components/AiInsight'
 
-type OutletContext = { addNotification: (title: string, message: string, type?: string, link?: string) => void; userId: string }
+type OutletContext = {
+  addNotification: (title: string, message: string, type?: string, link?: string) => void
+  userId: string
+}
 
 const quickLinks = [
   { path: '/universities', label: 'Explore Universities', icon: Building2, color: 'bg-primary-500' },
@@ -25,55 +40,90 @@ const quickLinks = [
 ]
 
 const badgeIconMap: Record<string, React.ElementType> = {
-  Footprints, Compass, GraduationCap, ClipboardCheck, Flame, Trophy,
-  Target, DollarSign, Microscope, MapIcon,
+  Footprints,
+  Compass,
+  GraduationCap,
+  ClipboardCheck,
+  Flame,
+  Trophy,
+  Target,
+  DollarSign,
+  Microscope,
+  Map: MapIcon,
 }
 
 export default function Dashboard() {
-  const [progress, setProgress] = useState<UserProgress | null>(null)
-  const [loading, setLoading] = useState(true)
   const { userId } = useOutletContext<OutletContext>()
-
-  const loadProgress = useCallback(async () => {
-    const data=await track(userId,{kind:'visit'})
-    setProgress(data||null)
-    setLoading(false)
+  const { progress, status, list, funding } = usePlan(userId)
+  useEffect(() => {
+    void track(userId, { kind: 'visit' })
   }, [userId])
 
-  useEffect(() => {
-    loadProgress()
-  }, [loadProgress])
-
-  if (loading) {
+  if (!progress && status === 'offline')
+    return (
+      <section className="planner">
+        <h1>Your admissions plan</h1>
+        <p className="my-4">Connect to load your latest milestones.</p>
+        <div className="flex flex-wrap gap-3">
+          <button className="btn-primary" onClick={() => void track(userId, { kind: 'reconcile' })}>
+            Refresh progress
+          </button>
+          <Link className="btn-secondary" to="/roadmaps">
+            View roadmaps
+          </Link>
+        </div>
+      </section>
+    )
+  if (!progress) {
     return (
       <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
         <div className="shimmer-bg h-32 rounded-xl mb-6" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
-          {[1, 2, 3].map(i => <div key={i} className="shimmer-bg h-28 rounded-xl" />)}
+          {[1, 2, 3].map((i) => (
+            <div key={i} className="shimmer-bg h-28 rounded-xl" />
+          ))}
         </div>
         <div className="shimmer-bg h-64 rounded-xl" />
       </div>
     )
   }
 
-  const savedCount=ids('admitiy:list:'+userId).length
-  const awardsSaved=ids('admitiy:funding:'+userId).length
-  const xp = progress?.xp || 0
+  const savedCount = list.length
+  const awardsSaved = funding.length
+  const xp = progress.xp
   const level = getLevel(xp)
   const xpProgress = getXpProgress(xp)
   const nextLevelXp = getXpForNextLevel(xp)
-  const earnedBadges = (progress?.badges || []) as string[]
+  const earnedBadges = progress.badges || []
+  const milestones: Record<string, [number, number]> = {
+    explorer: [progress.universities_explored, 5],
+    degree_hunter: [progress.universities_explored, 10],
+    streak_7: [progress.streak_days, 7],
+    streak_30: [progress.streak_days, 30],
+    scholar: [progress.completed_tasks, 10],
+    scholarship_seeker: [progress.scholarships_saved, 5],
+  }
+  const resumeRoadmap = earnedBadges.includes('first_steps')
 
   return (
     <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
-      {!progress && <p role="alert" className="mb-4 text-sm text-amber-800">Progress is unavailable. Totals below are placeholders. <button className="underline" onClick={loadProgress}>Retry</button></p>}
       <section className="study-hero mb-6">
-        <div><p className="kicker text-blue-200">Your admissions plan</p>
-        <h1 className="font-serif text-4xl sm:text-5xl mt-3 tracking-tight">{xp ? 'Keep the momentum.' : 'Plan your first step.'}</h1>
-        <p className="text-blue-100 mt-3 text-sm">{earnedBadges.length} of {BADGES.length} badges · {nextLevelXp-xp} XP to level {level+1}</p></div>
+        <div>
+          <p className="kicker text-blue-200">Your admissions plan</p>
+          <h1 className="font-serif text-4xl sm:text-5xl mt-3 tracking-tight">
+            {xp ? 'Keep the momentum.' : 'Plan your first step.'}
+          </h1>
+          <p className="text-blue-100 mt-3 text-sm">
+            {earnedBadges.length} of {BADGES.length} badges · {nextLevelXp - xp} XP to level {level + 1}
+          </p>
+        </div>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link to={earnedBadges.includes('first_steps')?'/universities':'/roadmaps'} className="btn-secondary text-sm">{earnedBadges.includes('first_steps')?'Explore universities':'Build a roadmap'}</Link>
-          <Link to="/simulator" className="rounded-lg border border-white/40 px-5 py-2.5 text-sm">Practice application</Link>
+          <Link to="/roadmaps" className="btn-secondary text-sm">
+            {resumeRoadmap ? 'Continue roadmap' : 'Build a roadmap'}
+          </Link>
+          <Link to="/simulator" className="rounded-lg border border-white/40 px-5 py-2.5 text-sm">
+            Practice application
+          </Link>
         </div>
       </section>
       {/* Stats Row */}
@@ -86,7 +136,9 @@ export default function Dashboard() {
             </div>
             <span className="text-2xl font-bold text-neutral-900">Lv {level}</span>
           </div>
-          <p className="text-xs text-neutral-500 mb-2">{xp} / {nextLevelXp} XP</p>
+          <p className="text-xs text-neutral-500 mb-2">
+            {xp} / {nextLevelXp} XP
+          </p>
           <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
             <div
               className="h-full gradient-primary rounded-full transition-all duration-500"
@@ -116,7 +168,11 @@ export default function Dashboard() {
             <span className="text-2xl font-bold text-neutral-900">{progress?.completed_tasks || 0}</span>
           </div>
           <p className="text-xs text-neutral-500">Tasks completed</p>
-          <p className="text-xs text-neutral-400 mt-1"><Link to="/roadmaps" className="text-primary-700">Review roadmap →</Link></p>
+          <p className="text-xs text-neutral-400 mt-1">
+            <Link to="/roadmaps" className="text-primary-700">
+              Review roadmap →
+            </Link>
+          </p>
         </div>
 
         {/* Universities Explored */}
@@ -128,13 +184,19 @@ export default function Dashboard() {
             <span className="text-2xl font-bold text-neutral-900">{progress?.universities_explored || 0}</span>
           </div>
           <p className="text-xs text-neutral-500">Universities explored</p>
-          <p className="text-xs text-neutral-400 mt-1"><Link to="/universities?saved=1" className="text-primary-700">{savedCount} saved here →</Link></p>
+          <p className="text-xs text-neutral-400 mt-1">
+            <Link to="/universities?saved=1" className="text-primary-700">
+              {savedCount} saved →
+            </Link>
+          </p>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-slate-600 mb-6">
-        <Link to="/scholarships?saved=1" className="text-primary-700">{awardsSaved} scholarships saved here →</Link>
-        <span>{progress?.simulations_completed||0} practice applications completed</span>
+        <Link to="/scholarships?saved=1" className="text-primary-700">
+          {awardsSaved} scholarships saved →
+        </Link>
+        <span>{progress?.simulations_completed || 0} practice applications completed</span>
       </div>
       {/* AI Personalized Feed */}
       <div className="mb-6">
@@ -145,13 +207,15 @@ export default function Dashboard() {
       <div className="mb-6">
         <h2 className="section-title mb-4">Quick actions</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-6 gap-3">
-          {quickLinks.map(link => (
+          {quickLinks.map((link) => (
             <Link
               key={link.path}
               to={link.path}
               className="card-hover p-4 flex flex-col items-center text-center group"
             >
-              <div className={`w-12 h-12 rounded-xl ${link.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-200`}>
+              <div
+                className={`w-12 h-12 rounded-xl ${link.color} flex items-center justify-center mb-3 group-hover:scale-110 transition-transform duration-200`}
+              >
                 <link.icon className="w-6 h-6 text-white" />
               </div>
               <span className="text-xs font-medium text-neutral-700 leading-tight">{link.label}</span>
@@ -167,22 +231,42 @@ export default function Dashboard() {
           <h2 className="section-title">Badges & Achievements</h2>
         </div>
         <div className="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3">
-          {BADGES.map(badge => {
+          {BADGES.map((badge) => {
             const earned = earnedBadges.includes(badge.id)
             const Icon = badgeIconMap[badge.icon] || Award
+            const milestone = milestones[badge.id]
             return (
               <div
                 key={badge.id}
                 className={`card p-3 flex flex-col items-center text-center transition-all duration-300 ${earned ? 'border-accent-300 bg-accent-50' : 'bg-white'}`}
                 title={badge.description}
               >
-                <div className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${earned ? 'bg-accent-500' : 'bg-neutral-200'}`}>
+                <div
+                  className={`w-10 h-10 rounded-full flex items-center justify-center mb-2 ${earned ? 'bg-accent-500' : 'bg-neutral-200'}`}
+                >
                   <Icon className={`w-5 h-5 ${earned ? 'text-white' : 'text-neutral-400'}`} />
                 </div>
-                <p className={`text-xs font-semibold leading-tight ${earned ? 'text-accent-700' : 'text-neutral-500'}`}>
+                <p
+                  className={`text-xs font-semibold leading-tight ${earned ? 'text-accent-700' : 'text-neutral-500'}`}
+                >
                   {badge.name} · {badge.xp} XP
                 </p>
-                {!earned && <p className="text-xs text-neutral-600 mt-0.5 leading-tight">{badge.description}</p>}
+                <p className="text-xs text-neutral-600 mt-1 leading-snug">{badge.description}</p>
+                {earned ? (
+                  <span className="text-xs font-semibold text-emerald-800 mt-2">Earned</span>
+                ) : (
+                  milestone && (
+                    <div className="flex gap-2 items-center w-full mt-3 text-xs text-slate-600">
+                      <progress
+                        className="h-1.5 flex-1 w-12 accent-blue-700"
+                        value={milestone[0]}
+                        max={milestone[1]}
+                        aria-label={badge.name}
+                      />
+                      {milestone[0]} / {milestone[1]}
+                    </div>
+                  )
+                )}
               </div>
             )
           })}
@@ -196,7 +280,13 @@ export default function Dashboard() {
 
 function CheckMark() {
   return (
-    <svg className="w-5 h-5 text-success-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+    <svg
+      className="w-5 h-5 text-success-600"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth={2.5}
+    >
       <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
     </svg>
   )

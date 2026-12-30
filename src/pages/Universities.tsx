@@ -2,8 +2,8 @@ import { useEffect, useState, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Search, Bookmark } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
-import { loadSchools, matchSchool, type School } from '../lib/directory'
-import { ids, storeIds } from '../lib/progress'
+import { bundledSchools, loadSchools, schoolMatcher, type School } from '../lib/directory'
+import { usePlan, track } from '../lib/progress'
 import { Campus } from '../components/Campus'
 
 export default function Universities() {
@@ -13,13 +13,21 @@ export default function Universities() {
   const page = Math.max(1, Math.floor(Number(get('page')) || 1))
   const [rows, setRows] = useState<School[]>([])
   const [status, setStatus] = useState('loading')
-  const key = 'admitiy:list:' + user?.id
-  const [saved, setSaved] = useState(() => ids(key))
-  const [temporary, setTemporary] = useState(false)
+  const { list: saved } = usePlan(user?.id || '')
   useEffect(() => {
     let active = true
+    let merged = false
+    bundledSchools()
+      .then((data) => {
+        if (active && !merged) {
+          setRows(data)
+          setStatus('ready')
+        }
+      })
+      .catch(() => {})
     loadSchools().then(({ rows, partial }) => {
       if (active) {
+        merged = true
         setRows(rows)
         setStatus(partial ? 'partial' : 'ready')
       }
@@ -38,13 +46,15 @@ export default function Universities() {
   }
   const countries = useMemo(() => [...new Set(rows.map((r) => r.country))].sort(), [rows])
   const tags = useMemo(() => [...new Set(rows.flatMap((r) => r.tags || []))].sort(), [rows])
+  const matches = schoolMatcher(get('q'))
+  const savedItems = new Set(saved)
   const filtered = rows.filter(
     (s) =>
       (!get('country') || s.country === get('country')) &&
       (!get('type') || s.type === get('type')) &&
       (!get('tag') || s.tags?.includes(get('tag'))) &&
-      (!get('saved') || saved.includes(s.catalogueId || s.id)) &&
-      matchSchool(s, get('q')),
+      (!get('saved') || savedItems.has(s.catalogueId || s.id)) &&
+      matches(s),
   )
   const sort = get('sort')
   if (sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name))
@@ -117,7 +127,7 @@ export default function Universities() {
           )}
         </div>
       </div>
-      {temporary && <p role="alert">Storage unavailable. Saves last for this session.</p>}
+
       {status === 'partial' && (
         <p role="status" className="planning-note">
           Some records are unavailable.{' '}
@@ -184,9 +194,7 @@ export default function Universities() {
                 aria-label={(has ? 'Remove ' : 'Save ') + s.name}
                 aria-pressed={has}
                 onClick={() => {
-                  const next = has ? saved.filter((a) => a !== saveId) : [...saved, saveId]
-                  setSaved(next)
-                  setTemporary(!storeIds(key, next))
+                  if (user) void track(user.id, { kind: 'list', id: saveId, saved: !has })
                 }}
               >
                 <Bookmark size={19} fill={has ? 'currentColor' : 'none'} />
@@ -215,8 +223,7 @@ export default function Universities() {
         </div>
       )}
       <p className="planning-note mt-5">
-        Saved on this browser. Directory sources include NCES IPEDS 2024 and OpenAlex. Some figures reflect
-        previous cycles.
+        Directory sources include NCES IPEDS 2024 and OpenAlex. Some figures reflect previous cycles.
       </p>
     </div>
   )

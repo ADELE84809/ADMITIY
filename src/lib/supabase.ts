@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js'
 
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
+export const supabaseUrl = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '')
 export const supabaseAnonKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY?.trim() || import.meta.env.VITE_SUPABASE_ANON_KEY?.trim()
 function validProjectUrl(value: string) {
   try {
@@ -24,16 +24,6 @@ export const supabase = createClient(isSupabaseConfigured ? supabaseUrl : 'https
     detectSessionInUrl: isSupabaseConfigured,
   },
 })
-
-export function getSessionId(): string {
-  const key = 'admitiy_session_id'
-  let id = localStorage.getItem(key)
-  if (!id) {
-    id = crypto.randomUUID()
-    localStorage.setItem(key, id)
-  }
-  return id
-}
 
 export type AuthUser = {
   id: string

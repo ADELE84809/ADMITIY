@@ -1,3 +1,5 @@
+import {useAuth} from '../lib/AuthContext'
+import EmailVerification from './EmailVerification'
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Eye, EyeOff, GraduationCap, Loader2, X } from 'lucide-react'
 import { isSupabaseConfigured, supabase } from '../lib/supabase'
@@ -16,6 +18,7 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
   onClose: () => void
   invalidLink: boolean
 }) {
+  const {startRecovery}=useAuth()
   const dialog = useRef<HTMLDialogElement>(null)
   const [mode, setMode] = useState(initial)
   const [email, setEmail] = useState('')
@@ -32,7 +35,7 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
     { label: 'Number', met: /\d/.test(password) },
     { label: 'Symbol', met: /[^a-zA-Z0-9\s]/.test(password) },
   ]
-  const redirect = window.location.origin
+  const redirect = import.meta.env.PROD ? 'https://admitiy.com' : window.location.origin
 
   useEffect(() => {
     const el = dialog.current!
@@ -120,6 +123,7 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
         <h2 className="font-serif text-3xl tracking-tight mb-2" id="account-title">{complete ? 'All set' : labels[mode][0]}</h2>
         <p className="text-sm leading-6 text-slate-600 mb-6">{mode==='signup'?'Create a free account to save drafts and build your college list.':mode==='signin'?'Sign in to pick up your plan where you left off.':mode==='forgot'?'Enter your email to request a reset link.':'Choose a password you haven’t used here before.'}</p>
         {notice && <p role="status" className="mb-4 bg-emerald-50 text-emerald-900 rounded-xl p-3 text-sm">{notice}</p>}
+        {notice && mode==='forgot' && <div className="mb-4"><EmailVerification email={email} intent="recovery" onVerified={()=>{startRecovery();change('update')}}/></div>}
         {complete ? <button className="btn-primary w-full" onClick={onClose}>Continue</button> :
         <form onSubmit={e => { e.preventDefault(); void submit() }}>
           <fieldset disabled={busy} className="space-y-4 text-sm">

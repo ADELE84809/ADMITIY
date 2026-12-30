@@ -1,29 +1,40 @@
-import {track} from '../lib/progress'
-import { useState, useEffect, useCallback } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { track, usePlan } from '../lib/progress'
+import { owner } from '../lib/owner'
+import { useState, useRef, useEffect, useCallback, type FormEvent } from 'react'
+import { Link, useOutletContext } from 'react-router-dom'
 import {
-  Map, Plus, Sparkles, Trash2, Check, ChevronDown, ChevronRight,
-  Target, Calendar, Award, BookOpen, Trophy, DollarSign, Microscope,
-  ClipboardCheck, Zap, Footprints,
+  Plus,
+  Trash2,
+  Check,
+  X,
+  Target,
+  BookOpen,
+  Trophy,
+  DollarSign,
+  Microscope,
+  ClipboardCheck,
 } from 'lucide-react'
 import { supabase, type Roadmap, type RoadmapTask } from '../lib/supabase'
 import AiInsight from '../components/AiInsight'
 
-type OutletContext = { addNotification: (title: string, message: string, type?: string, link?: string) => void; userId: string }
+type OutletContext = {
+  addNotification: (title: string, message: string, type?: string, link?: string) => void
+  userId: string
+}
 
 const categoryIcons: Record<string, React.ElementType> = {
-  'Academic': BookOpen,
+  Academic: BookOpen,
   'Test Prep': ClipboardCheck,
-  'Extracurricular': Trophy,
-  'Application': Target,
-  'Financial': DollarSign,
-  'Research': Microscope,
+  Extracurricular: Trophy,
+  Application: Target,
+  Financial: DollarSign,
+  Research: Microscope,
 }
 
 const priorityColors: Record<string, string> = {
-  'Low': 'bg-neutral-100 text-neutral-600',
-  'Medium': 'bg-accent-100 text-accent-700',
-  'High': 'bg-error-100 text-error-700',
+  Low: 'bg-neutral-100 text-neutral-600',
+  Medium: 'bg-accent-100 text-accent-700',
+  High: 'bg-error-100 text-error-700',
 }
 
 const aiTemplates = [
@@ -35,11 +46,36 @@ const aiTemplates = [
     tasks: [
       { title: 'Take SAT/ACT diagnostic test', category: 'Test Prep', priority: 'High', xp: 20 },
       { title: 'Register for SAT/ACT spring test date', category: 'Test Prep', priority: 'High', xp: 15 },
-      { title: 'Join a STEM club (Science Olympiad, Math Team, Robotics)', category: 'Extracurricular', priority: 'High', xp: 25 },
-      { title: 'Apply to a summer research program (RSI, SSP, Simons)', category: 'Research', priority: 'High', xp: 30 },
-      { title: 'Start an independent STEM project or research paper', category: 'Research', priority: 'Medium', xp: 25 },
-      { title: 'Maintain A grades in AP Math and Science courses', category: 'Academic', priority: 'High', xp: 20 },
-      { title: 'Begin building a college list (10-15 schools)', category: 'Application', priority: 'Medium', xp: 15 },
+      {
+        title: 'Join a STEM club (Science Olympiad, Math Team, Robotics)',
+        category: 'Extracurricular',
+        priority: 'High',
+        xp: 25,
+      },
+      {
+        title: 'Apply to a summer research program (RSI, SSP, Simons)',
+        category: 'Research',
+        priority: 'High',
+        xp: 30,
+      },
+      {
+        title: 'Start an independent STEM project or research paper',
+        category: 'Research',
+        priority: 'Medium',
+        xp: 25,
+      },
+      {
+        title: 'Maintain A grades in AP Math and Science courses',
+        category: 'Academic',
+        priority: 'High',
+        xp: 20,
+      },
+      {
+        title: 'Begin building a college list (10-15 schools)',
+        category: 'Application',
+        priority: 'Medium',
+        xp: 15,
+      },
       { title: 'Attend a college fair or virtual info session', category: 'Application', priority: 'Low', xp: 10 },
     ],
   },
@@ -49,14 +85,44 @@ const aiTemplates = [
     grade: '10th Grade',
     focus: ['Academic', 'Extracurricular', 'Test Prep'],
     tasks: [
-      { title: 'Plan course schedule for junior year (include AP/IB classes)', category: 'Academic', priority: 'High', xp: 20 },
-      { title: 'Join 2-3 meaningful extracurricular activities', category: 'Extracurricular', priority: 'High', xp: 25 },
+      {
+        title: 'Plan course schedule for junior year (include AP/IB classes)',
+        category: 'Academic',
+        priority: 'High',
+        xp: 20,
+      },
+      {
+        title: 'Join 2-3 meaningful extracurricular activities',
+        category: 'Extracurricular',
+        priority: 'High',
+        xp: 25,
+      },
       { title: 'Take PSAT/NMSQT for practice', category: 'Test Prep', priority: 'Medium', xp: 15 },
-      { title: 'Start vocabulary building for SAT (10 words/week)', category: 'Test Prep', priority: 'Low', xp: 10 },
-      { title: 'Begin community service with a sustained organization', category: 'Extracurricular', priority: 'Medium', xp: 15 },
+      {
+        title: 'Start vocabulary building for SAT (10 words/week)',
+        category: 'Test Prep',
+        priority: 'Low',
+        xp: 10,
+      },
+      {
+        title: 'Begin community service with a sustained organization',
+        category: 'Extracurricular',
+        priority: 'Medium',
+        xp: 15,
+      },
       { title: 'Research potential career interests and majors', category: 'Academic', priority: 'Low', xp: 10 },
-      { title: 'Build relationships with teachers for future recommendations', category: 'Academic', priority: 'Medium', xp: 15 },
-      { title: 'Create a preliminary college savings/financial aid plan', category: 'Financial', priority: 'Low', xp: 10 },
+      {
+        title: 'Build relationships with teachers for future recommendations',
+        category: 'Academic',
+        priority: 'Medium',
+        xp: 15,
+      },
+      {
+        title: 'Create a preliminary college savings/financial aid plan',
+        category: 'Financial',
+        priority: 'Low',
+        xp: 10,
+      },
     ],
   },
   {
@@ -65,16 +131,46 @@ const aiTemplates = [
     grade: '12th Grade',
     focus: ['Application', 'Test Prep', 'Financial'],
     tasks: [
-      { title: 'Finalize college list (6-12 schools: reach, match, safety)', category: 'Application', priority: 'High', xp: 25 },
-      { title: 'Complete Common App profile and activities section', category: 'Application', priority: 'High', xp: 30 },
-      { title: 'Write personal statement (draft, revise, get feedback)', category: 'Application', priority: 'High', xp: 30 },
-      { title: 'Submit Early Decision/Early Action applications (Nov 1)', category: 'Application', priority: 'High', xp: 35 },
-      { title: 'Request letters of recommendation (give 4+ weeks notice)', category: 'Application', priority: 'High', xp: 20 },
+      {
+        title: 'Finalize college list (6-12 schools: reach, match, safety)',
+        category: 'Application',
+        priority: 'High',
+        xp: 25,
+      },
+      {
+        title: 'Complete Common App profile and activities section',
+        category: 'Application',
+        priority: 'High',
+        xp: 30,
+      },
+      {
+        title: 'Write personal statement (draft, revise, get feedback)',
+        category: 'Application',
+        priority: 'High',
+        xp: 30,
+      },
+      {
+        title: 'Check and meet each college’s early application deadline',
+        category: 'Application',
+        priority: 'High',
+        xp: 35,
+      },
+      {
+        title: 'Request letters of recommendation (give 4+ weeks notice)',
+        category: 'Application',
+        priority: 'High',
+        xp: 20,
+      },
       { title: 'Take final SAT/ACT if needed', category: 'Test Prep', priority: 'Medium', xp: 20 },
       { title: 'Complete FAFSA and CSS Profile', category: 'Financial', priority: 'High', xp: 25 },
       { title: 'Apply to 5+ scholarships (ongoing)', category: 'Financial', priority: 'High', xp: 20 },
       { title: 'Write supplemental essays for each school', category: 'Application', priority: 'High', xp: 25 },
-      { title: 'Submit regular decision applications (Jan 1)', category: 'Application', priority: 'High', xp: 35 },
+      {
+        title: 'Submit each regular decision application by its own deadline',
+        category: 'Application',
+        priority: 'High',
+        xp: 35,
+      },
     ],
   },
   {
@@ -83,14 +179,39 @@ const aiTemplates = [
     grade: '11th Grade',
     focus: ['STEM', 'Research', 'Extracurricular'],
     tasks: [
-      { title: 'Volunteer at a local hospital or clinic (sustained commitment)', category: 'Extracurricular', priority: 'High', xp: 25 },
-      { title: 'Shadow a physician (ask family/friends for connections)', category: 'Research', priority: 'Medium', xp: 20 },
+      {
+        title: 'Volunteer at a local hospital or clinic (sustained commitment)',
+        category: 'Extracurricular',
+        priority: 'High',
+        xp: 25,
+      },
+      {
+        title: 'Shadow a physician (ask family/friends for connections)',
+        category: 'Research',
+        priority: 'Medium',
+        xp: 20,
+      },
       { title: 'Take AP Biology and AP Chemistry', category: 'Academic', priority: 'High', xp: 20 },
       { title: 'Apply to biomedical research summer programs', category: 'Research', priority: 'High', xp: 30 },
-      { title: 'Join HOSA or start a pre-med club at school', category: 'Extracurricular', priority: 'Medium', xp: 20 },
+      {
+        title: 'Join HOSA or start a pre-med club at school',
+        category: 'Extracurricular',
+        priority: 'Medium',
+        xp: 20,
+      },
       { title: 'Research BS/MD combined programs', category: 'Application', priority: 'Low', xp: 15 },
-      { title: 'Prepare for SAT/ACT with focus on science reasoning', category: 'Test Prep', priority: 'High', xp: 20 },
-      { title: 'Read medical ethics books and stay informed on healthcare', category: 'Academic', priority: 'Low', xp: 10 },
+      {
+        title: 'Prepare for SAT/ACT with focus on science reasoning',
+        category: 'Test Prep',
+        priority: 'High',
+        xp: 20,
+      },
+      {
+        title: 'Read medical ethics books and stay informed on healthcare',
+        category: 'Academic',
+        priority: 'Low',
+        xp: 10,
+      },
     ],
   },
   {
@@ -99,336 +220,605 @@ const aiTemplates = [
     grade: '11th Grade',
     focus: ['Academic', 'Extracurricular', 'Application'],
     tasks: [
-      { title: 'Join debate team, school newspaper, or literary magazine', category: 'Extracurricular', priority: 'High', xp: 25 },
-      { title: 'Submit writing to Scholastic Art & Writing Awards', category: 'Extracurricular', priority: 'High', xp: 25 },
+      {
+        title: 'Join debate team, school newspaper, or literary magazine',
+        category: 'Extracurricular',
+        priority: 'High',
+        xp: 25,
+      },
+      {
+        title: 'Submit writing to Scholastic Art & Writing Awards',
+        category: 'Extracurricular',
+        priority: 'High',
+        xp: 25,
+      },
       { title: 'Take AP English, AP History, and AP Government', category: 'Academic', priority: 'High', xp: 20 },
-      { title: 'Apply to TASS or other humanities summer programs', category: 'Research', priority: 'High', xp: 30 },
-      { title: 'Start a blog or podcast on a humanities topic you love', category: 'Extracurricular', priority: 'Medium', xp: 20 },
-      { title: 'Read broadly — classic and contemporary literature', category: 'Academic', priority: 'Medium', xp: 15 },
-      { title: 'Visit college campuses with strong humanities programs', category: 'Application', priority: 'Low', xp: 10 },
-      { title: 'Prepare for SAT with focus on reading and writing', category: 'Test Prep', priority: 'High', xp: 20 },
+      {
+        title: 'Apply to TASS or other humanities summer programs',
+        category: 'Research',
+        priority: 'High',
+        xp: 30,
+      },
+      {
+        title: 'Start a blog or podcast on a humanities topic you love',
+        category: 'Extracurricular',
+        priority: 'Medium',
+        xp: 20,
+      },
+      {
+        title: 'Read broadly — classic and contemporary literature',
+        category: 'Academic',
+        priority: 'Medium',
+        xp: 15,
+      },
+      {
+        title: 'Visit college campuses with strong humanities programs',
+        category: 'Application',
+        priority: 'Low',
+        xp: 10,
+      },
+      {
+        title: 'Prepare for SAT with focus on reading and writing',
+        category: 'Test Prep',
+        priority: 'High',
+        xp: 20,
+      },
     ],
   },
 ]
 
+type Plan = Roadmap & { roadmap_tasks: RoadmapTask[] }
 export default function Roadmaps() {
-  const [roadmaps, setRoadmaps] = useState<Roadmap[]>([])
-  const [tasks, setTasks] = useState<Record<string, RoadmapTask[]>>({})
-  const [failure, setFailure] = useState('')
+  const { userId, addNotification } = useOutletContext<OutletContext>()
+  const [plans, setPlans] = useState<Plan[]>([])
+  const [selected, setSelected] = useState('')
+  const [mode, setMode] = useState<'custom' | 'templates' | 'delete' | null>(null)
   const [loading, setLoading] = useState(true)
-  const [showCreate, setShowCreate] = useState(false)
-  const [showAI, setShowAI] = useState(false)
-  const [expandedRoadmap, setExpandedRoadmap] = useState<string | null>(null)
-  const [newTitle, setNewTitle] = useState('')
-  const [newDesc, setNewDesc] = useState('')
-  const [newGrade, setNewGrade] = useState('')
-  const { addNotification, userId } = useOutletContext<OutletContext>()
+  const [loadError, setLoadError] = useState(false)
+  const [message, setMessage] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [changing, setChanging] = useState<string[]>([])
+  const [add, setAdd] = useState(false)
+  const version = useRef(0)
+  const dialog = useRef<HTMLDialogElement>(null)
+  const { progress } = usePlan(userId)
+  const active = plans.find((p) => p.id === selected) ?? plans[0]
+  const tasks = active?.roadmap_tasks ?? []
+  const completed = tasks.filter((t) => t.completed).length
+  const total = tasks.length
+  const percent = total ? Math.round((completed * 100) / total) : 0
+  const points = tasks.reduce((sum, t) => sum + (t.completed ? t.xp_reward : 0), 0)
+  const next = tasks.find((t) => !t.completed)
 
-  const loadRoadmaps = useCallback(async () => {
-    const { data } = await supabase.from('roadmaps').select('*').eq('user_id', userId).order('created_at', { ascending: false })
-    if (data) {
-      setRoadmaps(data as Roadmap[])
-      const tasksMap: Record<string, RoadmapTask[]> = {}
-      for (const rm of data as Roadmap[]) {
-        const { data: taskData } = await supabase.from('roadmap_tasks').select('*').eq('roadmap_id', rm.id).order('sort_order', { ascending: true })
-        tasksMap[rm.id] = (taskData || []) as RoadmapTask[]
-      }
-      setTasks(tasksMap)
-    }
+  const load = useCallback(async () => {
+    const seq = ++version.current
+    const { data, error } = await supabase
+      .from('roadmaps')
+      .select('*,roadmap_tasks(*)')
+      .eq('user_id', userId)
+      .order('created_at', { ascending: false })
+      .abortSignal(AbortSignal.timeout(14000))
+    if (seq !== version.current) return
+    setLoadError(Boolean(error))
+    if (data)
+      setPlans(
+        (data as Plan[]).map((p) => ({
+          ...p,
+          roadmap_tasks: [...(p.roadmap_tasks || [])].sort((a, b) => a.sort_order - b.sort_order),
+        })),
+      )
     setLoading(false)
   }, [userId])
-
   useEffect(() => {
-    loadRoadmaps()
-  }, [loadRoadmaps])
-
-  const createRoadmap = async () => {
-    if (!newTitle.trim()) return
-    setFailure('')
-    const { data } = await supabase.from('roadmaps').insert({
-      user_id: userId,
-      title: newTitle,
-      description: newDesc,
-      target_grade: newGrade,
-    }).select().single()
-    if (!data) return setFailure('Could not save. Please retry.')
-
-    if (data) {
-      setRoadmaps(prev => [data as Roadmap, ...prev])
-      setTasks(prev => ({ ...prev, [data.id]: [] }))
-      setShowCreate(false)
-      setNewTitle(''); setNewDesc(''); setNewGrade('')
-      setExpandedRoadmap(data.id)
-
-      await track(userId,{kind:'roadmap'})
-      await addNotification('Roadmap Created', `"${newTitle}" is ready. Start adding tasks to track your progress!`, 'success', '/roadmaps')
+    void load()
+    return () => {
+      version.current++
+    }
+  }, [load])
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden && !busy && !changing.length && !mode && !add) void load()
+    }
+    window.addEventListener('online', refresh)
+    document.addEventListener('visibilitychange', refresh)
+    return () => {
+      window.removeEventListener('online', refresh)
+      document.removeEventListener('visibilitychange', refresh)
+    }
+  }, [load, mode, busy, changing.length, add])
+  useEffect(() => {
+    if (!mode) return
+    const node = dialog.current!
+    node.showModal()
+    return () => node.close()
+  }, [mode])
+  function open(next: typeof mode) {
+    if (busy) return
+    setMessage('')
+    setMode(next)
+  }
+  function choose(id: string) {
+    setSelected(id)
+    setAdd(false)
+    setMessage('')
+  }
+  function updateTasks(id: string, change: (tasks: RoadmapTask[]) => RoadmapTask[]) {
+    setPlans((all) => all.map((p) => (p.id === id ? { ...p, roadmap_tasks: change(p.roadmap_tasks) } : p)))
+  }
+  async function create(template?: (typeof aiTemplates)[number], form?: FormData) {
+    if (busy) return
+    const title = template?.name || String(form?.get('title') || '').trim()
+    if (!title) return setMessage('Enter a title for your roadmap.')
+    setBusy(true)
+    setMessage('')
+    version.current++
+    try {
+      const { data, error } = await supabase
+        .from('roadmaps')
+        .insert({
+          ...owner(userId),
+          title,
+          description: template?.description || String(form?.get('description') || '').trim() || null,
+          target_grade: template?.grade || form?.get('grade') || null,
+          focus_areas: template?.focus || [],
+          ai_generated: false,
+        })
+        .select()
+        .single()
+      if (error || !data) {
+        setMessage('We couldn’t save the roadmap. Check your connection and try again.')
+        return
+      }
+      const plan: Plan = { ...data, roadmap_tasks: [] }
+      if (template) {
+        const batch = template.tasks.map((t, i) => ({
+          user_id: userId,
+          roadmap_id: plan.id,
+          title: t.title,
+          category: t.category,
+          priority: t.priority,
+          xp_reward: t.xp,
+          sort_order: i,
+        }))
+        const result = await supabase.from('roadmap_tasks').insert(batch).select()
+        if (result.error || !result.data) {
+          // A lost response can still mean a committed insert. Never delete student data on retry.
+          await load()
+          choose(plan.id)
+          setMode(null)
+          setMessage('Roadmap created. Check the tasks below before adding more.')
+          void track(userId, { kind: 'roadmap' })
+          return
+        }
+        plan.roadmap_tasks = result.data.sort((a, b) => a.sort_order - b.sort_order)
+      }
+      setPlans((prev) => [plan, ...prev])
+      choose(plan.id)
+      setAdd(!template)
+      setMode(null)
+      void track(userId, { kind: 'roadmap' })
+      void addNotification('Roadmap created', title, 'success', '/roadmaps')
+    } finally {
+      setBusy(false)
     }
   }
-
-  const createAIRoadmap = async (template: typeof aiTemplates[0]) => {
-    setFailure('')
-    const { data } = await supabase.from('roadmaps').insert({
-      user_id: userId,
-      title: template.name,
-      description: template.description,
-      target_grade: template.grade,
-      focus_areas: template.focus,
-      ai_generated: false,
-    }).select().single()
-    if (!data) return setFailure('Could not save. Please retry.')
-
-    if (data) {
-      const taskInserts = template.tasks.map((t, i) => ({
-        roadmap_id: data.id,
-        title: t.title,
-        category: t.category,
-        priority: t.priority,
-        xp_reward: t.xp,
-        sort_order: i,
-      }))
-      const { data: insertedTasks } = await supabase.from('roadmap_tasks').insert(taskInserts).select()
-      setRoadmaps(prev => [data as Roadmap, ...prev])
-      setTasks(prev => ({ ...prev, [data.id]: (insertedTasks || []) as RoadmapTask[] }))
-      setShowAI(false)
-      setExpandedRoadmap(data.id)
-      if (!insertedTasks) return setFailure('Roadmap saved, but the tasks could not be added. You can add them manually.')
-      await addNotification('Roadmap Created!', `"${template.name}" with ${template.tasks.length} tasks is ready.`, 'success', '/roadmaps')
-
-      await track(userId,{kind:'roadmap'})
+  async function addTask(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault()
+    if (!active || busy) return
+    const fields = new FormData(e.currentTarget)
+    const title = String(fields.get('title') || '').trim()
+    if (!title) return setMessage('Enter a task name.')
+    setBusy(true)
+    version.current++
+    setMessage('')
+    try {
+      const { data, error } = await supabase
+        .from('roadmap_tasks')
+        .insert({
+          user_id: userId,
+          roadmap_id: active.id,
+          title,
+          category: fields.get('category'),
+          priority: fields.get('priority'),
+          deadline: fields.get('deadline') || null,
+          xp_reward: 10,
+          sort_order: tasks.length,
+        })
+        .select()
+        .single()
+      if (error || !data) return setMessage('Task wasn’t saved. Your text is still here. Please retry.')
+      updateTasks(active.id, (list) => [...list, data])
+      setAdd(false)
+    } finally {
+      setBusy(false)
     }
   }
-
-  const addTask = async (roadmapId: string) => {
-    const title = prompt('Task title:')
-    if (!title) return
-    const category = prompt('Category (Academic, Test Prep, Extracurricular, Application, Financial, Research):', 'Academic') || 'Academic'
-    const priority = prompt('Priority (Low, Medium, High):', 'Medium') || 'Medium'
-
-    const { data } = await supabase.from('roadmap_tasks').insert({
-      roadmap_id: roadmapId,
-      title,
-      category,
-      priority,
-      xp_reward: 10,
-      sort_order: (tasks[roadmapId]?.length || 0),
-    }).select().single()
-    if (!data) return setFailure('Could not save. Please retry.')
-
-    if (data) {
-      setTasks(prev => ({ ...prev, [roadmapId]: [...(prev[roadmapId] || []), data as RoadmapTask] }))
+  async function toggle(t: RoadmapTask) {
+    if (changing.includes(t.id)) return
+    version.current++
+    setMessage('')
+    setChanging((ids) => [...ids, t.id])
+    const patch = { completed: !t.completed, completed_at: t.completed ? null : new Date().toISOString() }
+    const replace = (next: RoadmapTask) =>
+      updateTasks(t.roadmap_id, (list) => list.map((item) => (item.id === t.id ? next : item)))
+    replace({ ...t, ...patch })
+    try {
+      const { data, error } = await supabase
+        .from('roadmap_tasks')
+        .update(patch)
+        .eq('id', t.id)
+        .eq('roadmap_id', t.roadmap_id)
+        .eq('user_id', userId)
+        .eq('completed', t.completed)
+        .select('id')
+        .maybeSingle()
+      if (error || !data) {
+        replace(t)
+        setMessage(
+          error
+            ? 'Couldn’t save this checkmark. Please try again.'
+            : 'This task was changed on another device. Reloading the latest version.',
+        )
+        if (!error) void load()
+        return
+      }
+      void track(userId, { kind: 'reconcile' })
+      if (!t.completed && tasks.every((item) => item.id === t.id || item.completed))
+        void addNotification('Roadmap completed', active.title, 'success', '/roadmaps')
+    } finally {
+      setChanging((ids) => ids.filter((id) => id !== t.id))
     }
   }
-
-  const toggleTask = async (roadmapId: string, task: RoadmapTask) => {
-    const newCompleted = !task.completed
-    setFailure('')
-    const { error } = await supabase.from('roadmap_tasks').update({
-      completed: newCompleted,
-      completed_at: newCompleted ? new Date().toISOString() : null,
-    }).eq('id', task.id).eq('completed', task.completed).select('id').single()
-    if (error) return setFailure('Could not update the task. Refresh and try again.')
-
-    setTasks(prev => ({
-      ...prev,
-      [roadmapId]: prev[roadmapId].map(t => t.id === task.id ? { ...t, completed: newCompleted, completed_at: newCompleted ? new Date().toISOString() : null } : t),
-    }))
-
-    const done = newCompleted && tasks[roadmapId].every(t=>t.id===task.id||t.completed)
-    const credited = await track(userId,{kind:'task',complete:newCompleted,reward:task.xp_reward,finished:done})
-    if (newCompleted && credited) await addNotification('Task Completed!', `"${task.title}" — +${task.xp_reward} XP earned!`, 'success')
+  async function remove() {
+    if (!active || busy) return
+    setBusy(true)
+    setMessage('')
+    version.current++
+    try {
+      const { error } = await supabase
+        .from('roadmaps')
+        .delete()
+        .eq('id', active.id)
+        .eq('user_id', userId)
+        .select('id')
+        .single()
+      if (error) return setMessage('Couldn’t delete this roadmap. Please retry.')
+      setPlans((prev) => prev.filter((p) => p.id !== active.id))
+      choose('')
+      setMode(null)
+      void track(userId, { kind: 'reconcile' })
+    } finally {
+      setBusy(false)
+    }
   }
-
-  const deleteRoadmap = async (id: string) => {
-    if (!confirm('Delete this roadmap and all its tasks?')) return
-    setFailure('')
-    const { error } = await supabase.from('roadmaps').delete().eq('id', id).eq('user_id', userId).select('id').single()
-    if (error) return setFailure('Could not delete the roadmap. Please try again.')
-    setRoadmaps(prev => prev.filter(r => r.id !== id))
-    setTasks(prev => { const c = { ...prev }; delete c[id]; return c })
-  }
-
-  const selected = roadmaps.find(r => r.id === expandedRoadmap)
-  if (loading) {
-    return (
-      <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
-        <div className="shimmer-bg h-20 rounded-xl mb-6" />
-        <div className="shimmer-bg h-64 rounded-xl" />
-      </div>
-    )
-  }
-
+  const alert = message && (
+    <p role="alert" className="bg-amber-50 border border-amber-200 text-amber-900 text-sm p-3 rounded-xl my-3">
+      {message}
+    </p>
+  )
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-5xl mx-auto">
-      <div className="flex items-start justify-between flex-wrap gap-4 mb-6">
+    <div className="planner max-w-6xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
         <div>
-          <h1 className="text-3xl font-bold text-neutral-900 tracking-tight mb-2">Roadmaps</h1>
-          <p className="text-neutral-600 text-sm">Create custom roadmaps or use starter templates to plan your college journey step by step.</p>
+          <p className="kicker">Application planning</p>
+          <h1>Roadmaps</h1>
         </div>
-        <div className="flex gap-2">
-          <button onClick={() => setShowAI(true)} className="btn-accent text-sm">
-            <Sparkles className="w-4 h-4 inline mr-1" /> Starter Templates
+        <div className="flex flex-wrap gap-2">
+          <button className="btn-secondary text-sm" onClick={() => open('templates')} disabled={loading || busy}>
+            Starter templates
           </button>
-          <button onClick={() => setShowCreate(true)} className="btn-primary text-sm">
-            <Plus className="w-4 h-4 inline mr-1" /> Custom Roadmap
+          <button
+            className="btn-primary text-sm inline-flex items-center gap-1"
+            onClick={() => open('custom')}
+            disabled={loading || busy}
+          >
+            <Plus size={17} />
+            New roadmap
           </button>
         </div>
       </div>
-
-      {failure && <button role="alert" className="fixed inset-x-4 top-4 z-[60] bg-red-50 text-red-800 rounded-lg p-3" onClick={() => setFailure('')}>{failure} ×</button>}
-      {/* Create Modal */}
-      {showCreate && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowCreate(false)}>
-          <div className="bg-white rounded-xl p-6 max-w-md w-full animate-scale-in" onClick={e => e.stopPropagation()}>
-            <h2 className="font-bold text-neutral-900 text-lg mb-4">Create Custom Roadmap</h2>
-            <div className="space-y-3">
-              <div>
-                <label className="text-xs font-medium text-neutral-600 block mb-1">Title</label>
-                <input value={newTitle} onChange={e => setNewTitle(e.target.value)} placeholder="e.g. My Junior Year Plan" className="input-field text-sm" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-neutral-600 block mb-1">Description (optional)</label>
-                <textarea value={newDesc} onChange={e => setNewDesc(e.target.value)} placeholder="What's this roadmap for?" rows={2} className="input-field text-sm resize-none" />
-              </div>
-              <div>
-                <label className="text-xs font-medium text-neutral-600 block mb-1">Target Grade</label>
-                <select value={newGrade} onChange={e => setNewGrade(e.target.value)} className="input-field text-sm">
-                  <option value="">Select grade...</option>
-                  <option>9th Grade</option><option>10th Grade</option><option>11th Grade</option><option>12th Grade</option>
-                </select>
-              </div>
-              <button onClick={createRoadmap} disabled={!newTitle.trim()} className="btn-primary w-full disabled:opacity-40">Create Roadmap</button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* Starter Templates Modal */}
-      {showAI && (
-        <div className="fixed inset-0 bg-black/40 z-50 flex items-center justify-center p-4 animate-fade-in" onClick={() => setShowAI(false)}>
-          <div className="bg-white rounded-xl p-6 max-w-2xl w-full max-h-[80vh] overflow-y-auto animate-scale-in" onClick={e => e.stopPropagation()}>
-            <h2 className="font-bold text-neutral-900 text-lg mb-1 flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-accent-500" /> Starter Roadmap Templates
+      {mode && (
+        <dialog
+          className="w-[calc(100%-2rem)] max-w-xl m-auto max-h-[88dvh] overflow-auto p-5 sm:p-7 rounded-2xl backdrop:bg-slate-950/50"
+          ref={dialog}
+          aria-labelledby="roadmap-dialog"
+          onCancel={(e) => {
+            e.preventDefault()
+            open(null)
+          }}
+        >
+          <div className="flex justify-between items-center gap-3 mb-5">
+            <h2 id="roadmap-dialog" className="font-serif text-3xl">
+              {mode === 'delete' ? 'Delete roadmap?' : mode === 'custom' ? 'New roadmap' : 'Starter templates'}
             </h2>
-            <p className="text-sm text-neutral-500 mb-4">Pick a template and we'll create a roadmap with pre-filled tasks. You can customize it afterwards.</p>
-            <div className="space-y-3">
-              {aiTemplates.map(t => (
-                <div key={t.name} className="border border-neutral-200 rounded-lg p-4 hover:border-primary-300 hover:bg-primary-50/30 transition-all">
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex-1">
-                      <h3 className="font-semibold text-neutral-900 text-sm">{t.name}</h3>
-                      <p className="text-xs text-neutral-600 mt-1">{t.description}</p>
-                      <div className="flex items-center gap-2 mt-2">
-                        <span className="badge bg-neutral-100 text-neutral-600 text-xs">{t.grade}</span>
-                        {t.focus.map(f => <span key={f} className="badge bg-primary-50 text-primary-600 text-xs">{f}</span>)}
-                        <span className="text-xs text-neutral-400">{t.tasks.length} tasks</span>
-                      </div>
-                    </div>
-                    <button onClick={() => createAIRoadmap(t)} className="btn-accent text-xs shrink-0">Use Template</button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* AI Roadmap Suggestions */}
-      <div className="mb-6">
-        <AiInsight type="roadmap_suggestions" title="AI Roadmap Suggestions" contextData={selected ? {
-          existing_roadmap: { title: selected.title, tasks: (tasks[selected.id] ?? []).map(({ title, completed }) => ({ title, completed })) },
-        } : undefined} />
-      </div>
-
-      {/* Roadmaps List */}
-      {roadmaps.length === 0 ? (
-        <div className="card p-12 text-center">
-          <Map className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
-          <p className="text-neutral-500 font-medium">No roadmaps yet</p>
-          <p className="text-sm text-neutral-400 mt-1 mb-4">Create a custom roadmap or use a starter template to get started</p>
-          <div className="flex gap-2 justify-center">
-            <button onClick={() => setShowAI(true)} className="btn-accent text-sm">
-              <Sparkles className="w-4 h-4 inline mr-1" /> Browse Starter Templates
+            <button
+              className="p-2 rounded-full hover:bg-slate-100"
+              aria-label="Close"
+              disabled={busy}
+              onClick={() => open(null)}
+            >
+              <X size={20} />
             </button>
           </div>
-        </div>
-      ) : (
-        <div className="space-y-4">
-          {roadmaps.map(rm => {
-            const taskList = tasks[rm.id] || []
-            const completed = taskList.filter(t => t.completed).length
-            const total = taskList.length
-            const progress = total > 0 ? Math.round((completed / total) * 100) : 0
-            const isExpanded = expandedRoadmap === rm.id
-
-            return (
-              <div key={rm.id} className="card overflow-hidden">
-                <div
-                  className="p-4 flex items-center gap-3 cursor-pointer hover:bg-neutral-50 transition-colors"
-                  onClick={() => setExpandedRoadmap(isExpanded ? null : rm.id)}
+          {alert}
+          {mode === 'custom' ? (
+            <form
+              onSubmit={(e) => {
+                e.preventDefault()
+                void create(undefined, new FormData(e.currentTarget))
+              }}
+            >
+              <fieldset disabled={busy} className="space-y-4 text-sm">
+                <label className="block">
+                  Roadmap title
+                  <input
+                    name="title"
+                    required
+                    maxLength={110}
+                    className="input-field mt-1"
+                    placeholder="My university applications"
+                  />
+                </label>
+                <label className="block">
+                  Goal (optional)
+                  <textarea maxLength={600} name="description" rows={2} className="input-field mt-1" />
+                </label>
+                <label className="block">
+                  School year
+                  <select name="grade" className="input-field mt-1">
+                    <option value="">Any year</option>
+                    {['9th', '10th', '11th', '12th'].map((g) => (
+                      <option key={g}>{g} Grade</option>
+                    ))}
+                  </select>
+                </label>
+                <button className="btn-primary w-full">{busy ? 'Saving…' : 'Create roadmap'}</button>
+              </fieldset>
+            </form>
+          ) : mode === 'templates' ? (
+            <div className="space-y-3">
+              {aiTemplates.map((t) => (
+                <button
+                  key={t.name}
+                  className="w-full p-4 rounded-xl border text-left hover:border-blue-500 hover:bg-blue-50 disabled:opacity-60"
+                  disabled={busy}
+                  onClick={() => void create(t)}
                 >
-                  {isExpanded ? <ChevronDown className="w-5 h-5 text-neutral-400" /> : <ChevronRight className="w-5 h-5 text-neutral-400" />}
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <h3 className="font-bold text-neutral-900 text-sm">{rm.title}</h3>
-                      {rm.ai_generated && <span className="badge bg-accent-100 text-accent-700 text-xs"><Sparkles className="w-3 h-3 mr-0.5" />AI</span>}
-                      {rm.target_grade && <span className="badge bg-neutral-100 text-neutral-600 text-xs">{rm.target_grade}</span>}
-                    </div>
-                    {rm.description && <p className="text-xs text-neutral-500 mt-1">{rm.description}</p>}
-                    <div className="flex items-center gap-3 mt-2">
-                      <div className="flex-1 max-w-xs h-1.5 bg-neutral-100 rounded-full overflow-hidden">
-                        <div className="h-full gradient-primary rounded-full transition-all duration-500" style={{ width: `${progress}%` }} />
-                      </div>
-                      <span className="text-xs text-neutral-500">{completed}/{total} done ({progress}%)</span>
-                    </div>
-                  </div>
-                  <button onClick={e => { e.stopPropagation(); deleteRoadmap(rm.id) }} className="p-2 text-neutral-400 hover:text-error-500 transition-colors">
-                    <Trash2 className="w-4 h-4" />
-                  </button>
-                </div>
-
-                {isExpanded && (
-                  <div className="border-t border-neutral-100 p-4 space-y-2 animate-slide-down">
-                    {taskList.length === 0 ? (
-                      <p className="text-sm text-neutral-400 text-center py-4">No tasks yet. Add your first task to get started.</p>
-                    ) : (
-                      taskList.map(task => {
-                        const Icon = categoryIcons[task.category || ''] || BookOpen
-                        return (
-                          <div
-                            key={task.id}
-                            className={`flex items-center gap-3 p-3 rounded-lg transition-all ${task.completed ? 'bg-success-50' : 'bg-neutral-50 hover:bg-neutral-100'}`}
-                          >
-                            <button
-                              onClick={() => toggleTask(rm.id, task)}
-                              className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 transition-all ${task.completed ? 'bg-success-500 text-white' : 'border-2 border-neutral-300 hover:border-primary-500'}`}
-                            >
-                              {task.completed && <Check className="w-3 h-3" />}
-                            </button>
-                            <div className="flex-1 min-w-0">
-                              <p className={`text-sm font-medium ${task.completed ? 'text-neutral-400 line-through' : 'text-neutral-800'}`}>{task.title}</p>
-                              <div className="flex items-center gap-2 mt-0.5">
-                                <span className="flex items-center gap-1 text-xs text-neutral-500"><Icon className="w-3 h-3" />{task.category}</span>
-                                <span className={`badge ${priorityColors[task.priority] || priorityColors['Medium']} text-xs px-1.5 py-0`}>{task.priority}</span>
-                                {task.deadline && <span className="text-xs text-neutral-500"><Calendar className="w-3 h-3 inline mr-0.5" />{task.deadline}</span>}
-                              </div>
-                            </div>
-                            <span className="flex items-center gap-1 text-xs text-accent-600 font-medium shrink-0">
-                              <Zap className="w-3 h-3" />{task.xp_reward} XP
-                            </span>
-                          </div>
-                        )
-                      })
-                    )}
-                    <button onClick={() => addTask(rm.id)} className="w-full py-2 text-sm text-primary-600 hover:bg-primary-50 rounded-lg transition-colors flex items-center justify-center gap-1 mt-2">
-                      <Plus className="w-4 h-4" /> Add Task
-                    </button>
-                  </div>
-                )}
+                  <span className="text-xs text-blue-700 font-semibold">
+                    {t.grade} · {t.tasks.length} tasks · {t.tasks.reduce((a, b) => a + b.xp, 0)} XP
+                  </span>
+                  <span className="block font-semibold mt-1">{t.name}</span>
+                  <span className="text-slate-600 text-sm block mt-1">{t.description}</span>
+                </button>
+              ))}
+            </div>
+          ) : (
+            <>
+              <p className="break-words">
+                Delete “{active?.title}” and all its tasks? Completed tasks and their XP will be removed from your
+                totals. Earned badges stay on your profile.
+              </p>
+              <div className="flex justify-end gap-3 mt-5">
+                <button disabled={busy} className="btn-secondary" onClick={() => open(null)}>
+                  Cancel
+                </button>
+                <button className="btn-primary !bg-red-700" disabled={busy} onClick={remove}>
+                  Delete roadmap
+                </button>
               </div>
-            )
-          })}
-        </div>
+            </>
+          )}
+        </dialog>
       )}
+      {!mode && alert}
+      {loadError && (
+        <p role="alert" className="p-4 rounded-xl bg-amber-50 mb-4">
+          We couldn’t refresh your roadmaps.{' '}
+          <button className="underline" onClick={load}>
+            Try again
+          </button>
+        </p>
+      )}
+      {loading ? (
+        <div className="h-52 rounded-2xl shimmer-bg" role="status" aria-label="Loading roadmaps" />
+      ) : !active ? (
+        !loadError && (
+          <>
+            <div className="study-hero mb-6">
+              <p className="kicker text-blue-100">Start with a goal</p>
+              <h2 className="font-serif text-4xl mt-4">What’s your next step?</h2>
+              <p className="text-blue-100 mt-3 max-w-lg">
+                Choose a plan below, or make your own. Complete tasks to earn XP and unlock badges on your
+                dashboard.
+              </p>
+              <button className="btn-secondary mt-6" onClick={() => open('custom')}>
+                Build my own plan
+              </button>
+            </div>
+            <div className="grid sm:grid-cols-2 xl:grid-cols-3 gap-4">
+              {aiTemplates.map((t) => (
+                <button
+                  key={t.name}
+                  onClick={() => void create(t)}
+                  disabled={busy}
+                  className="card-hover p-5 text-left flex flex-col items-start gap-3 disabled:opacity-60"
+                >
+                  <span className="text-sm text-blue-700">
+                    {t.grade} · {t.tasks.length} tasks
+                  </span>
+                  <strong className="text-lg">{t.name}</strong>
+                  <span className="text-sm text-slate-600">{t.description}</span>
+                  <span className="mt-auto text-blue-700 font-semibold text-sm">Use template →</span>
+                </button>
+              ))}
+            </div>
+          </>
+        )
+      ) : (
+        <>
+          {plans.length > 1 && (
+            <label className="block mb-4 text-sm font-medium">
+              Current roadmap
+              <select
+                className="input-field mt-1"
+                value={active.id}
+                onChange={(e) => choose(e.target.value)}
+                disabled={busy}
+              >
+                {plans.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.title}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          <section className="study-hero break-words">
+            <div className="flex justify-between gap-3">
+              <div className="min-w-0">
+                <p className="kicker text-blue-100">{active.target_grade || 'My roadmap'}</p>
+                <h2 className="font-serif text-3xl sm:text-4xl mt-2">{active.title}</h2>
+              </div>
+              <button
+                aria-label="Delete roadmap"
+                className="self-start p-3 rounded-full hover:bg-white/15"
+                onClick={() => open('delete')}
+                disabled={busy || changing.length > 0}
+              >
+                <Trash2 size={19} />
+              </button>
+            </div>
+            {active.description && <p className="text-blue-100 text-sm mt-2">{active.description}</p>}
+            <div className="flex flex-wrap justify-between gap-2 mt-7 text-sm">
+              <span>
+                {completed} of {total} complete · {percent}%
+              </span>
+              <span>{points} task XP</span>
+            </div>
+            <div className="rounded-full bg-white/20 mt-3 h-2 overflow-hidden">
+              <div className="bg-cyan-200 h-full transition-all" style={{ width: percent + '%' }} />
+            </div>
+            <p className="mt-5 text-sm">
+              {next
+                ? 'Up next · ' + next.title
+                : total
+                  ? 'All tasks complete. Review your achievements on the dashboard.'
+                  : 'Add a task below to get started.'}
+            </p>
+          </section>
+          <div className="flex items-center flex-wrap justify-between my-5 gap-3">
+            <h2 className="font-semibold text-xl">Tasks</h2>
+            <div className="flex items-center gap-4">
+              {progress && (
+                <Link className="text-sm text-blue-700" to="/">
+                  {progress.xp} XP overall
+                </Link>
+              )}
+              <button onClick={() => setAdd(!add)} className="btn-secondary text-sm" aria-expanded={add}>
+                {add ? 'Cancel' : '+ Add task'}
+              </button>
+            </div>
+          </div>
+          {add && (
+            <form className="card p-4 sm:p-5 mb-4" onSubmit={addTask}>
+              <fieldset className="grid sm:grid-cols-3 gap-4 text-sm" disabled={busy}>
+                <label className="sm:col-span-3">
+                  Task name
+                  <input
+                    required
+                    name="title"
+                    maxLength={200}
+                    className="input-field mt-1"
+                    placeholder="Request a recommendation letter"
+                  />
+                </label>
+                <label>
+                  Category
+                  <select name="category" className="input-field mt-1">
+                    {Object.keys(categoryIcons).map((c) => (
+                      <option key={c}>{c}</option>
+                    ))}
+                  </select>
+                </label>
+                <label>
+                  Priority
+                  <select defaultValue="Medium" name="priority" className="input-field mt-1">
+                    {Object.keys(priorityColors).map((p) => (
+                      <option key={p}>{p}</option>
+                    ))}
+                  </select>
+                </label>
+                <label className="min-w-0">
+                  Due date (optional)
+                  <input type="date" name="deadline" className="input-field mt-1 min-w-0" />
+                </label>
+                <button type="submit" className="btn-primary">
+                  {busy ? 'Saving…' : 'Save task'}
+                </button>
+              </fieldset>
+            </form>
+          )}
+          <div className="card divide-y overflow-hidden">
+            {tasks.map((task) => {
+              const Icon = categoryIcons[task.category || ''] || BookOpen
+              return (
+                <button
+                  key={task.id}
+                  className={
+                    'flex w-full items-center text-left gap-3 p-4 sm:p-5 hover:bg-blue-50 disabled:opacity-60 ' +
+                    (task.completed ? 'bg-emerald-50' : 'bg-white')
+                  }
+                  aria-pressed={task.completed}
+                  aria-label={task.title}
+                  disabled={changing.includes(task.id)}
+                  onClick={() => void toggle(task)}
+                >
+                  <span
+                    className={
+                      'w-6 h-6 shrink-0 grid place-items-center rounded-full border ' +
+                      (task.completed ? 'bg-emerald-700 text-white' : 'border-slate-400')
+                    }
+                  >
+                    {task.completed && <Check size={16} />}
+                  </span>
+                  <span className="flex-1 min-w-0">
+                    <span
+                      className={
+                        'font-medium text-sm break-words ' + (task.completed ? 'text-slate-500 line-through' : '')
+                      }
+                    >
+                      {task.title}
+                    </span>
+                    <span className="mt-1.5 flex flex-wrap gap-2 items-center text-xs text-slate-600">
+                      <Icon size={14} />
+                      {task.category}
+                      <span className={'badge ' + (priorityColors[task.priority] || '')}>{task.priority}</span>
+                      {task.deadline && <span>Due {task.deadline}</span>}
+                    </span>
+                  </span>
+                  <span className="text-sm font-semibold text-blue-700">{task.xp_reward} XP</span>
+                </button>
+              )
+            })}
+          </div>
+        </>
+      )}
+      <div className="mt-6">
+        <AiInsight
+          type="roadmap_suggestions"
+          title="AI Roadmap Suggestions"
+          contextData={
+            active
+              ? {
+                  existing_roadmap: {
+                    title: active.title,
+                    tasks: tasks.map(({ title, completed }) => ({ title, completed })),
+                  },
+                }
+              : undefined
+          }
+        />
+      </div>
     </div>
   )
 }

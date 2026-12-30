@@ -34,8 +34,7 @@ const difficultyColors: Record<string, string> = {
 }
 
 export default function Extracurriculars() {
-  const [activities, setActivities] = useState<Extracurricular[]>([])
-  const [loading, setLoading] = useState(true)
+  const [activities, setActivities] = useState<Extracurricular[]>(ideas)
   const [search, setSearch] = useState('')
   const [filterCategory, setFilterCategory] = useState('all')
   const [difficulty, setDifficulty] = useState('all')
@@ -45,9 +44,14 @@ export default function Extracurriculars() {
   useEffect(() => {
     async function load() {
       const { data } = await supabase.from('extracurriculars').select('*').order('name', { ascending: true })
-      const rows=[...ideas,...(data||[])]
-      setActivities(rows.filter((x,i)=>rows.findIndex(y=>y.name.toLowerCase()===x.name.toLowerCase())===i))
-      setLoading(false)
+      if(!data?.length)return
+      const seen=new Set<string>()
+      setActivities([...ideas,...data].filter(x=>{
+        const name=x.name.toLowerCase()
+        if(seen.has(name))return false
+        seen.add(name)
+        return true
+      }))
     }
     load()
   }, [])
@@ -71,16 +75,6 @@ export default function Extracurriculars() {
     return result
   }, [activities, search, filterCategory, difficulty, sortBy])
 
-  if (loading) {
-    return (
-      <div className="planner">
-        <div className="shimmer-bg h-20 rounded-xl mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map(i => <div key={i} className="shimmer-bg h-48 rounded-xl" />)}
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="planner">

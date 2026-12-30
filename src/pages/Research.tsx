@@ -29,8 +29,7 @@ export default function Research() {
   const {user}=useAuth()
   const [online,setOnline]=useState(false)
   const [limit,setLimit]=useState(12)
-  const [opportunities, setOpportunities] = useState<ResearchOpportunity[]>([])
-  const [loading, setLoading] = useState(true)
+  const [opportunities, setOpportunities] = useState<ResearchOpportunity[]>(projects)
   const [search, setSearch] = useState('')
   const [filterField, setFilterField] = useState('all')
   const [filterPaid, setFilterPaid] = useState('all')
@@ -39,9 +38,14 @@ export default function Research() {
   useEffect(() => {
     async function load() {
       const { data } = await supabase.from('research_opportunities').select('*').order('name', { ascending: true })
-      const rows=[...(data||[]),...projects]
-      setOpportunities(rows.filter((x,i)=>/^https?:\/\//i.test(x.website_url)&&rows.findIndex(y=>y.website_url===x.website_url||y.name.toLowerCase()===x.name.toLowerCase())===i))
-      setLoading(false)
+      if(!data?.length)return
+      const names=new Set<string>(), urls=new Set<string>()
+      setOpportunities([...projects,...data].filter(x=>{
+        const key=x.name.toLowerCase()
+        if(!/^https?:\/\//i.test(x.website_url)||names.has(key)||urls.has(x.website_url))return false
+        names.add(key);urls.add(x.website_url)
+        return true
+      }))
     }
     load()
   }, [])
@@ -65,16 +69,6 @@ export default function Research() {
     return result
   }, [opportunities, search, filterField, filterPaid, sortBy,online])
 
-  if (loading) {
-    return (
-      <div className="planner">
-        <div className="shimmer-bg h-20 rounded-xl mb-6" />
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {[1, 2, 3, 4].map(i => <div key={i} className="shimmer-bg h-56 rounded-xl" />)}
-        </div>
-      </div>
-    )
-  }
 
   return (
     <div className="planner">

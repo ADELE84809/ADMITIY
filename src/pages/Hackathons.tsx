@@ -1,3 +1,4 @@
+import EmailVerification from '../components/EmailVerification'
 import { useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowUpRight, ArrowLeft, BadgeCheck, CodeXml, Plus, Mail, CalendarDays } from 'lucide-react'
@@ -417,7 +418,7 @@ function Claim({ status }: { status: Status }) {
       if (!verified) {
         const { error } = await supabase.auth.signInWithOtp({
           email: email.trim(),
-          options: { emailRedirectTo: window.location.origin + vibex },
+          options: { emailRedirectTo: 'https://admitiy.com/' },
         })
         if (error) throw error
         setSent(true)
@@ -460,7 +461,8 @@ function Claim({ status }: { status: Status }) {
         {receipt ? (
           <>
             <p className="mt-3">
-              Issued to <strong className="break-words">{receipt.name}</strong>. Request a new link with the same email to download this copy again.
+              Issued to <strong className="break-words">{receipt.name}</strong>. Request a new link with the same
+              email to download this copy again.
             </p>
             <Link className="inline-block mt-4 text-blue-700 underline" to={'/certificate/' + receipt.id}>
               Check this certificate
@@ -493,12 +495,15 @@ function Claim({ status }: { status: Status }) {
             ) : status === 'checking' || loading ? (
               <p role="status">Checking availability…</p>
             ) : sent && !verified ? (
-              <p className="mt-4" role="status">
-                Open the sign-in link sent to {email}.{' '}
+              <div className="mt-4 space-y-3">
+                <p role="status" className="break-words">
+                  Check {email}. Copy the link into the box below to stay on Admitiy.
+                </p>
+                <EmailVerification email={email} />
                 <button className="text-blue-700 underline" onClick={() => setSent(false)}>
-                  Change address
+                  Change address or request a new link
                 </button>
-              </p>
+              </div>
             ) : (
               <form className="mt-4 space-y-4" onSubmit={submit}>
                 {verified ? (
@@ -537,7 +542,8 @@ function Claim({ status }: { status: Status }) {
                       />
                     </label>
                     <p className="text-sm text-slate-600">
-                      The link signs you in to Admitiy or creates a free account. Your email stays private.
+                      Verify your inbox to sign in or create a free Admitiy account. You can also copy the link
+                      from your email and verify it here.
                     </p>
                   </>
                 )}

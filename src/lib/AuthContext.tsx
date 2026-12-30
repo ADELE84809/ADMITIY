@@ -6,6 +6,7 @@ type AuthContextType = {
   user: User | null
   loading: boolean
   recovering: boolean
+  startRecovery: () => void
   finishRecovery: () => void
   signOut: () => Promise<void>
 }
@@ -35,7 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <AuthContext.Provider value={{ user, loading, recovering, finishRecovery: () => setRecovering(false), signOut }}>
+    <AuthContext.Provider value={{ user, loading, recovering, startRecovery: () => setRecovering(true), finishRecovery: () => setRecovering(false), signOut }}>
       {children}
     </AuthContext.Provider>
   )

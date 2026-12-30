@@ -68,6 +68,7 @@ function PublicRoutes() {
   const { pathname, hash } = useLocation()
   const incoming = React.useRef(eventSignIn)
   const navigate = useNavigate()
+  const returningToEvent = incoming.current && !!user && !loading && pathname === '/' && !recovering
   React.useEffect(() => {
     if (loading || !incoming.current) return
     incoming.current = false
@@ -80,6 +81,7 @@ function PublicRoutes() {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
     else window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname, hash])
+  if(returningToEvent)return <p className="p-6" role="status">Opening your certificate…</p>
   return (
     <Routes>
       <Route path="/hackathons" element={<Hackathons />} />
