@@ -124,6 +124,9 @@ export function proposal(args) {
   return { id, title, host, venue, event_date, details, registration }
 }
 
+let catalogue,
+  refreshAt = 0
+
 export default async function handler(req, res) {
   const origin = req.headers.origin
   res.setHeader('Vary', 'Origin')
@@ -165,7 +168,12 @@ export default async function handler(req, res) {
       data = event.id
     } else if (action === 'hackathon_directory') {
       // Only the curator can upload the approved public list. No access to inbox files.
-      data = (await read('published.json')) || []
+      if (!catalogue || Date.now() >= refreshAt) {
+        const rows = await read('published.json')
+        catalogue = Array.isArray(rows) ? rows : []
+        refreshAt = Date.now() + 300000
+      }
+      data = catalogue
     } else throw new ClientError('invalid_request')
     return res.status(200).json({ data })
   } catch (err) {
