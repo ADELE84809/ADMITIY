@@ -1,0 +1,1649 @@
+[
+  {
+    "topic": "international coursework",
+    "example": "Your offer can be unconditional while your scholarship file is still incomplete. Read the offer letter for the precise course, delivery faculty and starting term. Then check who initiates consideration for each award. Waiting for an automatic assessment can cost time if the relevant faculty runs a separate application.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/sydney-scholars-india-scholarship-program.html",
+        "alias": "Sydney Scholars India",
+        "focus": "Indian citizenship and residence alongside an unconditional coursework offer",
+        "question": "Would a change of residence between school and university affect which address I should report?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/vice-chancellor-international-scholarships-scheme.html",
+        "alias": "Vice-Chancellor’s International",
+        "focus": "an unconditional offer for a registered coursework degree",
+        "question": "If I change my course preference after receiving an offer, which offer is used for assessment?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/deans-international-merit-scholarship.html",
+        "alias": "Architecture Dean’s International Merit",
+        "focus": "international undergraduate entry in architecture, design or planning",
+        "question": "Does my combined course sit within the school named in the award?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/faculty-of-arts-and-social-sciences-international-scholarship.html",
+        "alias": "Arts and Social Sciences International",
+        "focus": "international entry into full-time arts or social sciences coursework",
+        "question": "Will a transfer with credit still count as commencing this course?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/international-scholarship.html",
+        "alias": "Business School International",
+        "focus": "an international offer for an eligible business coursework programme",
+        "question": "Where can I find the registration details for the specific course on my offer?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/credit-agreement-scholarship.html",
+        "alias": "Engineering Credit Agreement",
+        "focus": "international undergraduate engineering entry and prior results",
+        "question": "Which credit agreement applies to my previous institution?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/farrand-scholarship-in-agricultural-science--international-.html",
+        "alias": "Farrand International Agriculture",
+        "focus": "an international offer to study agriculture full time",
+        "question": "Does the named agricultural science pathway appear on my offer or only in my intended unit choices?",
+        "route": "auto"
+      }
+    ]
+  },
+  {
+    "topic": "study abroad",
+    "example": "An exchange nomination, an acceptance letter from a host and permission to count the study towards your degree are different records. Line them up in order. If you have a place on a programme but no credit decision, identify exactly which approval the scholarship office wants to see.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/charles-herbert-currey-memorial-scholarship.html",
+        "alias": "Currey Memorial undergraduate mobility",
+        "focus": "undergraduate arts study with an exchange or mobility plan",
+        "question": "Is my short programme classified as mobility or an independent trip?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/marion-macaulay-bequest-equity-travel-scholarship.html",
+        "alias": "Macaulay Equity Travel",
+        "focus": "a planned period away combined with financial hardship",
+        "question": "Can I start the equity process while waiting for exchange approval?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/bachelor-of-arts-bachelor-of-adv-studies-languages-exchange-scholarship.html",
+        "alias": "Languages Exchange",
+        "focus": "acceptance into an exchange through a named languages degree",
+        "question": "Does the exchange letter need to identify the language of instruction?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/language-student-travel-scholarship.html",
+        "alias": "Language Student Travel",
+        "focus": "a language major and an eligible travel period",
+        "question": "Which departure and return dates fall inside the current funding window?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/chinese-studies-alumni-bursary.html",
+        "alias": "Chinese Studies Alumni Bursary",
+        "focus": "the direction of the exchange between language study partners",
+        "question": "Which set of instructions applies to my home institution and host?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/chinese-studies-travelling-bursary.html",
+        "alias": "Chinese Studies Travelling Bursary",
+        "focus": "study at a university in China through Chinese studies",
+        "question": "Does the host’s short language course qualify as university study under these rules?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/frances-merenda-travelling-scholarship.html",
+        "alias": "Merenda Travelling",
+        "focus": "approved study or research in Italy",
+        "question": "Who should confirm that my research visit is academically approved?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/international-studies-travelling-scholarship-.html",
+        "alias": "International Studies Travelling",
+        "focus": "the exact international studies degree and proposed travel",
+        "question": "Is the overseas component of my degree recognised as an eligible trip?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/sciences-po-dual-degree-scholarship.html",
+        "alias": "Sciences Po Dual Degree",
+        "focus": "full-time participation in the named French dual degree",
+        "question": "Which institution issues the record of my current year in the dual degree?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "language study",
+    "example": "A language appearing in your timetable may represent a single elective, a minor, a major or part of an honours project. Mark the level and credit value beside each unit. Someone who started at an advanced level should also check how placement or transferred credit is recorded.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/honours-scholarship-french-francophone-studies-germanic-studies.html",
+        "alias": "Schweitzer language studies",
+        "focus": "French and Francophone or Germanic studies",
+        "question": "How is a unit taught in translation counted in the subject requirement?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/garton-scholarship-no-I-for-french.html",
+        "alias": "Garton I French",
+        "focus": "second-year full-time undergraduate enrolment and French studies",
+        "question": "Does second year refer to the degree year or my language level?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/garton-scholarship-2-french.html",
+        "alias": "Garton II French",
+        "focus": "third-year study linked to FRNC3634",
+        "question": "If my handbook lists a replacement unit, where can I confirm equivalence?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/garton-scholarship-no-iv-for-german.html",
+        "alias": "Garton IV German",
+        "focus": "second-year enrolment and the credit load in upper-level German units",
+        "question": "How do I show the level of a unit completed on exchange?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/garton-scholarship-no-v-for-german.html",
+        "alias": "Garton V German",
+        "focus": "the required combination of German unit levels and credits",
+        "question": "Can credits taken across two teaching periods be counted together?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/jolanda-allen-indonesian-studies-scholarship.html",
+        "alias": "Allen Indonesian Studies",
+        "focus": "Indonesian units early in an undergraduate degree",
+        "question": "Does an intensive unit count in the year in which I enrolled or the year of completion?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/judith-russell-ryan-scholarship.html",
+        "alias": "Judith Russell Ryan Italian",
+        "focus": "an offer or enrolment in Italian honours",
+        "question": "What document identifies the honours language if my offer lists only the degree?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/lebanese-ladies-association-scholarship-in-arabic-language-and-cultures.html",
+        "alias": "Lebanese Ladies Arabic",
+        "focus": "the completed semester and stage of Arabic study",
+        "question": "How does credit for prior language study affect my stage?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-dr-lena-cansdale-scholarship.html",
+        "alias": "Lena Cansdale",
+        "focus": "study in Hebrew, Biblical and Jewish Studies with completed units",
+        "question": "Where should I identify qualifying units taken under a previous subject code?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/politis-family-scholarship.html",
+        "alias": "Politis Family",
+        "focus": "coursework in modern Greek or Byzantine studies",
+        "question": "Can a cross-listed history unit count towards this subject requirement?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-sakuko-matsui-australia-japan-friendship-scholarships.html",
+        "alias": "Matsui Australia–Japan",
+        "focus": "the distinct pathways for Japanese studies and applicants from Japan",
+        "question": "Which pathway should I use if my background overlaps both descriptions?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/t-m-hsiao-scholarship.html",
+        "alias": "T M Hsiao",
+        "focus": "a completed introductory Chinese studies major leading to honours",
+        "question": "When must my final major results be released?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "fieldwork and research",
+    "example": "Build a one-page outline that separates your research question, method, location and academic supervisor. The same investigation could sit in more than one discipline. For example, a study of migration might use oral histories or material evidence. Which department actually administers your research enrolment?",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/carlyle-greenwell-honours-scholarship.html",
+        "alias": "Greenwell Anthropology Honours",
+        "focus": "an anthropology major leading to honours and evidence of disadvantage",
+        "question": "Can my current offer show that I am proceeding from the qualifying major?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/carlyle-greenwell-postgraduate-fieldwork-scholarship.html",
+        "alias": "Greenwell Fieldwork",
+        "focus": "anthropological research at a qualifying research or honours stage",
+        "question": "Does a local research site require the same fieldwork documentation as an overseas site?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/carlyle-greenwell-research-scholarship.html",
+        "alias": "Greenwell Archaeology",
+        "focus": "archaeology research within a listed degree pathway",
+        "question": "Where should a joint supervisor confirm the disciplinary home of my project?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/john-frazer-scholarship.html",
+        "alias": "John Frazer History",
+        "focus": "a history research project within the eligible humanities degrees",
+        "question": "Which record should link my thesis topic to the history programme?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/peter-lawrence-memorial-scholarship.html",
+        "alias": "Peter Lawrence Memorial",
+        "focus": "the specified anthropology project and research degree",
+        "question": "Does my proposed project appear in the current call for projects?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/-olwen-tudor-jones-scholarship.html",
+        "alias": "Olwen Tudor Jones",
+        "focus": "an archaeology major and Mediterranean fieldwork",
+        "question": "Will a field school acceptance letter identify the project clearly enough?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/tom-austen-brown-honours-scholarship-in-archaeology.html",
+        "alias": "Tom Austen Brown Honours",
+        "focus": "a proposed archaeology honours research area",
+        "question": "May I use a provisional thesis title while awaiting supervisor approval?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "arts and humanities equity",
+    "example": "A subject major often becomes visible on the student record later than the course itself. For example, a first-year history student may have an arts offer and a timetable containing two history units but no declared major yet. Ask how the faculty handles that gap before writing about your interests.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/ussc-undergraduate-equity-scholarship-in-american-studies.html",
+        "alias": "USSC American Studies Equity",
+        "focus": "an American Studies major and financial hardship",
+        "question": "Is a declared major required before I receive a first-semester result?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-thomas-henry-coulson-scholarship.html",
+        "alias": "Thomas Henry Coulson",
+        "focus": "an English major beyond first year and disadvantage",
+        "question": "How does a reduced course load affect the year-of-study calculation?",
+        "route": "pause"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/kerr-scholarship-in-history.html",
+        "alias": "Kerr History",
+        "focus": "a history major in an eligible arts degree and hardship",
+        "question": "Does the combined degree on my offer use the same history major code?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/equity-scholarships-history.html",
+        "alias": "History Undergraduate Equity",
+        "focus": "a history major within arts and social sciences",
+        "question": "Which faculty should confirm my major if my course is jointly administered?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/karnaghan-elgar-english-equity-scholarship.html",
+        "alias": "Karnaghan and English Equity",
+        "focus": "undergraduate English study and the specified citizenship or residence category",
+        "question": "Can my current enrolment statement confirm my English major before grades are issued?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/lesley-charles-hunter.html",
+        "alias": "Lesley Charles Hunter",
+        "focus": "English studies within a listed arts degree and financial hardship",
+        "question": "Is an English minor treated differently from a major here?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-mungo-william-maccullum-scholarship-in-literature.html",
+        "alias": "MacCullum Literature",
+        "focus": "an unconditional offer or full-time undergraduate study in English with financial hardship",
+        "question": "Which English units should appear on a commencing student’s study plan?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "economics and political economy",
+    "example": "Write the subject codes under their full handbook names. Economics, economic history and political economy have overlapping vocabulary but different unit sequences. A line such as “I study markets” tells a reader very little about whether you are taking an introductory unit, completing a major or doing advanced coursework.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/dr-mary-booth-scholarship.html",
+        "alias": "Mary Booth",
+        "focus": "third-year status in a specified economics degree",
+        "question": "How should I establish my year of study within a double degree?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/mary-henderson-gerstle-scholarship-economic-history.html",
+        "alias": "Mary Henderson Economic History",
+        "focus": "the required combination of economic history units within economics",
+        "question": "Can planned units and completed units be counted together?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/roderick-macduff.html",
+        "alias": "Roderick MacDuff",
+        "focus": "the different enrolment conditions for ECOP1001 and ECOP1003",
+        "question": "How should I show a result still pending for the first of these units?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/sandra-cadwallader-indigenous-economics-scholarships.html",
+        "alias": "Sandra Cadwallader Economics",
+        "focus": "the specified Indigenous student pathway into full-time economics",
+        "question": "Which course code identifies an eligible combined pathway?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/mary-henderson-gerstle-scholarship-political-economy.html",
+        "alias": "Mary Henderson Political Economy",
+        "focus": "a full-time first-year political economy major",
+        "question": "When does my intended major need to become a formal declaration?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "education and teaching",
+    "example": "A school placement can illustrate your interest in teaching without identifying a pupil. For instance, describe how you adapted one explanation after seeing where a class became confused. Then connect the change to the subject, age group or research question relevant to the award, if a statement is invited.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/colin-gladstone-harrison-family-scholarship.html",
+        "alias": "Harrison Primary Teaching",
+        "focus": "a final-year primary teaching pathway and curriculum development",
+        "question": "Can a lesson sequence developed during practicum demonstrate my curriculum interest?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/james-moya-kilgannon-scholarship.html",
+        "alias": "Kilgannon Teaching",
+        "focus": "preparation for mathematics or science teaching within the education school",
+        "question": "Which teaching area on my record establishes the subject specialisation?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/gh-duncan-memorial-scholarship-in-education.html",
+        "alias": "Duncan Education",
+        "focus": "undergraduate education enrolment and financial circumstances",
+        "question": "What enrolment record should a part-time student use?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/raymond-l-debus-scholarship.html",
+        "alias": "Raymond Debus",
+        "focus": "education study or research",
+        "question": "Does a project supervised across schools qualify as education research?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/walter-eliza-hall-trust-opportunity-scholarship-education.html",
+        "alias": "Hall Trust Education",
+        "focus": "a teaching interest in supporting learners with additional needs",
+        "question": "May I describe a placement experience without identifying the school or students?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "business honours",
+    "example": "Use a proposed research question to test where the project belongs. A question about how consumers respond to prices may sit in marketing, while one about valuation could sit in finance. Your academic discipline, supervisor and enrolled honours stream help distinguish between ideas that sound similar in a short essay.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/canon-honours-scholarship.html",
+        "alias": "Canon Marketing",
+        "focus": "business honours with a marketing specialisation",
+        "question": "Will my supervisor allocation identify my marketing stream?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/finance-honours-scholarship.html",
+        "alias": "Finance Honours",
+        "focus": "entry to the finance honours year",
+        "question": "At what point is conditional approval treated as commencement?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/international-business-scholarship-honours.html",
+        "alias": "International Business Honours",
+        "focus": "the average across international business units",
+        "question": "Which subjects enter the discipline-specific average?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/rj-chambers-honours-scholarship.html",
+        "alias": "RJ Chambers Accounting",
+        "focus": "fourth-year honours in accounting",
+        "question": "How is fourth-year standing recorded for a student with transfer credits?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/robert-r-sterling-distinguished-honours-scholarship-accounting.html",
+        "alias": "Sterling Accounting",
+        "focus": "plans to begin an accounting honours year",
+        "question": "Should my department confirm my proposed honours enrolment before results arrive?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/gilles-kryger-honours-scholarship-finance.html",
+        "alias": "Gilles Kryger Finance",
+        "focus": "entry to the Business School finance honours programme",
+        "question": "Which document confirms I have joined the finance cohort?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/westbrook-and-jessie-anstice-honours-scholarship-in-business.html",
+        "alias": "Anstice Business",
+        "focus": "honours enrolment in the Business School",
+        "question": "Can I apply while a combined degree still appears on my record?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "business placements and exchange",
+    "example": "Create two calendar entries for the same experience. One tracks admission to the placement or exchange and the other tracks funding. A selection email from a host company might say nothing about the unit in which you earn credit. Keep a separate course record showing the academic arrangement.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/local-industry-placement-program-scholarship.html",
+        "alias": "Local Industry Placement",
+        "focus": "enrolment in BWIL2100 or BWIL6100 and the relevant credit threshold",
+        "question": "Which completed credit total applies to my level of coursework?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/experience-in-industry-scholarship.html",
+        "alias": "Experience in Industry",
+        "focus": "the BWIL2150 or BWIL6150 unit and prior results",
+        "question": "Can an in-progress subject count towards the credit requirement?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/strategic-exchange-partner-scholarships.html",
+        "alias": "Strategic Exchange Partner",
+        "focus": "exchange acceptance at a designated strategic partner",
+        "question": "Where is the partner list for my proposed semester?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/student-exchange-travel-scholarships.html",
+        "alias": "Business Exchange Travel",
+        "focus": "acceptance into a university exchange while studying business coursework",
+        "question": "Is a faculty nomination sufficient before the exchange office issues its letter?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/usa_industry_placement_program_scholarship.html",
+        "alias": "USA Industry Placement",
+        "focus": "the US placement unit and prior coursework",
+        "question": "Which unit code should appear on my confirmation if the placement is overseas?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "engineering research",
+    "example": "Draft one sentence describing what you could investigate and another describing what you could deliver within a vacation period. A short proof, a test dataset and a documented negative result are different outputs. Use the project description to decide which would genuinely answer the supervisor’s question.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/engineering-vacation-research-internship-program.html",
+        "alias": "Engineering Vacation Research",
+        "focus": "coursework status at Sydney or another Australian university",
+        "question": "Can a visiting applicant provide an external transcript while awaiting local registration?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/engineering-vacation-research-internship-program-accelerated-sch.html",
+        "alias": "Accelerated Engineering Research",
+        "focus": "previous participation in the engineering vacation research scheme",
+        "question": "What evidence confirms that I completed the prerequisite internship?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/formalising-distributed-algorithms-in-lean---summer-vacation-pro.html",
+        "alias": "Distributed Algorithms in Lean",
+        "focus": "the specified formal verification project and academic average",
+        "question": "Would an example of a formal proof be useful if work samples are invited?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/yim-family-foundation-scholarship---engineering-vacation-researc.html",
+        "alias": "Yim Engineering Vacation Research",
+        "focus": "an eligible engineering coursework degree and current enrolment",
+        "question": "When must my enrolment extend through the vacation period?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/automated-proofs-for-tla----vacation-research-internship-program.html",
+        "alias": "Automated Proofs for TLA",
+        "focus": "the named automated proofs project and prior academic results",
+        "question": "Which subjects count towards the academic assessment for this project?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/school-of-computer-science-honours-scholarships.html",
+        "alias": "Computer Science Honours",
+        "focus": "the honours year in computer science",
+        "question": "Should my research topic be confirmed before the honours application is assessed?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "engineering pathways",
+    "example": "Start with the line on the transcript that identifies your school and discipline. In a combined programme, that line may be different from the department running your placement. Check the formal programme name, the point at which you enter the specialisation and who approves any industry component.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/engineering-sydney-industry-placement-scholarship.html",
+        "alias": "Engineering Sydney Industry",
+        "focus": "the qualifying engineering degree level, study load and results",
+        "question": "Is prior performance assessed differently for undergraduate and postgraduate applicants?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/major-industrial-project-placement-scheme--mipps--scholarship.html",
+        "alias": "Major Industrial Project",
+        "focus": "a project placement through chemical and biomolecular engineering",
+        "question": "Who confirms that my industry project belongs to the eligible scheme?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/rolf-prince-scholarship.html",
+        "alias": "Rolf Prince",
+        "focus": "full-time undergraduate entry into chemical and biomolecular engineering",
+        "question": "How do I show my engineering school on a combined-degree offer?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/frances-marion-smith-scholarship.html",
+        "alias": "Frances Marion Smith",
+        "focus": "full-time civil engineering studies from second year onward",
+        "question": "When does a student transferring into civil engineering meet the year requirement?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/peter-nicol-russell-undergraduate-scholarship.html",
+        "alias": "Peter Nicol Russell",
+        "focus": "commencement in mechanical or mechatronic engineering honours",
+        "question": "Does an unallocated engineering stream meet the specialisation rule?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/lr-ba-browne-undergraduate-scholarship-civil-engineering.html",
+        "alias": "Browne Civil Engineering",
+        "focus": "recent school completion and admission to the designated civil engineering pathway",
+        "question": "Which admission record establishes that civil engineering is my intended stream?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-winifred-margaret-neirous-memorial-scholarship.html",
+        "alias": "Winifred Neirous",
+        "focus": "civil engineering honours, the applicant group and financial need",
+        "question": "Can the faculty confirm the precise course title before I prepare the equity evidence?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "law programmes",
+    "example": "Distinguish the dates on your law transcript from the dates of any external activity. Being in the final semester, finishing the last assessment and graduating are three separate events. A placement starting after your final exam can fall on different sides of a rule depending on which event matters.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-alan-neaves-scholarship.html",
+        "alias": "Alan Neaves I",
+        "focus": "a law programme linked to an existing LLB or JD enrolment",
+        "question": "Who records approval of a co-curricular law activity?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/charles-herbert-currey-memorial-scholarship0.html",
+        "alias": "Currey Memorial Law",
+        "focus": "final-year law enrolment or qualifying recent graduation",
+        "question": "Which date determines the recent graduate period?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/charles-herbert-currey-memorial-scholarship-for-lawwithoutwalls-sprint-program.html",
+        "alias": "Currey LawWithoutWalls",
+        "focus": "participation in the named sprint through a qualifying law degree",
+        "question": "Does a sprint selection email also confirm faculty approval?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/charles-herbert-currey-memorial-mobility-scholarship-.html",
+        "alias": "Currey Mobility",
+        "focus": "an approved law programme during LLB or JD study",
+        "question": "Is a short international moot covered by the activity definition?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/judge-j-ralph-j-perdriau-practical-legal-training-scholarship-fo.html",
+        "alias": "Perdriau Marrickville",
+        "focus": "the final law semester and practical training at Marrickville Legal Centre",
+        "question": "Which placement document confirms the required days at Marrickville?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/judge-j-ralph-j-perdriau-practical-legal-training-scholarship-fo0.html",
+        "alias": "Perdriau Redfern",
+        "focus": "the final law semester and practical training at Redfern Legal Centre",
+        "question": "How should a placement split across teaching periods be documented?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/david-burnett-memorial-scholarship.html",
+        "alias": "David Burnett",
+        "focus": "the Sydney Law School Social Justice Program alongside full-time law study",
+        "question": "Does the programme coordinator issue confirmation of participation?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/ashurst-shanghai-winter-school-scholarship.html",
+        "alias": "Ashurst Shanghai",
+        "focus": "winter school acceptance and the corresponding law unit",
+        "question": "Is my winter school acceptance separate from confirmation of the law unit?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "law course funding",
+    "example": "A graduate beginning a Juris Doctor may already hold a degree while a student near the end of a combined Bachelor of Laws could still be an undergraduate. Identify your qualification, course stage and remaining teaching periods separately so you can tell which rules relate to the law component.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/sydney-law-school-deans-scholarship.html",
+        "alias": "Law School Dean’s",
+        "focus": "international entry into a full-time JD or LLM",
+        "question": "Will my revised unconditional offer supersede the original offer?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/pitt-cobbett-scholarship.html",
+        "alias": "Pitt Cobbett",
+        "focus": "financial hardship during full-time law studies",
+        "question": "Which postgraduate coursework programmes fall within the stated scope?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-benjafield-and-mccallum-ao-scholarship.html",
+        "alias": "Benjafield and McCallum",
+        "focus": "law enrolment and registration with Inclusion and Disability Services",
+        "question": "Can the support office confirm registration directly through an approved channel?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/david-stuart-hicks-scholarship.html",
+        "alias": "David Stuart Hicks",
+        "focus": "a recent school leaver beginning law and experiencing hardship",
+        "question": "How does a gap year affect school leaver status?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/alan-bishop-scholarship.html",
+        "alias": "Alan Bishop",
+        "focus": "high achievement in the final LLB year",
+        "question": "Which period contributes to the academic assessment?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/eric-cunstance-shaw-scholarship.html",
+        "alias": "Eric Cunstance Shaw",
+        "focus": "regional or remote background and entry to an LLB or JD",
+        "question": "What period of regional residence is relevant to this intake?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/judge-ralph-j-perdriau-first-nations-scholarship-for-the-bachelor-of-laws.html",
+        "alias": "Perdriau First Nations Law",
+        "focus": "an unconditional offer for a combined undergraduate law programme and the First Nations pathway",
+        "question": "When must the unconditional offer be available?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/roy-frederick-turner-am-scholarship.html",
+        "alias": "Roy Frederick Turner AM",
+        "focus": "combined law entry and evidence of hardship",
+        "question": "Which application reference distinguishes this award from the similarly named Turner award?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/roy-frederick-turner-scholarship.html",
+        "alias": "Roy Frederick Turner Law",
+        "focus": "financial hardship on entry to combined undergraduate law",
+        "question": "Does the assessment cover both Turner awards or only the named one?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/zoe-hall-memorial-scholarship.html",
+        "alias": "Zoe Hall",
+        "focus": "the final or penultimate year of an LLB or JD",
+        "question": "Can the school verify my expected completion term?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/amberlake-scholarship-in-legal-excellence.html",
+        "alias": "Amberlake Legal Excellence",
+        "focus": "law study near graduation and financial need",
+        "question": "How should I report a change in my expected graduation date?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "medicine and health",
+    "example": "Use the course handbook to separate a required expense from an optional purchase. A uniform might appear in a placement handbook while specialist equipment sits on a unit outline. Keep the reference to the correct course and semester beside any example you intend to mention.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/faculty-of-medicine-and-health-course-material-scholarship.html",
+        "alias": "Health Course Materials",
+        "focus": "a domestic coursework programme requiring specialist materials or uniforms",
+        "question": "Which document identifies my equipment as compulsory?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/faculty-of-medicine-and-health-support-for-carers-on-placement-s.html",
+        "alias": "Health Carers on Placement",
+        "focus": "a mandatory placement and registered carer status",
+        "question": "What secure channel should I use to confirm my caring role?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/faculty-of-medicine-and-health-course-material-scholarship-for-d.html",
+        "alias": "Dentistry Course Materials",
+        "focus": "the designated oral health or dental course and required supplies",
+        "question": "Is the faculty equipment list accepted as a record of required materials?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/cerebral-palsy-alliance-professor-henry-j-cowan-memorial-scholarship.html",
+        "alias": "Cowan Allied Health",
+        "focus": "full-time study in an eligible therapy programme and academic achievement",
+        "question": "Which results are used for my allied health discipline?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/the-gregg-dentistry-scholarship-for-indigenous-students.html",
+        "alias": "Gregg Dentistry",
+        "focus": "Indigenous student eligibility within dentistry",
+        "question": "Which dentistry course codes are covered by this award?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/deans-aboriginal-torres-strait-islander-undergraduate-scholarship.html",
+        "alias": "Dean’s Indigenous Health",
+        "focus": "the specified health sciences pathway for Aboriginal or Torres Strait Islander students",
+        "question": "Can I confirm my health stream using the current course handbook?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "nursing",
+    "example": "Map the sequence of your nursing qualification before using the word “first year”. Entry from another course, a graduate-entry programme and a continuing undergraduate placement can all involve an initial clinical experience. Only the university can tell you which point in your study counts for an award.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/johnson-nursing-scholarship.html",
+        "alias": "Johnson Nursing",
+        "focus": "nursing coursework and financial disadvantage",
+        "question": "Which nursing qualifications are accepted at postgraduate level?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/susan-wakil-greater-sydney-undergraduate-scholarship.html",
+        "alias": "Susan Wakil Greater Sydney",
+        "focus": "first-year nursing and the designated Greater Sydney region",
+        "question": "Which address determines my region if I moved to attend university?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/susan-wakil-indigenous-scholarship.html",
+        "alias": "Susan Wakil Indigenous Nursing",
+        "focus": "Indigenous student eligibility in the first nursing year",
+        "question": "Which entry pathways are included in first-year nursing?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/susan-wakil-rural-regional-undergraduate-scholarship.html",
+        "alias": "Susan Wakil Regional Nursing",
+        "focus": "undergraduate nursing and a home area outside Greater Sydney",
+        "question": "Where can I check the boundary used for my home postcode?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/c/walter-eliza-hall-trust-opportunity-scholarship-nursing.html",
+        "alias": "Hall Trust Nursing",
+        "focus": "domestic undergraduate nursing and financial disadvantage",
+        "question": "How recent should the financial assessment be?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "music access",
+    "example": "Music applicants may have two separate histories to explain. One concerns training and performance, the other access to lessons, travel or equipment. If the application requests both, choose a specific rehearsal or tuition arrangement that illustrates the practical link while keeping sensitive details in the designated form.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/patricia-long-scholarship.html",
+        "alias": "Patricia Long",
+        "focus": "undergraduate music study and socioeconomic background",
+        "question": "Is the equity assessment linked to my undergraduate admission record?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/peter-davidson-music-scholarship.html",
+        "alias": "Peter Davidson Music",
+        "focus": "a rural or remote background and full-time Conservatorium study",
+        "question": "How is my former home classified after relocating for music study?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/elaine-mccaghern-musical-scholarship.html",
+        "alias": "Elaine McCaghern",
+        "focus": "Conservatorium study and socioeconomic background",
+        "question": "Which assessment process is used for continuing music students?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-grace-russell-henderson-scholarship.html",
+        "alias": "Grace Russell Henderson",
+        "focus": "full-time undergraduate music enrolment and hardship",
+        "question": "Can my study plan establish the required full-time load?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-howard-smith-scholarship.html",
+        "alias": "Howard-Smith Music",
+        "focus": "the Indigenous or rural and remote pathways within full-time music study",
+        "question": "Which pathway information applies to my circumstances?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-molly-brown-memorial-scholarship.html",
+        "alias": "Molly Brown Memorial",
+        "focus": "full-time Conservatorium enrolment and financial circumstances",
+        "question": "Which part of the application addresses current hardship?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/patricia-h-reid-endowment-scholarship.html",
+        "alias": "Patricia Reid Music",
+        "focus": "financial need or socioeconomic circumstances during full-time study",
+        "question": "Is an existing university assessment sufficient for this award?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/greta-davis-equity-scholarship-for-musically-talented-students.html",
+        "alias": "Greta Davis Music Equity",
+        "focus": "performance studies and the stated disadvantage criteria",
+        "question": "Does my research degree identify performance as its principal area?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/quinquin-foundation.html",
+        "alias": "Quinquin Foundation",
+        "focus": "classical music study and financial disadvantage",
+        "question": "Which specialisation record identifies the classical pathway?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/sydney-conservatorium-of-music-indigenous-scholarship.html",
+        "alias": "Conservatorium Indigenous",
+        "focus": "the Indigenous pathway for applicants or enrolled music students",
+        "question": "What evidence can an applicant use before enrolment is final?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "piano study",
+    "example": "A pianist might be enrolled as a solo performer, an accompanist or a student on another course that includes keyboard training. Before choosing repertoire for any requested submission, find the named discipline and stage in your enrolment record. Then check whether the panel uses a prior audition.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/belinda-frances-hughes-piano-scholarship.html",
+        "alias": "Hughes Piano",
+        "focus": "piano study within full-time Conservatorium coursework or research",
+        "question": "Can the department confirm piano as my main study in a research degree?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/brian-abel-piano-scholarship.html",
+        "alias": "Brian Abel Piano",
+        "focus": "piano studies, the residence period and socioeconomic circumstances",
+        "question": "What period of residence must the university verify?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/chapple-bremner-scholarship.html",
+        "alias": "Chapple and Bremner",
+        "focus": "the singing or piano pathway",
+        "question": "Which discipline should I select if I study both?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/clarence-addison-turrill-scholarship.html",
+        "alias": "Turrill Classical Piano",
+        "focus": "classical piano and financial disadvantage",
+        "question": "Where should I identify my classical specialisation?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/geoffrey-parsons-australian-scholarship.html",
+        "alias": "Geoffrey Parsons",
+        "focus": "advanced study as a piano accompanist or opera répétiteur",
+        "question": "Does my course description establish the collaborative role?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-conry-brauer-scholarship-for-piano-tuition.html",
+        "alias": "Conry Brauer Piano",
+        "focus": "full-time Conservatorium piano study",
+        "question": "Is tuition support applied directly to the course?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/david-nhilla-dumbrell-scholarship.html",
+        "alias": "Dumbrell Piano",
+        "focus": "piano study and socioeconomic background",
+        "question": "Which assessment is used if my circumstances changed after admission?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/verna-florence-dinham-scholarship-piano.html",
+        "alias": "Dinham Piano",
+        "focus": "undergraduate piano enrolment",
+        "question": "How does a combined degree show the piano stream?",
+        "route": "auto"
+      }
+    ]
+  },
+  {
+    "topic": "strings and ensembles",
+    "example": "An ensemble list tells a reader which part you played, while a university record identifies the discipline in which you are assessed. These can diverge. For instance, a violin student might play viola for a particular concert. Use the record that matches the specific wording of the award.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/alan-hyland-scholarship-for-instrumental-studies.html",
+        "alias": "Alan Hyland",
+        "focus": "full-time Conservatorium instrumental study",
+        "question": "Which instruments fall within the current eligible list?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/belinda-frances-hughes-violin-scholarship.html",
+        "alias": "Hughes Violin",
+        "focus": "violin study in full-time coursework or research",
+        "question": "Can violin research qualify through my current course?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/cary-james-and-anne-witheford-back-of-orchestra-scholarship.html",
+        "alias": "Witheford Orchestra",
+        "focus": "undergraduate training on a specified orchestral instrument",
+        "question": "Which orchestral section definition covers my instrument?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/deirdre-hall-scholarship-for-musically-talented-flute-students.html",
+        "alias": "Deirdre Hall Flute",
+        "focus": "undergraduate flute study and financial disadvantage",
+        "question": "Does my primary performance assessment establish the required instrument?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/flora-jean-ferriss-scholarship.html",
+        "alias": "Flora Ferriss Strings",
+        "focus": "string studies",
+        "question": "Is my particular string instrument within the current selection area?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/matteson---nancy-roberts-violin-scholarship.html",
+        "alias": "Roberts Violin",
+        "focus": "full-time violin study at the Conservatorium",
+        "question": "Which audition or assessment period is used?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/orchestra-witheford-don-scholarship.html",
+        "alias": "Witheford Don Orchestra",
+        "focus": "the specified orchestral instrument list",
+        "question": "Which instruments are included under the woodwind category?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/queen-victoria-club-scholarship.html",
+        "alias": "Queen Victoria Club",
+        "focus": "cello, violin or piano studies",
+        "question": "Should I identify a single principal instrument?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-jj-kelly-memorial-scholarship.html",
+        "alias": "JJ Kelly Brass",
+        "focus": "full-time brass study",
+        "question": "How is a brass specialisation recorded for a research student?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/kathleen-allison-short-scholarship.html",
+        "alias": "Kathleen and Allison Short",
+        "focus": "the named string or piano instruments and financial disadvantage",
+        "question": "What is the accepted equity assessment for my instrument stream?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/kirkpix-trust-scholarship.html",
+        "alias": "Kirkpix Saxophone",
+        "focus": "saxophone study and socioeconomic background",
+        "question": "Does my particular saxophone programme count as the relevant study?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/michael-bannigan-scholarship-double-bass.html",
+        "alias": "Michael Bannigan",
+        "focus": "undergraduate double bass study",
+        "question": "What record confirms double bass within my degree?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/ted-susan-meller-memorial-scholarship-fund.html",
+        "alias": "Meller Violin",
+        "focus": "violin studies",
+        "question": "Will my existing violin assessment be considered?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/vasanta-scholarship.html",
+        "alias": "Vasanta Music",
+        "focus": "citizenship and one of the listed instrumental studies",
+        "question": "Does my current instrument appear on the eligible list?",
+        "route": "auto"
+      }
+    ]
+  },
+  {
+    "topic": "voice and conducting",
+    "example": "A list of concerts is much more useful when it identifies your role. Singing in a choir, serving as a vocal coach and conducting a rehearsal show different kinds of work. If an example is requested, give the piece, your responsibility and one musical decision you made.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-david-and-patricia-jones-memorial-scholarship.html",
+        "alias": "Jones Vocal and Opera",
+        "focus": "vocal or opera studies",
+        "question": "Which course record confirms my opera focus?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/helen-myers-scholarship.html",
+        "alias": "Helen Myers",
+        "focus": "the applicant category for singing students",
+        "question": "Which vocal programmes are included?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/helen-quach-scholarship.html",
+        "alias": "Helen Quach",
+        "focus": "conducting studies",
+        "question": "Does ensemble direction within a broader course count as conducting study?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/john-luscombe-scholarship-for-vocal-studies.html",
+        "alias": "John Luscombe",
+        "focus": "full-time vocal studies",
+        "question": "Which results document progress in the vocal stream?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/donald-lionel-edgerton-scholarship.html",
+        "alias": "Edgerton Opera",
+        "focus": "the specified applicant group in opera",
+        "question": "Does the current round include my opera training programme?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/geoffrey-rothwell-scholarship.html",
+        "alias": "Geoffrey Rothwell",
+        "focus": "singing studies",
+        "question": "Does the selection panel use a scheduled vocal assessment?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/john-holt-todd-and-florence-todd-scholarship.html",
+        "alias": "Todd Vocal Teaching",
+        "focus": "vocal teaching and repertoire alongside an age condition",
+        "question": "At which date is the age condition assessed?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-kevin-and-margaret-duffy-scholarship.html",
+        "alias": "Duffy Vocal Studies",
+        "focus": "full-time vocal studies or an accepted related discipline",
+        "question": "Which related streams can the department confirm?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/linda-kingsbury-jeffery-scholarship-singing.html",
+        "alias": "Kingsbury Jeffery",
+        "focus": "singing studies",
+        "question": "How does the university record a singing specialisation?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/sydney-symposium-choral-foundation-conducting-scholarship.html",
+        "alias": "Sydney Symposium Conducting",
+        "focus": "Australian choral conducting work and the age limit",
+        "question": "Does my role in preparing an Australian choral work count as conducting activity?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "organ and overseas music",
+    "example": "Draft a tiny itinerary with a host, a teacher or course, the proposed dates and one learning goal. Then identify whether the award concerns travel at all. A local instrument scholarship might support the same musical goal through an entirely different route from an overseas study award.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/sarah-murial-jeavons-memorial-scholarship.html",
+        "alias": "Jeavons Organ",
+        "focus": "the specified applicant group for organ study",
+        "question": "What proof identifies organ as my primary area?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/richard-doreen-wilson-organ-scholarship.html",
+        "alias": "Wilson Organ",
+        "focus": "organ studies",
+        "question": "How do the rules distinguish local study from travel support?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/richard-doreen-wilson-organ-travelling-scholarship.html",
+        "alias": "Wilson Organ Travel",
+        "focus": "organ studies and an overseas study proposal",
+        "question": "Does my overseas tuition plan need prior approval?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/george-margaret-henderson-scholarship.html",
+        "alias": "Henderson Overseas Music",
+        "focus": "the specified overseas discipline and student or alumni status",
+        "question": "Which evidence can a graduate use for the proposed overseas programme?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/george-henderson-scholarship.html",
+        "alias": "George Henderson Music",
+        "focus": "Conservatorium study in Australia or abroad",
+        "question": "Does a domestic programme use the same application process as an overseas one?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/coughtrey-scholarship-for-pianists.html",
+        "alias": "Coughtrey Piano",
+        "focus": "a full-time Conservatorium pathway leading to piano study abroad",
+        "question": "What confirmation should I seek from the overseas piano teacher?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/sydney-conservatorium-of-music-mobility-scholarship.html",
+        "alias": "Conservatorium Mobility",
+        "focus": "full-time music enrolment and overseas study plans",
+        "question": "Does my short visit need formal credit recognition?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "science honours",
+    "example": "Write the exact name of your honours programme beside the title of your research project. The degree may simply say science while your project sits within a specific school. If the proposed work crosses disciplines, ask your supervisor which academic unit will formally host and assess it.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/john-coutts-scholarship.html",
+        "alias": "John Coutts Science",
+        "focus": "the appended or embedded science honours pathway",
+        "question": "How should I identify an honours component inside Advanced Studies?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/walter-moore-scholarship.html",
+        "alias": "Walter Moore Chemistry",
+        "focus": "chemistry honours entry and advanced chemistry units",
+        "question": "Which level of chemistry units from my final year counts?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/deas-thomson-physical-sciences-scholarship-in-geosciences-honour.html",
+        "alias": "Deas Thomson Geosciences",
+        "focus": "an unconditional honours offer and the physical science focus of a geoscience project",
+        "question": "Who confirms the physical science component?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/ken-richards-memorial-scholarship-in-geosciences-honours.html",
+        "alias": "Ken Richards Geosciences",
+        "focus": "an unconditional offer for full-time geosciences honours",
+        "question": "Is my proposed stream formally classified as geosciences?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/george-harris-scholarship-in-chemistry-honours.html",
+        "alias": "George Harris Chemistry",
+        "focus": "domestic entry to chemistry honours",
+        "question": "How does the faculty record the commencement of embedded honours?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/philip-thomas-collins-scholarship.html",
+        "alias": "Philip Thomas Collins",
+        "focus": "the stated residence category, full-time honours and financial circumstances",
+        "question": "What evidence confirms my honours load before classes begin?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/yim-family-foundation-scholarship.html",
+        "alias": "Yim Science Honours",
+        "focus": "one of the listed science disciplines and financial need",
+        "question": "How is a joint mathematics and physics project classified?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/malcolm-turki-memorial-scholarship.html",
+        "alias": "Malcolm Turki Physics",
+        "focus": "a completed physics major leading to honours and financial need",
+        "question": "Which record confirms completion of the major?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "agriculture and animal science",
+    "example": "A proposed project on pasture could fall under soil science, animal science or a wider agricultural programme. Separate the subject of your degree from the specific research question. If you plan to investigate soil moisture, for example, describe the measurement and identify the school where it will be supervised.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/brian-davey-memorial-scholarship.html",
+        "alias": "Brian Davey Soil Science",
+        "focus": "an honours specialisation in soil science",
+        "question": "Does my project description need to name soil science explicitly?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/dr-john-and-mrs-adriana-nell-scholarship-in-agriculture.html",
+        "alias": "Nell Agriculture",
+        "focus": "progression into the specified third-year agriculture pathway",
+        "question": "How is my progression assessed when my units span two years?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/james-s-ashton-memorial-scholarship.html",
+        "alias": "James Ashton Agriculture",
+        "focus": "undergraduate agricultural science",
+        "question": "Is my major within a broader science degree eligible?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/mccaughey-memorial-institute-scholarship-in-agriculture.html",
+        "alias": "McCaughey Agriculture",
+        "focus": "a full-time agricultural honours project and prior academic results",
+        "question": "Which results form the academic average for my pathway?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/the-kristina-hacket-memorial-scholarship.html",
+        "alias": "Kristina Hacket",
+        "focus": "the applicant group and full-time agriculture or animal science honours",
+        "question": "Does a cross-disciplinary animal science project fit the research scope?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/australian-wool-education-trust-scholarship.html",
+        "alias": "Australian Wool Education",
+        "focus": "the science honours or coursework master’s pathway",
+        "question": "Which project subjects meet the provider’s current research focus?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/alexander-donald-scholarship.html",
+        "alias": "Alexander Donald",
+        "focus": "the named animal or veterinary science pathway",
+        "question": "Which stage of my combined degree is recognised?",
+        "route": "auto"
+      }
+    ]
+  },
+  {
+    "topic": "mathematical sciences",
+    "example": "Make a small unit list that distinguishes school mathematics, first-year university credit, advanced undergraduate units and honours. A strong result at one level can be irrelevant to a scholarship assessed at another. Mark the awarding institution and study period beside any unit completed early.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/barker-scholarships.html",
+        "alias": "Barker Mathematics",
+        "focus": "specified mathematics units within full-time undergraduate science",
+        "question": "Which unit codes count if my subjects were renamed?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/mrs-elva-rae-talented-mathematics-undergraduate-scholarship.html",
+        "alias": "Elva Rae Mathematics",
+        "focus": "the applicant group and full-time enrolment solely in the specified science degree",
+        "question": "How does a second enrolment affect the course restriction?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/k-e-bullen-scholarships.html",
+        "alias": "K E Bullen Honours",
+        "focus": "full-time honours and the prerequisite mathematics units",
+        "question": "Which advanced units are recognised for the honours requirement?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/-george-allen-scholarship-in-mathematics-honours.html",
+        "alias": "George Allen Mathematics",
+        "focus": "full-time mathematics and statistics honours",
+        "question": "Can I qualify through a statistics research project?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/horner-exhibition-scholarship.html",
+        "alias": "Horner Exhibition",
+        "focus": "school mathematics performance alongside first-year university mathematics credits",
+        "question": "What record links my school results to my university units?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/plumian-scholarship.html",
+        "alias": "Plumian Science",
+        "focus": "the entry score and required credit in a commencing science programme",
+        "question": "Which units should I identify in a combined degree?",
+        "route": "auto"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/ke-bullen-mathematics-access-scholarship.html",
+        "alias": "Bullen Mathematics Access",
+        "focus": "school study together with non-award university enrolment",
+        "question": "How is a university unit taken while at school documented?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/farrand-scholarship-in-mathematical-sciences.html",
+        "alias": "Farrand Mathematical Sciences",
+        "focus": "entry to the full-time Bachelor of Mathematical Sciences",
+        "question": "Does a deferred offer count as recent entry?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/yim-family-foundation-scholarship-in-mathematics.html",
+        "alias": "Yim Mathematical Sciences",
+        "focus": "a recent school leaver’s unconditional offer for mathematical sciences",
+        "question": "When must the offer become unconditional?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/d/bachelor-of-mathematical-sciences-scholarship--.html",
+        "alias": "Bachelor of Mathematical Sciences",
+        "focus": "commencing mathematical sciences study after school",
+        "question": "Which admission pathway identifies me as a commencing student?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "business entry",
+    "example": "A school result can play several roles in selection. It may be a minimum for consideration or one item among several reviewed by a panel. Check whether the published number refers to a raw result, an equivalent qualification or a selection rank before deciding how to describe it.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/david-w-johnson-scholarship.html",
+        "alias": "David Johnson Business",
+        "focus": "domestic undergraduate entry to business",
+        "question": "How does a change in admission pathway affect commencement?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/deans-scholarship-business.html",
+        "alias": "Dean’s Undergraduate Business",
+        "focus": "the specified citizenship or residence group and a high entry score",
+        "question": "Which equivalent qualifications can be assessed?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/james-strong-iag-scholarship-business.html",
+        "alias": "James Strong IAG",
+        "focus": "the domestic business pathway and the entry score",
+        "question": "Is there a distinct selection step for the IAG award?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/james-strong-qantas-scholarship-business.html",
+        "alias": "James Strong Qantas",
+        "focus": "undergraduate business entry and high academic results",
+        "question": "How is the Qantas award distinguished in the application process?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/student-management-investment-fund-scholarship.html",
+        "alias": "Student Managed Investment Fund",
+        "focus": "entry to a named commerce degree and the prior participation condition",
+        "question": "Which prior activity record identifies the eligible programme?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/victoria-hope-geary-scholarship.html",
+        "alias": "Victoria Hope Geary",
+        "focus": "the domestic business pathway and minimum academic results",
+        "question": "What result should I use if I completed an alternative qualification?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/business-school-all-round-excellence.html",
+        "alias": "Business All-Round Excellence",
+        "focus": "undergraduate business enrolment and the academic threshold",
+        "question": "Which types of activity are considered alongside the academic record?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/university-of-sydney-business-school-change-maker-scholarship.html",
+        "alias": "Business Change Maker",
+        "focus": "entry to a Business School degree and the stated admission score",
+        "question": "How should I document a contribution made in a team if requested?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/wayne-lonergan-distinguished-scholarship.html",
+        "alias": "Wayne Lonergan Business",
+        "focus": "undergraduate business study after a government high school",
+        "question": "Which period of schooling determines school type?",
+        "route": "form"
+      }
+    ]
+  },
+  {
+    "topic": "engineering entry",
+    "example": "An engineering offer might list a general degree, a selected stream or a combined course. Record all three fields separately, then note when the school assigns a specialisation. If you have advanced standing, ask whether it affects the entry cohort before relying on a first-year description.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/one-sydney-many-people.html",
+        "alias": "One Sydney Engineering",
+        "focus": "Indigenous student eligibility and commencement in engineering",
+        "question": "Which combined pathways are available under the scheme?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/engineering-access-scholarship.html",
+        "alias": "Engineering Access",
+        "focus": "a current engineering course with at least one completed semester",
+        "question": "When will the completed semester be visible to the panel?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/engineering-undergraduate-merit-scholarships.html",
+        "alias": "Engineering Undergraduate Merit",
+        "focus": "current school leaver status and full-time engineering entry",
+        "question": "How does a deferred start affect the school leaver condition?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/faculty-of-engineering-women-in-engineering-excellence-scholarsh.html",
+        "alias": "Women in Engineering Excellence",
+        "focus": "the applicant group, entry score and full-time engineering offer",
+        "question": "Which academic result is used for an equivalent qualification?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/faculty-of-engineering-women-in-engineering-scholarship.html",
+        "alias": "Women in Engineering",
+        "focus": "the applicant group and undergraduate engineering entry",
+        "question": "Does a combined programme qualify in its first teaching period?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/icdf-engineering-indigenous-scholarship.html",
+        "alias": "ICDF Engineering",
+        "focus": "Indigenous eligibility and a qualifying engineering application or enrolment",
+        "question": "Can I begin the process before receiving my offer?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/hume-meller-engineering-scholarship.html",
+        "alias": "Hume Meller Engineering",
+        "focus": "school leaver status and the specified citizenship or residence category",
+        "question": "Which credit points contribute to the award calculation?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/margaret-hamer-scholarship-for-women-in-engineering.html",
+        "alias": "Margaret Hamer Engineering",
+        "focus": "the specified applicant group and full-time engineering pathway",
+        "question": "Which evidence identifies the engineering component of a double degree?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/scholarship-in-engineering.html",
+        "alias": "Engineering School Leaver Support",
+        "focus": "the stated disadvantage or regional pathway for a school leaver",
+        "question": "Can the university assess an existing equity application?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-sir-william-tyree-engineering-scholarship.html",
+        "alias": "Sir William Tyree",
+        "focus": "the approved engineering entry pathway for recent school leavers",
+        "question": "How is the relevant course duration confirmed?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/muriel-anderson-scholarship-for-female-students-in-engineering.html",
+        "alias": "Muriel Anderson",
+        "focus": "the engineering honours offer and academic entry condition",
+        "question": "When are equivalent entry results evaluated?",
+        "route": "check"
+      }
+    ]
+  },
+  {
+    "topic": "Indigenous undergraduate pathways",
+    "example": "Check both the university-wide award terms and the faculty-specific conditions. A course may have a broad name but be administered by a particular school. If you require advice about personal eligibility, use the designated university support service and keep personal documents out of informal enquiries.",
+    "items": [
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/ara-group-indigenous-scholarship1.html",
+        "alias": "ARA Group",
+        "focus": "the Indigenous pathway in science, engineering or architecture and design",
+        "question": "Which faculty administers my combined degree?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/bernard-lee.html",
+        "alias": "Bernard Lee",
+        "focus": "Indigenous eligibility during undergraduate study",
+        "question": "What course stages are covered in this round?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/b/the-holden-family-scholarship.html",
+        "alias": "Holden Family",
+        "focus": "first-year undergraduate study through the Indigenous pathway",
+        "question": "Which cohort applies if I enter with credit?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/the-lyn-mallesch-scholarship.html",
+        "alias": "Lyn Mallesch",
+        "focus": "Indigenous eligibility in undergraduate or postgraduate coursework",
+        "question": "How does the university distinguish my coursework course from a research degree?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/the-poppy-harris-scholarship.html",
+        "alias": "Poppy Harris",
+        "focus": "Indigenous eligibility at undergraduate level",
+        "question": "Does my current enrolment load meet the stated terms?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/the-robert-floyd-marshall-and-esen-marshall-memorial-scholarship.html",
+        "alias": "Marshall Undergraduate",
+        "focus": "the Indigenous undergraduate pathway",
+        "question": "Which enrolment period will be assessed?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/e/rosebrook-foundation-scholarship.html",
+        "alias": "Rosebrook",
+        "focus": "first-semester Indigenous undergraduate study and financial circumstances",
+        "question": "What assessment should be complete in my first semester?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/architecture-design-planning-indigenous-scholarship.html",
+        "alias": "Architecture and Design Indigenous",
+        "focus": "Indigenous eligibility in architecture, design or planning coursework",
+        "question": "Can I use my offer before completing enrolment?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/koala-indigenous-scholarship-in-design.html",
+        "alias": "Koala Design",
+        "focus": "the Indigenous pathway into full-time undergraduate design",
+        "question": "Is my design degree administered by the nominated school?",
+        "route": "form"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/bluescope-indigenous-scholarship-in-business.html",
+        "alias": "BlueScope Business",
+        "focus": "Indigenous eligibility in an undergraduate Business School degree",
+        "question": "Does a continuing student use the same process as a new entrant?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/ibb-gadigal-advanced-merit-scholarship.html",
+        "alias": "Gadigal Advanced Merit",
+        "focus": "the Indigenous pathway in a named commerce course",
+        "question": "Which combined commerce programme is covered?",
+        "route": "check"
+      },
+      {
+        "url": "https://www.sydney.edu.au/scholarships/a/inspired-business-gadigal-scholarship.html",
+        "alias": "Inspired by Business Gadigal",
+        "focus": "the Indigenous pathway for a commencing undergraduate business student",
+        "question": "Does my admission stream need to appear on the offer letter?",
+        "route": "form"
+      }
+    ]
+  }
+]

@@ -80,14 +80,16 @@ const compareName = (s) => slug(s).replace(/^the-/, '')
 const searchBox = (hub) =>
   `<div class="search" role="search" data-index="/catalogue-assets/${hub}.json" hidden><label for="q">${hubs[hub].search}</label><input type="search" id="q" autocomplete="off" spellcheck="false"><p role="status"></p><ul class="grid"></ul></div>`
 
-function render({ hub, path, title, description, crumbs, body, school, collection }) {
+export {escape,link}
+export function render({ hub, path, title, description, crumbs, body, school, collection,article,reading }) {
   const url = site + path
   const name = title + ' | Admitiy'
   const trail = [['/', 'Admitiy'], ...crumbs, [path, title]]
   const schema = [
     {
       '@context': 'https://schema.org',
-      '@type': collection ? 'CollectionPage' : 'WebPage',
+      '@type': article?'BlogPosting':collection ? 'CollectionPage' : 'WebPage',
+      ...(article?{headline:title,articleSection:article.group.name,keywords:article.keywords,wordCount:article.wordCount,mainEntityOfPage:url,author:{'@type':'Organization',name:'Admitiy',url:site+'/'},publisher:{'@type':'Organization',name:'Admitiy',url:site+'/'},image:site+'/admitiy-share-v1.png',citation:article.sources?.map(t=>t.url),isPartOf:{'@type':'Blog',url:site+'/blog'}}:{}),
       name: title,
       description,
       url,
@@ -120,17 +122,18 @@ function render({ hub, path, title, description, crumbs, body, school, collectio
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${escape(name)}</title><meta name="description" content="${escape(description)}">
 <link rel="canonical" href="${url}"><meta name="robots" content="index, follow, max-image-preview:large">
-<meta property="og:type" content="website"><meta property="og:site_name" content="Admitiy">
+<meta property="og:type" content="${article?'article':'website'}"><meta property="og:site_name" content="Admitiy">
 <meta property="og:title" content="${escape(name)}"><meta property="og:description" content="${escape(description)}">
 <meta property="og:url" content="${url}"><meta property="og:image" content="${site}/admitiy-share-v1.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/admitiy-logo.svg"><link rel="stylesheet" href="/catalogue-assets/library.css">
+${reading?'<link rel="stylesheet" href="/catalogue-assets/reading.css">':''}
 <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<', '\\u003c')}</script>
 ${collection || school?.photo ? '<script defer src="/catalogue-assets/library.js"></script>' : ''}
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <header><div class="wrap bar"><a class="brand" href="/"><img src="/admitiy-logo.svg" alt="" width="36" height="36">Admitiy</a>
-<nav aria-label="Directories">${links.replace('href="/' + hub + '"', 'aria-current="location" href="/' + hub + '"')}</nav>
+<nav aria-label="Directories">${reading?'<a href="/blog">Blog</a><a href="/hackathons">Hackathons</a>':''}${links.replace('href="/' + hub + '"', 'aria-current="location" href="/' + hub + '"')}</nav>
 <a class="button" href="/signin">Sign in</a></div></header>
 <main id="main" class="wrap">
 <nav class="crumb" aria-label="Breadcrumb">${trail
@@ -358,7 +361,7 @@ function* cataloguePages(hub, rows, db) {
       for (let i = 1; i <= total; i++) {
         const slice = items.slice((i - 1) * 60, i * 60)
         for (const row of slice) breadcrumbs.set(row.path, [pagePath(i), name + (total > 1 ? ' · ' + i : '')])
-        const label = caption + (total > 1 ? ' · Page ' + i : '')
+        const label = caption + (total > 1 ? ' · ' + slice[0].name + ' to ' + slice.at(-1).name : '')
         const description =
           'Browse ' +
           caption.slice(0, 1).toLowerCase() +
@@ -385,9 +388,9 @@ function* cataloguePages(hub, rows, db) {
           crumbs: [[root, title]],
           body:
             heading(
-              total > 1 ? 'Page ' + i + ' of ' + total : title,
+              title,
               caption,
-              number(items.length) + ' listings · Sorted by name',
+              'From ' + slice[0].name + ' to ' + slice.at(-1).name,
             ) +
             searchBox(hub) +
             section('Browse by name', grid(slice) + nav),
@@ -411,7 +414,7 @@ function* cataloguePages(hub, rows, db) {
     description: intro,
     collection: true,
     crumbs: [],
-    body: heading(number(rows.length) + ' listings', title, intro) + searchBox(hub) + overview,
+    body: heading('Student directory', title, intro) + searchBox(hub) + overview,
   }
   for (const row of rows) {
     const college = hub === 'colleges'
@@ -439,7 +442,7 @@ function* cataloguePages(hub, rows, db) {
   }
 }
 
-export async function generateCatalogue(server, out = 'dist') {
+export async function generateCatalogue(server, out = 'dist',backlinks=new Map()) {
   const [raw, { funding, projects, activities }, { mergeAwards }] = await Promise.all([
     readFile('public/data/institutions.json', 'utf8'),
     server.ssrLoadModule('/src/data/opportunities.ts'),
@@ -457,6 +460,11 @@ export async function generateCatalogue(server, out = 'dist') {
     for (const page of cataloguePages(hub, rows, db)) {
       if (!/^\/[a-z-]+(?:\/[a-z0-9-]+)?$/.test(page.path) || paths.has(page.path) || titles.has(page.title))
         throw Error('Invalid or duplicate catalogue page ' + page.path)
+      const post=backlinks.get(page.path)
+      if(post) page.body+=section('Related reading',link(post.path,post.title))
+      if(page.path==='/colleges')page.body+=section('Explore degree trends',link('/reading/universities','Compare subjects and historical admissions at US universities'))
+      if(page.path==='/funding')page.body+=section('Compare awards',link('/reading/scholarships','University of Sydney scholarship guides'))
+      if(page.path==='/activities')page.body+=section('Writing about your projects',link('/reading/admissions','Application writing workshops'))
       paths.add(page.path)
       titles.add(page.title)
       writes.push(writeFile(out + page.path + '.html', render(page)))

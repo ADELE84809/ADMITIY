@@ -1,0 +1,225 @@
+.intro {
+  padding: clamp(24px, 4.2vw, 56px);
+  background: #edf4ff;
+  border-radius: 24px;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+.intro:after {
+  content: '';
+  z-index: -1;
+  position: absolute;
+  width: 35%;
+  aspect-ratio: 1;
+  right: -18%;
+  top: 10%;
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 1px #153c9a18,
+    0 0 0 35px #ffffff40,
+    0 0 0 36px #153c9a16,
+    0 0 0 78px #ffffff40,
+    0 0 0 79px #153c9a14,
+    0 0 0 124px #ffffff40,
+    0 0 0 125px #153c9a13;
+}
+.intro h1 {
+  font-size: clamp(2.1rem, 4.1vw, 3.55rem);
+  max-width: 30ch;
+}
+.intro .note {
+  margin: 24px 0 0;
+  font-size: 0.85rem;
+}
+.intro .lead {
+  color: #334563;
+}
+.admissions .intro,
+.intro.admissions {
+  background: #f3f0ff;
+}
+.scholarships .intro,
+.intro.scholarships {
+  background: #e6f7f3;
+}
+.hackathons .intro,
+.intro.hackathons {
+  background: #fff3e3;
+}
+.hackathons .kicker {
+  color: #8a4418;
+}
+.scholarships .kicker {
+  color: #066450;
+}
+.admissions .kicker {
+  color: #5f35b4;
+}
+.reading {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 710px);
+  gap: clamp(40px, 6vw, 96px);
+  margin: 45px 0 65px;
+}
+.reading aside nav {
+  display: grid;
+  position: sticky;
+  top: 24px;
+  font-size: 0.94rem;
+  gap: 12px;
+  border-left: 2px solid #dbe6ff;
+  padding-left: 20px;
+}
+.reading aside a {
+  color: #4a5c74;
+  text-decoration: none;
+}
+.reading aside a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.story section:first-child {
+  margin-top: 0;
+}
+.story h2 {
+  font:
+    500 clamp(1.6rem, 3vw, 2rem)/1.18 Georgia,
+    serif;
+  color: #0c2140;
+}
+.story p {
+  color: #30435b;
+  font-size: clamp(1.02rem, 1.6vw, 1.125rem);
+  line-height: 1.78;
+  margin: 16px 0;
+}
+.references {
+  border-top: 1px solid var(--line);
+  padding-top: 26px;
+}
+.references a {
+  display: block;
+  margin: 12px 0;
+}
+.figures {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  margin-top: 24px;
+}
+.figures summary {
+  padding: 15px;
+  background: var(--pale);
+  font-weight: 650;
+  cursor: pointer;
+}
+.figures table {
+  width: 100%;
+  font-size: 15px;
+  border-collapse: collapse;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.figures :is(th, td) {
+  padding: 10px;
+  border-top: 1px solid var(--line);
+}
+.figures th:first-child {
+  text-align: left;
+}
+.figures tbody th {
+  font-weight: 500;
+}
+.figures tr:nth-child(even) {
+  background: #f8fafc;
+}
+.library {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+}
+.library li {
+  border-bottom: 1px solid var(--line);
+  padding: 21px 0;
+}
+.library a {
+  font-weight: 620;
+  font-size: 1.06rem;
+  color: #173255;
+  text-decoration: none;
+  display: block;
+  letter-spacing: -0.015em;
+}
+.library a:hover {
+  color: var(--blue);
+  text-decoration: underline;
+}
+.library small {
+  color: var(--mid);
+  display: block;
+  margin-top: 6px;
+}
+.lookup {
+  margin: 30px 0 15px;
+}
+.lookup label {
+  font-size: 14px;
+  font-weight: 600;
+}
+.lookup input {
+  width: 100%;
+  max-width: 680px;
+  border: 1px solid #b5c4da;
+  padding: 14px;
+  border-radius: 12px;
+  font: 400 16px system-ui;
+  display: block;
+  margin: 7px 0;
+}
+.lookup p {
+  color: var(--mid);
+}
+@media (max-width: 800px) {
+  .reading,
+  .library {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .reading {
+    margin-top: 28px;
+    gap: 32px;
+  }
+  .reading aside nav {
+    position: static;
+  }
+  .intro:after {
+    opacity: 0.4;
+  }
+  .figures :is(th, td) {
+    padding: 8px 4px;
+  }
+  .figures table {
+    font-size: clamp(12px, 3vw, 15px);
+  }
+  .figures th:first-child {
+    width: 42%;
+  }
+  .figures thead th {
+    font-size: 12px;
+  }
+  .intro {
+    border-radius: 18px;
+  }
+  .bar nav {
+    justify-content: flex-start;
+  }
+  .story p {
+    line-height: 1.7;
+  }
+}
+
+.citation{padding:16px 20px;background:var(--pale);border-radius:14px;margin-top:32px;overflow-wrap:anywhere}
+.citation summary{cursor:pointer;font-weight:600;color:var(--blue)}
+.citation p{font-size:16px}

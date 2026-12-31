@@ -188,3 +188,11 @@ main :is(p,h1,h2,h3,span,a){overflow-wrap:anywhere}
 main :is(button,a):focus-visible{outline-offset:1px}
 main .text-neutral-400{color:#57687f}
 main .text-neutral-300{color:#607184}
+
+.student-home .study-hero{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(230px,1fr);align-items:center;gap:28px}
+.next-reading{display:grid;gap:14px;padding:24px;border:1px solid #ffffff50;background:#092451a8;border-radius:18px}
+.next-reading a:first-of-type{font-family:Lora,Georgia,serif;font-size:clamp(1.25rem,2vw,1.6rem);line-height:1.28;text-wrap:balance}
+.next-reading a:hover{text-decoration:underline;text-underline-offset:4px}
+.student-home .card,.student-home .card-hover{border-radius:18px;box-shadow:0 4px 16px #21356508;border-color:#dfe7f2}
+.student-home .card-hover:hover{border-color:#9db8ff;box-shadow:0 5px 18px #284ca610}
+@media(max-width:1050px){.student-home .study-hero{grid-template-columns:minmax(0,1fr);gap:18px}.next-reading{padding:16px;gap:9px}.plan-overview a{text-align:center;flex-grow:1}}

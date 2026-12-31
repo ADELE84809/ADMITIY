@@ -81,12 +81,12 @@ export const guides: BlogPost[] = [
   {
     ...editorial, published: '2026-12-10',
     slug: 'sat-2026-guide-indian-students',
-    title: 'SAT dates in India for spring 2027 and when to register',
+    title: 'Spring SAT dates in India and when to register',
     excerpt: 'March, May and June digital SAT dates, regular and late registration deadlines, and a planning checklist for Indian students.',
     category: 'Exams', tags: ['SAT exam dates 2027 India', 'digital SAT registration', 'SAT late deadline', 'College Board', 'SAT device loan'],
     sources: [board, mit, uc],
     content: [
-      { type: 'h2', text: 'Spring 2027 weekend SAT calendar' },
+      { type: 'h2', text: 'Spring weekend SAT calendar' },
       { type: 'p', text: 'College Board lists the same weekend dates for US and international test takers. Registration closes at 11:59 pm US Eastern time. Check your local time and test centre availability before making travel plans.' },
       { type: 'list', items: satDates.map(d => displayDate(d.test) + ' test · Register by ' + displayDate(d.register) + ' · Late deadline ' + displayDate(d.late)) },
       { type: 'callout', text: 'Need to borrow a device? Register and request one at least 30 days before the test. Waiting for the regular registration deadline can leave you without a device.' },
@@ -99,7 +99,7 @@ export const guides: BlogPost[] = [
   {
     ...editorial, published: '2026-12-10',
     slug: 'scholarships-indian-students-fully-funded',
-    title: 'UK undergraduate scholarships for Indian students in 2027',
+    title: 'UK undergraduate scholarships for Indian students',
     excerpt: 'Check deadlines, eligibility and funding at Oxford, Bristol and UCL. See which awards require an offer and which let you apply earlier.',
     category: 'Guides', tags: ['2027 scholarship deadlines', 'Indian students abroad', 'undergraduate financial aid', 'UCAS', 'Reach Oxford', 'Think Big', 'UCL Global'],
     sources: [ucas, ...funding],
@@ -107,7 +107,8 @@ export const guides: BlogPost[] = [
       { type: 'h2', text: 'First check the course deadline' },
       { type: 'p', text: 'UCAS sets 13 January 2027 at 6 pm UK time as the equal consideration deadline for most 2027 undergraduate courses. Courses with an October deadline, including Oxford, follow an earlier schedule. A scholarship deadline does not extend the admission deadline.' },
       ...awards.flatMap(a => [
-        { type: 'h2' as const, text: a.name + ' · ' + displayDate(a.deadline) },
+        { type: 'h2' as const, text: a.name },
+        { type: 'p' as const, text: 'Application deadline · ' + displayDate(a.deadline) },
         { type: 'p' as const, text: a.eligibility + ' ' + a.description },
         { type: 'list' as const, items: [a.amount, ...(a.requirements ?? [])] },
       ]),

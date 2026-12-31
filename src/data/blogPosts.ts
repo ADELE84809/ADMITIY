@@ -55,7 +55,7 @@ const archive: BlogPost[] = [
   },
   {
     slug: 'iit-vs-studying-abroad',
-    title: 'IIT vs Studying Abroad After 12th: The Debate Every Indian Family Is Having',
+    title: 'IIT or studying abroad after school? A guide for Indian families',
     excerpt: 'Same money, two futures. Cost comparison, ROI math, visa reality, and career outcomes — the honest IIT vs US/UK undergrad breakdown for 2026.',
     category: 'Controversial',
     tags: ['IIT', 'study abroad', 'SAT', 'cost comparison', 'career ROI'],
@@ -75,7 +75,7 @@ const archive: BlogPost[] = [
       ]},
       { type: 'h3', text: 'The ROI question' },
       { type: 'p', text: 'A US degree costs 10-30x more than an IIT degree. US starting salaries in tech (₹1-1.6 crore) are 5-8x Indian equivalents, but taxes, cost of living, and visa uncertainty eat most of that gap in the first decade. The financial break-even typically lands 8-12 years in — if visa pathways cooperate. That "if" is doing enormous work in this equation.' },
-      { type: 'h2', text: 'The visa reality in 2026' },
+      { type: 'h2', text: 'What to check about visas' },
       { type: 'p', text: 'Post-study work rights keep shifting: the US H-1B lottery remains a lottery, the UK has tightened dependents and salary thresholds, and Canada has cut study-permit approvals. Anyone choosing abroad should assume the visa path is a risk to be managed, not a right. Students who want certainty often underweight this; parents who fear it often overweight it.' },
       { type: 'h2', text: 'Which student should pick which?' },
       { type: 'list', items: [
@@ -143,7 +143,7 @@ const archive: BlogPost[] = [
   },
   {
     slug: 'coaching-institutes-kota-problem',
-    title: 'Coaching Institutes: The ₹60,000 Crore Industry Selling Anxiety',
+    title: 'Coaching institutes and the business of exam anxiety',
     excerpt: 'Kota, Allen, and the coaching economy: what the industry promises, what it delivers, and how to self-prep smartly without the ₹3 lakh price tag.',
     category: 'Controversial',
     tags: ['coaching', 'Kota', 'JEE', 'NEET', 'self study'],
@@ -161,7 +161,7 @@ const archive: BlogPost[] = [
         'Peer competition that normalizes effort.',
         'Question banks and testing infrastructure that free materials now replicate well.',
       ]},
-      { type: 'h3', text: 'The self-prep reality in 2026' },
+      { type: 'h3', text: 'What preparing on your own involves' },
       { type: 'p', text: 'Free lecture series, question banks, and mock tests from top educators are now excellent. A disciplined student with one good test series and a study group can match coaching outcomes. What they cannot replicate at home is the environment — which is why hybrid models (school + weekend coaching, or online batches) now outperform both extremes for most families.' },
       { type: 'callout', text: 'Before paying ₹3 lakh, ask the institute for batch-level selection rates — not topper stories. Their answer will tell you everything.' },
     ],
@@ -221,7 +221,7 @@ const archive: BlogPost[] = [
     featured: false,
     content: [
       { type: 'p', text: 'The essay is the only part of your application where admissions officers hear you think. Most Indian applicants waste it on achievements their activities list already covers.' },
-      { type: 'h2', text: 'The mistake 90% of Indian applicants make' },
+      { type: 'h2', text: 'A common mistake in application essays' },
       { type: 'p', text: 'They write about the science exhibition win, the cricket captaincy, the social service project. The reader already saw all of that in the activities section. The essay\'s job is to reveal how you think, what you notice, and how you change — not what you did.' },
       { type: 'h3', text: 'What works instead' },
       { type: 'list', items: [
@@ -278,7 +278,7 @@ const archive: BlogPost[] = [
   },
   {
     slug: 'best-time-start-college-prep',
-    title: 'When Should You Actually Start College Prep? (Class 9, 10, 11 — Honest Timeline)',
+    title: 'When should you start preparing for college?',
     excerpt: 'Starting prep in Class 9 is too early. Starting in Class 12 is too late. The research-backed timeline for JEE, SAT, and profile building — by grade.',
     category: 'Guides',
     tags: ['college prep', 'timeline', 'profile building', 'class 11'],
@@ -288,12 +288,12 @@ const archive: BlogPost[] = [
     featured: false,
     content: [
       { type: 'p', text: 'The college prep industry sells anxiety in both directions: "start in Class 6!" and "it is never too late!" Here is the timeline that actually matches how admissions and exams work.' },
-      { type: 'h2', text: 'Class 9-10: explore, do not specialize' },
+      { type: 'h2', text: 'Exploring interests in secondary school' },
       { type: 'list', items: [
         'Build foundations in math and English — both JEE and SAT reward the same base skills.',
         'Try things cheaply: olympiads, coding, debate, science fairs. The goal is discovering what you would do anyway, not collecting certificates.',
       ]},
-      { type: 'h3', text: 'Class 11: the real decision year' },
+      { type: 'h3', text: 'Choosing subjects in senior secondary school' },
       { type: 'p', text: 'This is when the JEE/NEET vs SAT/abroad vs private-university fork must be chosen — because Class 11 marks feed applications, and JEE syllabus mastery starts here. Students who decide by the middle of Class 11 consistently outperform those who decide in Class 12.' },
       { type: 'list', items: [
         'Class 11: pick your track; start SAT prep by summer if abroad; get serious about 2-3 deep activities, not 10 shallow ones.',
@@ -325,7 +325,7 @@ const archive: BlogPost[] = [
   },
   {
     slug: 'is-studying-abroad-worth-it-2026',
-    title: 'Is Studying Abroad Still Worth It in 2026? Visa Rules, Costs, and Honest Math',
+    title: 'Is studying abroad worth it? Comparing costs and visa rules',
     excerpt: 'Tighter visas, weaker rupee, rising fees — the 2026 study-abroad math is different from 2015. Updated ROI analysis for Indian families.',
     category: 'Abroad',
     tags: ['study abroad', 'visa rules', 'ROI', '2026'],
@@ -516,7 +516,7 @@ const archive: BlogPost[] = [
         'Domain + code combinations: fintech, healthtech, climate — engineering bounded by real-world context resists automation.',
         'Fundamentals over frameworks: the students who understand "why" adapt; the students who memorized "how" churn.',
       ]},
-      { type: 'h2', text: 'What this means for a 17-year-old' },
+      { type: 'h2', text: 'What this means for a school student' },
       { type: 'p', text: 'If you would enjoy engineering, still choose it — but aim to be the engineer who directs AI, not the one AI replaces. That means: build real projects (not just CGPA), learn fundamentals deeply (DSA, systems, not just one framework), and use AI tools aggressively while learning — they are the calculator of this generation, not the enemy.' },
       { type: 'callout', text: 'The honest version: AI is not "taking engineer jobs" — it is taking the EASY engineer jobs. The hard, interesting ones are getting more valuable. Your goal is to be on the right side of that line.' },
     ],
@@ -596,7 +596,7 @@ const archive: BlogPost[] = [
   },
   {
     slug: 'after-12th-career-options-list',
-    title: 'Career Options After 12th: The Complete List Nobody Gave You (Science, Commerce, Arts)',
+    title: 'Career options after school for science, commerce and arts students',
     excerpt: 'Beyond engineering and medicine: 40+ real career paths after Class 12 with salaries, entrance exams, and growth — organized by stream, updated for 2026.',
     category: 'Guides',
     tags: ['career options', 'after 12th', 'courses list', 'science commerce arts', 'career guidance'],

@@ -80,7 +80,8 @@ export default function Hackathons() {
                 </p>
                 <h1 className="text-5xl sm:text-6xl mt-3 tracking-tighter">Student hackathons</h1>
                 <p className="text-slate-600 mt-3">
-                  Browse hackathon listings, revisit past challenges or claim your participation certificate.
+                  Browse hackathon listings, revisit past challenges or claim your participation certificate.{' '}
+                  <a className="text-blue-700 underline" href="/reading/hackathons">Explore hackathon project ideas</a>
                 </p>
               </div>
               <Link className="btn-primary flex gap-2 items-center" to="/hackathons/list">

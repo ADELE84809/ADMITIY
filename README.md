@@ -1,5 +1,11 @@
 # Admitiy
 
+[Student guides](https://admitiy.com/blog) · [University degree trends](https://admitiy.com/reading/universities) · [Application workshops](https://admitiy.com/reading/admissions) · [Scholarship comparisons](https://admitiy.com/reading/scholarships) · [Hackathon project briefs](https://admitiy.com/reading/hackathons)
+
+The university guides use historical NCES IPEDS data. Rebuild the extract with
+`python scripts/extract_ipeds.py <directory>` using the ZIP files listed in the script.
+The writing and hackathon examples are illustrative. Each scholarship comparison links to the provider.
+
 Admitiy uses React, Vite and Supabase. Use Node 22.12+ or Node 24. Run `npm ci`, `npm test`, then `npm run build`. Start development with `npm run dev`. Tests use simulated accounts and provider responses.
 
 ## Account settings

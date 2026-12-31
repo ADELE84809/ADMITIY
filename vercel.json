@@ -70,6 +70,10 @@
       "destination": "/chatgpt/support.html"
     },
     {
+      "source": "/reading/:slug",
+      "destination": "/reading/:slug.html"
+    },
+    {
       "source": "/blog",
       "destination": "/blog.html"
     },

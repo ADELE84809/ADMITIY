@@ -22,14 +22,14 @@ export function metadata(path: string) {
     : map ? 'Site map | Hackathons, admissions guides and tools | Admitiy'
     : path.startsWith('/certificate/') ? 'Certificate verification | Admitiy'
     : post ? post.title + ' | Admitiy'
-    : blog ? 'College admissions blog | IIT, SAT and scholarships | Admitiy'
+    : blog ? 'College admissions, scholarships and hackathons | Admitiy blog'
     : home ? 'Admitiy | College admissions, scholarships and SAT planning'
     : path.startsWith('/blog/') ? 'Article not found | Admitiy' : 'Student account | Admitiy'
   const summary = event ? 'Get your VibeX Codes ’26 participation certificate and revisit the 16 November 2026 online hackathon, judging and awards.'
     : listing ? 'Submit a hackathon listing for review on Admitiy. Share your online or in-person coding challenge, eligibility, dates and official registration link with students.'
     : directory ? 'Browse student hackathon listings, explore the VibeX Codes ’26 recap, download a participation certificate or list your own coding competition.'
     : map ? 'Browse Admitiy pages for student hackathons, VibeX certificates, college admissions guides, study tools and ChatGPT support.'
-    : post?.excerpt ?? (blog ? 'Read admissions guides and debates about IIT, JEE, SAT retakes, college essays, UK scholarships and studying abroad after Class 12.' : description)
+    : post?.excerpt ?? (blog ? 'Compare university majors and scholarships, practise college application writing, and find student hackathon projects with worked examples.' : description)
   const keywords = listing ? ['hackathon listing', 'list a hackathon', 'submit a coding competition'] : event || directory ? ['student hackathons','VibeX Codes 26','participation certificate','online coding competitions'] : post?.tags ?? topics
   const schema = []
   if (post) {

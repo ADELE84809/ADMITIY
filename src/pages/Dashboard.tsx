@@ -106,8 +106,9 @@ export default function Dashboard() {
   const resumeRoadmap = earnedBadges.includes('first_steps')
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
+    <div className="student-home p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto">
       <section className="study-hero mb-6">
+        <div className="plan-overview">
         <div>
           <p className="kicker text-blue-200">Your admissions plan</p>
           <h1 className="font-serif text-4xl sm:text-5xl mt-3 tracking-tight">
@@ -125,6 +126,15 @@ export default function Dashboard() {
             Practice application
           </Link>
         </div>
+        </div>
+        <aside className="next-reading">
+          <p className="kicker text-blue-100 flex items-center gap-2"><BookOpen size={17} /> Suggested reading</p>
+          <a href={!savedCount ? '/reading/universities' : !awardsSaved ? '/reading/scholarships' : !progress.simulations_completed ? '/reading/admissions' : '/reading/hackathons'}>
+            {!savedCount ? 'Compare majors before you shortlist' : !awardsSaved ? 'Check scholarship requirements' : !progress.simulations_completed ? 'Turn your projects into application stories' : 'Explore a hackathon brief'}
+            <span aria-hidden="true"> ↗</span>
+          </a>
+          <a href="/blog" className="text-sm underline underline-offset-4 text-blue-100">Browse all guides</a>
+        </aside>
       </section>
       {/* Stats Row */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 mb-6">
@@ -136,7 +146,7 @@ export default function Dashboard() {
             </div>
             <span className="text-2xl font-bold text-neutral-900">Lv {level}</span>
           </div>
-          <p className="text-xs text-neutral-500 mb-2">
+          <p className="text-sm text-neutral-600 mb-2">
             {xp} / {nextLevelXp} XP
           </p>
           <div className="h-2 bg-neutral-100 rounded-full overflow-hidden">
@@ -155,8 +165,8 @@ export default function Dashboard() {
             </div>
             <span className="text-2xl font-bold text-neutral-900">{progress?.streak_days || 0}</span>
           </div>
-          <p className="text-xs text-neutral-500">Day streak</p>
-          <p className="text-xs text-neutral-400 mt-1">Visit on consecutive days</p>
+          <p className="text-sm text-neutral-600">Day streak</p>
+          <p className="text-xs text-neutral-600 mt-1">Visit on consecutive days</p>
         </div>
 
         {/* Tasks Completed */}
@@ -167,8 +177,8 @@ export default function Dashboard() {
             </div>
             <span className="text-2xl font-bold text-neutral-900">{progress?.completed_tasks || 0}</span>
           </div>
-          <p className="text-xs text-neutral-500">Tasks completed</p>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-sm text-neutral-600">Tasks completed</p>
+          <p className="text-xs text-neutral-600 mt-1">
             <Link to="/roadmaps" className="text-primary-700">
               Review roadmap →
             </Link>
@@ -183,8 +193,8 @@ export default function Dashboard() {
             </div>
             <span className="text-2xl font-bold text-neutral-900">{progress?.universities_explored || 0}</span>
           </div>
-          <p className="text-xs text-neutral-500">Universities explored</p>
-          <p className="text-xs text-neutral-400 mt-1">
+          <p className="text-sm text-neutral-600">Universities explored</p>
+          <p className="text-xs text-neutral-600 mt-1">
             <Link to="/universities?saved=1" className="text-primary-700">
               {savedCount} saved →
             </Link>
@@ -218,7 +228,7 @@ export default function Dashboard() {
               >
                 <link.icon className="w-6 h-6 text-white" />
               </div>
-              <span className="text-xs font-medium text-neutral-700 leading-tight">{link.label}</span>
+              <span className="text-sm font-semibold text-neutral-800 leading-tight">{link.label}</span>
             </Link>
           ))}
         </div>

@@ -1,3 +1,4 @@
+import { generateArticles } from './articles.mjs'
 import { generateCatalogue } from './catalogue.mjs'
 import { createServer } from 'vite'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
@@ -35,13 +36,20 @@ try {
     await writeFile(file, html.replace('</head>', () => staticShareTags(path, title, summary) + '</head>'))
     urls.push('<url><loc>' + site + path + '</loc></url>')
   }
-  const catalogue = await generateCatalogue(server)
+  const posts=await generateArticles()
+  for(const path of posts.paths){
+    if(seen.has(path)||!/^\/(?:reading|blog)\/[a-z0-9-]+$/.test(path))throw Error('Check article URL '+path)
+    seen.add(path)
+    urls.push('<url><loc>'+site+path+'</loc></url>')
+  }
+  const catalogue = await generateCatalogue(server,'dist',posts.backlinks)
   for (const path of catalogue) {
     if (seen.has(path) || !/^\/(?:colleges|funding|research-projects|activities)(?:\/[a-z0-9-]+)?$/.test(path))
       throw Error('Invalid or repeated catalogue URL ' + path)
     seen.add(path)
     urls.push('<url><loc>' + site + path + '</loc></url>')
   }
+  for(const post of posts.all)for(const link of post.links)if(!seen.has(link.path))throw Error('Invalid link '+link.path)
   await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n')
   console.log('Prerendered ' + pages.length + ' public pages. Sitemap includes ' + urls.length + ' URLs.')
 } finally {
