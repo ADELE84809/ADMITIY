@@ -1,0 +1,254 @@
+[
+  {
+    "slug": "olympiad-ioqm-registration-and-eligibility",
+    "title": "How to check IOQM eligibility and register for the right cycle",
+    "summary": "Check your school year, date of birth and study history against the official IOQM notice, then choose an enrolment route and keep track of your entry.",
+    "keywords": [
+      "IOQM registration and eligibility",
+      "Indian Olympiad Qualifier in Mathematics",
+      "MTAI student enrolment",
+      "IOQM school centre"
+    ],
+    "sections": [
+      {
+        "heading": "Find the notice that matches your exam",
+        "paragraphs": [
+          "The Indian Olympiad Qualifier in Mathematics, or IOQM, is the usual starting point for students aiming to join India’s Mathematical Olympiad Programme. Begin on the Homi Bhabha Centre for Science Education website. Open the mathematics page for your academic cycle and follow its link to the Mathematics Teachers’ Association (India) examination portal.",
+          "Check the year in the eligibility document itself. A page can carry announcements for several different steps, from downloading a score to choosing a regional examination centre. If you are looking ahead to a new cycle, the presence of a student login for an earlier examination tells you very little about when fresh enrolment opens."
+        ]
+      },
+      {
+        "heading": "Read the conditions together",
+        "paragraphs": [
+          "Make a private worksheet with a row for each requirement. Write the official condition in the left column, the relevant detail from your school records in the middle and any question you still have on the right. Start with class and date of birth, then check schooling history, passport eligibility, board examination plans and the university entry rule.",
+          "Take the published IOQM 2026 rules as an example. They covered Classes 8 through 12 and specified a birth window from 1 August 2007 through 31 July 2014. A Class 8 student born on 1 August 2014 fell outside that window by one day. A student born a day earlier passed the age check and still needed to satisfy the other conditions. Use the dates printed for your own cycle.",
+          "If you study abroad, read the section on the Indian school system and travel. In the example cycle, eligible overseas students had to travel to India for the examinations. The document also distinguishes permission to sit the qualifier from eligibility to represent India for students with OCI status. Ask the organiser about any unresolved condition before paying."
+        ]
+      },
+      {
+        "heading": "Choose an enrolment route once",
+        "paragraphs": [
+          "The MTA(I) portal described both centre enrolment and individual online enrolment for the example cycle. Ask your school coordinator whether the school has already entered your details. If you intend to register individually, look for the student enrolment window and check the available examination locations before making travel arrangements.",
+          "Compare your name, date of birth and class with your records before submitting. Save the enrolment reference and payment confirmation privately. If a payment appears on your statement while the portal still shows an incomplete entry, contact the student helpdesk listed on the portal with the transaction reference before trying again."
+        ]
+      },
+      {
+        "heading": "Leave room for the next step",
+        "paragraphs": [
+          "Set reminders for the hall ticket and correction window announced by the organiser. After results, check the separate regional qualification and registration instructions. A saved IOQM receipt records an earlier step in the process. The later notice tells you what to do next."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://ioqm.mtai.org.in/",
+        "label": "MTA(I) IOQM enrolment portal and student FAQs"
+      },
+      {
+        "url": "https://ioqm.mtai.org.in/documents/elcrIOQM.pdf",
+        "label": "Official IOQM 2026 eligibility document"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/mathematical-olympiad-2026-2027/",
+        "label": "HBCSE mathematics notices for the 2026–27 cycle"
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad reading guide"
+      },
+      {
+        "path": "/activities",
+        "label": "Explore extracurricular activities"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-rmo-inmo-proof-writing-practice",
+    "title": "How to practise proof writing for RMO and INMO",
+    "summary": "Turn a pattern into a complete argument, test a tempting shortcut and use a second draft to catch missing cases in a maths Olympiad proof.",
+    "keywords": [
+      "RMO and INMO proof writing practice",
+      "Regional Mathematical Olympiad preparation",
+      "Indian National Mathematical Olympiad proof problems",
+      "maths proof writing"
+    ],
+    "sections": [
+      {
+        "heading": "Give the reader a reason to agree",
+        "paragraphs": [
+          "After practising numerical answers for IOQM, try reading a Regional Mathematical Olympiad paper beside an Indian National Mathematical Olympiad solution. Notice how much of the published argument explains why a step works. A reader needs to know which possibilities you considered, where you used the assumptions and why your conclusion covers the whole question.",
+          "Use a short problem to practise that change of style. Here is an original exercise for a study group. A student writes six distinct numbers chosen from the integers one through ten. Prove that two of the chosen numbers must add up to eleven. Then decide whether five numbers would be enough."
+        ]
+      },
+      {
+        "heading": "Turn the examples into a structure",
+        "paragraphs": [
+          "Try writing down the six smallest numbers. Five and six make eleven. Now try the six largest numbers. The same pair works again. That coincidence can lead you towards a false claim that the student must always have written five and six. The selection one, two, three, four, seven and eight disproves it.",
+          "Look for all the ways to reach eleven. The possible pairs are one with ten, two with nine, three with eight, four with seven and five with six. Every available number appears in exactly one pair. That last sentence explains why grouping the numbers this way is useful."
+        ]
+      },
+      {
+        "heading": "Write a proof that stands on its own",
+        "paragraphs": [
+          "Suppose no two selected numbers sum to eleven. From each of the five pairs, the student could then have chosen at most one number. Since those pairs cover every integer available, the student could have written at most five distinct numbers. This contradicts the choice of six. At least one complete pair must therefore appear.",
+          "To settle the second question, choose one, two, three, four and five. Even the two largest have sum nine, so no pair reaches eleven. This example establishes that five choices cannot guarantee the result. The general argument and the example have different jobs, and your final draft should make both clear."
+        ]
+      },
+      {
+        "heading": "Give a partner the clean copy",
+        "paragraphs": [
+          "Ask your partner to underline the first sentence that would fail if repeats were allowed. They may point out that writing the number one six times defeats the argument. Return to the proof and identify where distinctness limits the contribution from each pair. This is a practical way to catch a hidden assumption.",
+          "For your next session, choose a counting problem from the HBCSE archive. Keep your exploratory calculations on one page and write the proof on another. Compare the clean version with a published solution only after a partner has tried to follow it. Record one justification that made the second draft easier to read."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/stages-of-mathematical-olympiad/",
+        "label": "HBCSE guide to India’s Mathematical Olympiad stages"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/past-papers-sample-questions/",
+        "label": "HBCSE archive of Olympiad papers, keys and official solutions"
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad reading guide"
+      },
+      {
+        "path": "/activities",
+        "label": "Explore extracurricular activities"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-sof-imo-versus-india-team-selection",
+    "title": "SOF IMO and India’s Mathematical Olympiad selection explained",
+    "summary": "Identify which IMO a school circular refers to, compare entry routes and describe a maths Olympiad result accurately in an activities list.",
+    "keywords": [
+      "SOF IMO vs IOQM",
+      "India IMO team selection process",
+      "SOF International Mathematics Olympiad registration",
+      "International Mathematical Olympiad India"
+    ],
+    "sections": [
+      {
+        "heading": "Read the name behind the initials",
+        "paragraphs": [
+          "A family receives a school circular announcing IMO registration. Later a teacher suggests trying IOQM to work towards the IMO. The two notices can both be accurate. The Science Olympiad Foundation runs the International Mathematics Olympiad, usually labelled SOF IMO. The international team competition is called the International Mathematical Olympiad. Those similar names belong to separate programmes.",
+          "Look for the organising body near the top of the circular. If the notice names the Science Olympiad Foundation, use SOF’s subject page and registration instructions. If the aim is to understand how India chooses its international team, start with the stages published by the Homi Bhabha Centre for Science Education, or HBCSE."
+        ]
+      },
+      {
+        "heading": "What a school entry covers",
+        "paragraphs": [
+          "SOF describes a first level for students in Classes 1 through 12. Its second level covers qualifying students in Classes 3 through 12. The foundation directs students to register through their schools. Ask your school coordinator which date the school selected and when it needs your details. The internal collection deadline may arrive earlier than you expect.",
+          "For an initial practice session, pick the SOF sample material for your class. Mark a question where the wording slowed you down and one where you knew the method but rushed the calculation. The distinction gives you two different tasks for the following week."
+        ]
+      },
+      {
+        "heading": "How the Indian team route works",
+        "paragraphs": [
+          "The usual entry point is the Indian Olympiad Qualifier in Mathematics. Students who progress through the Regional Mathematical Olympiad can qualify for the Indian National Mathematical Olympiad. HBCSE describes a further training camp with selection tests that determine the six students who represent India at the IMO.",
+          "A place in the SOF second level does not qualify a student for the regional stage of this programme. If you want to pursue both opportunities, check the IOQM eligibility notice independently. Keep a separate calendar entry for each organiser, including the action required, the deadline and the place to check your result."
+        ]
+      },
+      {
+        "heading": "Describe what you actually completed",
+        "paragraphs": [
+          "Imagine a student who took the SOF competition through school and later joined a weekly proof circle. An accurate activities entry might read, “Participated in the SOF International Mathematics Olympiad and presented a counting proof at our school maths circle.” The reader can see both the competition and the student’s contribution.",
+          "If you earned a rank, use the scope printed on the result, such as school or zonal rank. If you qualified for a further stage, name it explicitly. Keep a copy of the result for your records and avoid publishing any registration number. Clear wording lets a reader appreciate the achievement without guessing which competition you entered."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://sofworld.org/imo/about-imo-exam",
+        "label": "Science Olympiad Foundation guide to SOF IMO levels"
+      },
+      {
+        "url": "https://sofworld.org/imo/about-imo-exam/imo-faqs",
+        "label": "SOF registration questions and answers"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/stages-of-mathematical-olympiad/",
+        "label": "HBCSE guide to India’s Mathematical Olympiad stages"
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad reading guide"
+      },
+      {
+        "path": "/activities",
+        "label": "Explore extracurricular activities"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-maths-past-papers-and-solutions",
+    "title": "How to study Indian maths Olympiad past papers and solutions",
+    "summary": "Find the matching IOQM, RMO or INMO paper, diagnose a missed counting problem and build a repeatable practice plan around official solutions.",
+    "keywords": [
+      "Indian maths Olympiad past papers and solutions",
+      "IOQM previous year question papers",
+      "RMO official solutions",
+      "INMO practice papers"
+    ],
+    "sections": [
+      {
+        "heading": "Pair the paper with the right answer file",
+        "paragraphs": [
+          "The HBCSE mathematics archive puts several stages and years on the same page. Start by choosing the kind of practice you need. An IOQM answer key can help you check numerical results quickly. A written RMO or INMO solution gives you a chance to examine how another solver connected several ideas in a proof.",
+          "Copy the exam name, year, language and any variant into your notebook before you start. The archive includes years with separate regional papers and multiple sittings. For example, the IOQM 2025 entries include a later paper for two regions. Pairing a question with the wrong answer key can turn a correct attempt into a long search for a mistake."
+        ]
+      },
+      {
+        "heading": "Keep a record of the first decision",
+        "paragraphs": [
+          "Choose a problem and write down why you picked your opening move. A useful note might say, “I listed the possibilities by the first digit because it controls the remaining choices.” Stop at the point where you become uncertain and record the exact question you would ask a teacher.",
+          "Here is an original example to illustrate the method. How many two-digit numbers can you make from the digits zero, one, two and three if a digit cannot repeat? An attempt that counts four choices for the first position and three for the second gives twelve. If your answer key says nine, the disagreement begins in the first position."
+        ]
+      },
+      {
+        "heading": "Repair the argument in two ways",
+        "paragraphs": [
+          "The tens digit can be one, two or three. Once you choose it, three digits remain available for the units position, including zero. That gives nine numbers. You can also start with the twelve ordered pairs and remove the three beginning with zero. Both approaches account for exactly the same restriction.",
+          "Write the lesson next to the attempt. “Count positions with different restrictions separately” is a reminder you can use again. Test it on a related question by allowing repeated digits. The tens position still has three choices, but the units position now has four. The answer becomes twelve for a different reason."
+        ]
+      },
+      {
+        "heading": "Return to a proof after the solution fades",
+        "paragraphs": [
+          "When you read an official solution, cover the page after the first new idea and try to complete the argument yourself. HBCSE explicitly notes that other solutions may exist. If your route differs, ask a partner to check the weakest step before abandoning it.",
+          "Two days later, retry the question on a blank sheet. A week later, choose an unfamiliar problem with a related restriction. Record whether you recognised the idea independently, needed a hint or only understood the published explanation. Use that distinction to choose the next paper."
+        ]
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/past-papers-sample-questions/",
+        "label": "HBCSE archive of Olympiad papers, keys and official solutions"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/stages-of-mathematical-olympiad/",
+        "label": "HBCSE guide to India’s Mathematical Olympiad stages"
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad reading guide"
+      },
+      {
+        "path": "/activities",
+        "label": "Explore extracurricular activities"
+      }
+    ]
+  }
+]

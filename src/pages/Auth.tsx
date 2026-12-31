@@ -103,7 +103,7 @@ export default function Auth() {
             <p className="text-sm text-neutral-300 mt-2">Confirm fees and application requirements with each university.</p>
           </div>
           <div className="flex flex-wrap gap-5 text-sm font-medium">
-            <a href="#deadlines">Deadlines</a><Link to="/hackathons/list">List a hackathon</Link><Link to="/blog">Admissions blog</Link><Link to="/sitemap">Site map</Link><Link to="/signin">Sign in</Link>
+            <a href="#deadlines">Deadlines</a><Link to="/hackathons/list">List a hackathon</Link><a href="/reading/olympiads">Olympiads</a><Link to="/blog">Student guides</Link><Link to="/sitemap">Site map</Link><Link to="/signin">Sign in</Link>
           </div>
         </div>
       </footer>

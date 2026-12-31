@@ -1,0 +1,402 @@
+[
+  {
+    "slug": "olympiad-nsep-physics",
+    "title": "NSEP physics preparation through diagrams, units and limiting cases",
+    "summary": "Learn how to turn an NSEP physics problem into a diagram, check a force calculation and use a second method to catch hidden sign errors.",
+    "keywords": [
+      "NSEP physics preparation",
+      "National Standard Examination in Physics",
+      "INPhO pathway",
+      "physics Olympiad practice India"
+    ],
+    "sections": [
+      {
+        "heading": "Begin with the problem you can draw",
+        "paragraphs": [
+          "The National Standard Examination in Physics, or NSEP, is the entry examination for India’s physics Olympiad route. Students selected for the next examination progress towards the Indian National Physics Olympiad, usually abbreviated INPhO. Check the current HBCSE programme notice for the separate registration step after selection.",
+          "The published syllabus reaches senior secondary physics and expects mathematics at a comparable level. A practical starting exercise is to take a familiar chapter and cover the answer choices. Give yourself a blank page for the physical setup, the quantities you know and a prediction about the answer. Then see if the algebra agrees with your prediction."
+        ]
+      },
+      {
+        "heading": "Choose the system before writing a force equation",
+        "paragraphs": [
+          "Imagine two carts of mass two and three kilograms touching on a level frictionless track. A horizontal force of ten newtons pushes the lighter cart towards the heavier one. What force does the lighter cart exert on its neighbour? This is an original practice problem. Sketch the two carts and draw a box around both.",
+          "The combined mass is five kilograms. Dividing ten newtons by five kilograms gives an acceleration of two metres per second squared. Now draw a second box around just the heavier cart. The only horizontal force on it is the push from its neighbour. Multiplying three kilograms by the shared acceleration gives six newtons.",
+          "Check your result using the lighter cart. The applied ten newtons and the opposing six newtons leave four newtons. That is exactly the net force needed to give two kilograms the same acceleration. Adding the contact force to the external push in your first diagram would have counted an internal interaction."
+        ]
+      },
+      {
+        "heading": "Change one detail to test your reasoning",
+        "paragraphs": [
+          "Suppose the push comes from the opposite end, with the heavier cart now driving the lighter one. The total mass stays the same, so the magnitude of the acceleration stays the same. The contact force now accelerates only the lighter cart and has magnitude four newtons. A memorised answer of six would miss the change in the system."
+        ]
+      },
+      {
+        "heading": "Give your next practice session a purpose",
+        "paragraphs": [
+          "Set aside a short block for a mechanics question, a circuit and a graph. For each one, write the unit you expect and identify one quantity you could take towards zero to check the expression. For example, a cart with vanishingly small mass would require vanishingly little force to maintain a fixed acceleration.",
+          "Keep an error log with room for a corrected drawing. If a wrong arrow caused three lines of incorrect algebra, record the arrow as the first mistake. Redo the question later from the diagram alone. A useful sign of progress is being able to explain what every term represents without consulting the solution."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad guides"
+      },
+      {
+        "path": "/activities",
+        "label": "Find extracurricular activities"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/syllabus/",
+        "label": "HBCSE subject syllabuses"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/science-olympiad-2026-2027/",
+        "label": "Science Olympiad programme and stage notices"
+      },
+      {
+        "url": "https://iapt.org.in/",
+        "label": "IAPT examination and enrolment notices"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-nsec-chemistry",
+    "title": "NSEC chemistry preparation with ratios, structures and evidence",
+    "summary": "Work through an NSEC composition puzzle and see how a mass ratio, a molecular formula and a structural drawing answer different chemistry questions.",
+    "keywords": [
+      "NSEC chemistry preparation",
+      "National Standard Examination in Chemistry",
+      "INChO preparation",
+      "empirical formula Olympiad questions"
+    ],
+    "sections": [
+      {
+        "heading": "Separate the questions hidden in a chemistry problem",
+        "paragraphs": [
+          "The National Standard Examination in Chemistry, or NSEC, opens the chemistry route in India’s science Olympiad programme. The next examination for selected students is the Indian National Chemistry Olympiad, abbreviated INChO. Use the HBCSE syllabus to check the range of chemistry and mathematics expected, and the programme page for current instructions.",
+          "A productive revision session can begin with one deceptively simple question. What can the numbers on the page actually tell you about a substance? Mass composition, the number of atoms in a molecule and the way those atoms connect are different pieces of information. A worked example makes the boundaries easier to remember."
+        ]
+      },
+      {
+        "heading": "Turn masses into a ratio of atoms",
+        "paragraphs": [
+          "Consider an invented problem in which a sample contains only carbon, hydrogen and oxygen. Its composition by mass is forty per cent carbon, roughly six and two thirds per cent hydrogen and the remainder oxygen. For this exercise use rounded atomic masses of twelve, one and sixteen respectively.",
+          "Imagine a hundred grams on paper so the percentages become convenient masses in grams. Divide each mass by its corresponding molar mass. The results are about 3.33 moles of carbon atoms, 6.67 moles of hydrogen atoms and 3.33 moles of oxygen atoms. Divide by the smallest amount before rounding. The simplest whole-number ratio is one to two to one, giving CH₂O.",
+          "A common wrong turn is to divide the original percentages by the smallest percentage. That would compare masses. The subscripts in a chemical formula count atoms, so the conversion to amounts belongs before the final division."
+        ]
+      },
+      {
+        "heading": "Ask what extra information changes the answer",
+        "paragraphs": [
+          "Suppose the problem also gives a molar mass of sixty grams per mole. The simplest formula has a mass of thirty grams per mole using our rounded values. The factor of two gives the molecular formula C₂H₄O₂. If the question had ended after the composition data, that factor would have been unknown.",
+          "Now draw ethanoic acid and methyl methanoate on separate lines. Count each element in both drawings. Both satisfy the molecular formula, yet the connections around the oxygen atoms differ. A correct molecular formula still leaves more than one possible structure."
+        ]
+      },
+      {
+        "heading": "Build a review page that catches premature conclusions",
+        "paragraphs": [
+          "Divide a sheet into given information, justified conclusions and remaining possibilities. Rework a composition question and move each claim into the correct column. Then hide one piece of information, such as molar mass, and strike out conclusions that no longer follow.",
+          "For the next revision block, try the same habit with a periodic trend or a bonding question. Write the chemical species explicitly, including its charge where relevant. Look for the point at which you silently treated an ion as a neutral atom or an example as a general rule. That specific mistake is worth revisiting."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad guides"
+      },
+      {
+        "path": "/activities",
+        "label": "Find extracurricular activities"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/syllabus/",
+        "label": "HBCSE subject syllabuses"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/science-olympiad-2026-2027/",
+        "label": "Science Olympiad programme and stage notices"
+      },
+      {
+        "url": "https://iapt.org.in/",
+        "label": "IAPT examination and enrolment notices"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-nseb-biology",
+    "title": "NSEB biology preparation with ecology graphs and careful comparisons",
+    "summary": "Practise interpreting biology data for NSEB with a bird survey example, a graph-reading exercise and a way to distinguish observations from explanations.",
+    "keywords": [
+      "NSEB biology preparation",
+      "National Standard Examination in Biology",
+      "INBO pathway",
+      "ecology data interpretation"
+    ],
+    "sections": [
+      {
+        "heading": "Learn to read the evidence behind a biological claim",
+        "paragraphs": [
+          "The National Standard Examination in Biology, or NSEB, is the opening examination on India’s biology Olympiad route. Students selected for the next examination move towards the Indian National Biology Olympiad, or INBO. The official syllabus spans many branches of biology and includes an expectation of mathematical knowledge. Check the current subject outline when deciding how to divide your revision time.",
+          "Consider pairing textbook revision with a small interpretation task. After reading about populations, for instance, ask what an observer actually counted. A total number of sightings, a count of individuals and an estimate of population size can look strikingly similar in a chart. They support different statements."
+        ]
+      },
+      {
+        "heading": "Try a bird survey with uneven observation times",
+        "paragraphs": [
+          "Here is an invented data set. A school bird club recorded eighteen visits to a tree during thirty minutes on Monday. On Tuesday it recorded twenty-four visits during an hour. A draft report says the tree was more popular on Tuesday. Which parts of the sentence can you defend?",
+          "Tuesday did have more recorded visits. But Monday had six visits per ten minutes, against four per ten minutes on Tuesday. The ranking reverses when you compare rates. Label the denominator every time you write a number so a raw total cannot slip into a column of rates.",
+          "Neither record says how many different birds visited. A single bird could return several times. The figures also tell us little about preference because we have no information about the other trees available or the conditions during each observation. A precise answer can mention the higher Monday rate and leave the explanation open."
+        ]
+      },
+      {
+        "heading": "Sketch two graphs of the same data",
+        "paragraphs": [
+          "Draw one chart for total visits and another for visits per ten minutes. Give both vertical axes a label and start each bar chart at zero. Cover the labels and notice how easily the graphs could produce contradictory headlines. Restore the labels and write one accurate sentence beneath each chart.",
+          "A useful extension is to calculate the combined rate. There were forty-two visits in ninety minutes, or about 4.67 per ten minutes. Simply averaging six and four would give five because it would assign equal weight to observations of unequal length."
+        ]
+      },
+      {
+        "heading": "Take this habit back to your chapters",
+        "paragraphs": [
+          "Choose a textbook diagram about a food web, a plant structure or an animal group. On a blank sheet, reconstruct the labels and explain the meaning of every arrow. Mark the parts that come directly from the figure and the parts you supplied from memory.",
+          "When reviewing a missed question, decide whether you lacked a biological fact, misread a unit or accepted a conclusion beyond the evidence. Each calls for a different response. Revisit the chapter for the first, redraw the figure for the second and practise stating a narrower conclusion for the third."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad guides"
+      },
+      {
+        "path": "/activities",
+        "label": "Find extracurricular activities"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/syllabus/",
+        "label": "HBCSE subject syllabuses"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/science-olympiad-2026-2027/",
+        "label": "Science Olympiad programme and stage notices"
+      },
+      {
+        "url": "https://iapt.org.in/",
+        "label": "IAPT examination and enrolment notices"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-nsea-astronomy",
+    "title": "NSEA astronomy preparation with sky geometry and angular size",
+    "summary": "Compare the apparent sizes of distant objects, practise converting angles and connect physics and maths to the Indian astronomy Olympiad pathway.",
+    "keywords": [
+      "NSEA astronomy preparation",
+      "National Standard Examination in Astronomy",
+      "INAO pathway",
+      "angular size questions"
+    ],
+    "sections": [
+      {
+        "heading": "Build astronomy from geometry you already know",
+        "paragraphs": [
+          "The National Standard Examination in Astronomy, or NSEA, is the first examination on India’s astronomy Olympiad route. For students selected to continue, the next examination is the Indian National Astronomy Olympiad, or INAO. The HBCSE syllabus emphasises physics, mathematics and elementary astronomy. Give diagrams and calculations a place alongside your reading about the sky.",
+          "One useful distinction is the difference between physical size and apparent size. A nearby object can occupy a larger angle in your field of view than a much larger object far away. The key to the calculation is deciding where the observer sits in the diagram."
+        ]
+      },
+      {
+        "heading": "Put the observer at the vertex",
+        "paragraphs": [
+          "Draw two lines from a single point to opposite ends of a distant object. Mark its full width and the distance from the observer to its centre. For a small angle and a width perpendicular to the line of sight, the angle in radians is approximately the width divided by the distance. Use the same length unit for both.",
+          "Imagine an object one kilometre across at a distance of one hundred kilometres. Its angular width is about 0.01 radians. A second object is three kilometres across and four hundred kilometres away. Its angular width is about 0.0075 radians. The second object is physically larger and appears narrower. The ratio of the two distances explains why."
+        ]
+      },
+      {
+        "heading": "Convert only after checking the comparison",
+        "paragraphs": [
+          "To turn radians into degrees, multiply by 180 divided by π. Our first angle is about 0.57 degrees and the second about 0.43 degrees. Multiplying degrees by sixty gives arcminutes. Estimate the larger angle in arcminutes before reaching for a calculator. A result near thirty-four arcminutes agrees with the original sketch.",
+          "If you used the radius in place of the full width, your answer would be about half the intended value. Trace the angle you actually drew. Does it run between the two edges or from the centre to one edge? Label that distinction before changing any arithmetic."
+        ]
+      },
+      {
+        "heading": "Give your practice a second direction",
+        "paragraphs": [
+          "Reverse the question on a fresh page. If the second object remained three kilometres across, at what distance would its apparent width match the first? The same approximation gives three hundred kilometres. Doubling both width and distance would leave the apparent size unchanged.",
+          "For your next practice session, draw a horizon, a line of sight and an angle above the horizon. Then draw a separate diagram for the angular separation of two points in the sky. Explain what the reference direction is in each picture. Being able to distinguish these angles makes a much stronger starting point for a calculation than remembering a formula without its diagram."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad guides"
+      },
+      {
+        "path": "/activities",
+        "label": "Find extracurricular activities"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/syllabus/",
+        "label": "HBCSE subject syllabuses"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/science-olympiad-2026-2027/",
+        "label": "Science Olympiad programme and stage notices"
+      },
+      {
+        "url": "https://iapt.org.in/",
+        "label": "IAPT examination and enrolment notices"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-nsejs-junior-science",
+    "title": "NSEJS preparation across physics, chemistry and biology",
+    "summary": "Use one illustrated lake scenario to practise maths, physical reasoning, composition and ecology for India’s Junior Science Olympiad route.",
+    "keywords": [
+      "NSEJS preparation India",
+      "National Standard Examination in Junior Science",
+      "INJSO pathway",
+      "junior science Olympiad study plan"
+    ],
+    "sections": [
+      {
+        "heading": "Start with the right junior science route",
+        "paragraphs": [
+          "The National Standard Examination in Junior Science, or NSEJS, opens India’s junior science Olympiad pathway. The Indian Association of Physics Teachers, known as IAPT, administers both NSEJS and the Indian National Junior Science Olympiad, or INJSO. Look for junior science instructions on the IAPT pages. The senior subject registration process at HBCSE is a different route.",
+          "The published syllabus broadly covers school science and mathematics through the secondary level. The breadth can make a chapter checklist look overwhelming. Try looking at a familiar scene through several subjects and working out exactly which information each question needs. The following lake example is invented for practice."
+        ]
+      },
+      {
+        "heading": "Use the map for a physics question",
+        "paragraphs": [
+          "A drawing shows a straight path along a lake. The path measures six centimetres on the map, where one centimetre represents fifty metres. A walker covers it in five minutes. The actual distance is three hundred metres and the elapsed time is three hundred seconds. The average speed is one metre per second.",
+          "Extend the story. The walker turns back and returns to the starting point in another five minutes. The total distance has doubled and the average speed remains unchanged. The overall displacement is zero, so the average velocity over the complete trip is zero. Draw arrows for both halves to explain how those answers can coexist."
+        ]
+      },
+      {
+        "heading": "Read a composition label for chemistry",
+        "paragraphs": [
+          "Beside the map is a fictional information panel describing a mineral solution. It lists two grams of dissolved mineral in a total of two hundred grams of solution. Dividing two by two hundred and multiplying by a hundred gives one per cent by mass. The denominator already includes the mineral.",
+          "Now change one word on the panel. If the two hundred grams referred only to water, the total mass after including the mineral would be two hundred and two grams. The percentage would be slightly smaller. Underline the noun that belongs to each quantity before calculating."
+        ]
+      },
+      {
+        "heading": "Consider an ecology question at the shore",
+        "paragraphs": [
+          "A drawing shows algae eaten by small animals, which are eaten by fish. If the arrows represent food energy moving through the chain, draw them from the food to the consumer. Describe what a fish might lose if its usual prey became scarce. Then ask whether the diagram tells you anything about alternative food sources.",
+          "A simple chain gives no complete list of the food available to the fish. The careful answer identifies the link shown and acknowledges what is missing. Practise this final step after every mixed question. Close your notes, point to the exact part of the drawing or sentence you used and explain why it supports the answer you chose."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad guides"
+      },
+      {
+        "path": "/activities",
+        "label": "Find extracurricular activities"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://jso.indapt.org.in/",
+        "label": "IAPT Junior Science Olympiad"
+      },
+      {
+        "url": "https://iapt.org.in/",
+        "label": "IAPT examination and enrolment notices"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/syllabus/",
+        "label": "HBCSE subject syllabuses"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/science-olympiad-2026-2027/",
+        "label": "Science Olympiad programme and stage notices"
+      }
+    ]
+  },
+  {
+    "slug": "olympiad-nse-student-registration",
+    "title": "NSE student registration in India and how to check your exam route",
+    "summary": "Find the right IAPT enrolment notice, check eligibility and examination centres, and distinguish student registration from the next Olympiad stage.",
+    "keywords": [
+      "NSE student registration India",
+      "IAPT student enrolment",
+      "NSE examination centre",
+      "science Olympiad eligibility"
+    ],
+    "sections": [
+      {
+        "heading": "Identify the examination before opening a form",
+        "paragraphs": [
+          "The Indian Association of Physics Teachers, or IAPT, publishes information about the National Standard Examinations. Begin with the official site and check the year printed beside every notice. A search result may still lead to a previous cycle, even when the page opens and the login button appears to work.",
+          "Write down your intended subject and its code. Physics uses NSEP, chemistry NSEC, biology NSEB and astronomy NSEA. Junior science uses NSEJS. These codes matter when you read the timetable, look for your subject in a notice or check a confirmation. Save the official programme page as a reference alongside the enrolment notice."
+        ]
+      },
+      {
+        "heading": "Read the eligibility conditions together",
+        "paragraphs": [
+          "Find the current brochure and any later notices for your cycle. Check the birth-date interval against your full date of birth, including the year. Look for the date on which your school class is assessed. A change of school year can make a remembered class label unreliable. Read the remaining conditions on schooling, residence and passport eligibility where applicable.",
+          "Treat junior science as a separate decision. The published senior subject rules for the cycle leading to the international Olympiads in 2027 exclude candidates appearing in NSEJS in the same cycle. Recheck this condition in the brochure for the examination you plan to take. If a condition is unclear, ask the organiser before paying for an entry."
+        ]
+      },
+      {
+        "heading": "Distinguish centre registration from student enrolment",
+        "paragraphs": [
+          "A school registering to act as an examination centre and a student enrolling for a subject are different steps. IAPT publishes separate notices for them. Ask your school whether it is a registered centre for the current cycle. If it is not, consult the current centre information and ask about another registered centre that can accept your entry.",
+          "For example, suppose a teacher forwards a notice headed centre registration. Find the student enrolment dates separately and confirm how the selected centre handles entries. A message saying that the school completed its registration does not tell you whether your name and subject appear in the student records."
+        ]
+      },
+      {
+        "heading": "Keep a private record and check the next stage",
+        "paragraphs": [
+          "Follow the student instructions linked by IAPT. Check your name, birth date, subject, centre and applicable fee against the current notice before submitting. Keep any acknowledgement and payment reference privately. If the status is unclear after payment, contact the official helpdesk with the reference before attempting another transaction.",
+          "After the examination, use the official selection list and instructions for your subject. Under the published senior science programme, selected students must register separately with HBCSE for the Indian National Olympiad examination. Junior science candidates should follow IAPT’s junior programme notices. Put the next deadline in your calendar as soon as the organiser announces it."
+        ]
+      }
+    ],
+    "links": [
+      {
+        "path": "/reading/olympiads",
+        "label": "Explore the Olympiad guides"
+      },
+      {
+        "path": "/activities",
+        "label": "Find extracurricular activities"
+      }
+    ],
+    "sources": [
+      {
+        "url": "https://iapt.org.in/",
+        "label": "IAPT examination and enrolment notices"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/eligibility-of-science-olympiad/",
+        "label": "HBCSE eligibility conditions"
+      },
+      {
+        "url": "https://olympiads.hbcse.tifr.res.in/science-olympiad-2026-2027/",
+        "label": "Science Olympiad programme and stage notices"
+      },
+      {
+        "url": "https://iapt.org.in/wp-content/uploads/NSE-2026-Booklet.pdf",
+        "label": "IAPT National Standard Examination booklet"
+      }
+    ]
+  }
+]

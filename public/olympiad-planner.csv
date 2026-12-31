@@ -1,0 +1,3 @@
+Subject,Organiser,Stage,Cycle,Official notice URL,Registration deadline,Paper year,Question reference,First approach,What went wrong,Correction,Retry date,Outcome
+Maths,HBCSE,Example only,,https://olympiads.hbcse.tifr.res.in/past-papers-sample-questions/,,,Example,Tested small cases,Missed the boundary,Explain why the last case works,,
+Computing,IARCS,Example only,,https://www.iarcs.org.in/inoi/archives.php,,,Example,Sorted intervals,Missed touching intervals,Test equal endpoints,,

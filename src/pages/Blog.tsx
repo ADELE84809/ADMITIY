@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react'
-import { GraduationCap, PenLine, Wallet, CodeXml } from 'lucide-react'
+import { GraduationCap, PenLine, Wallet, CodeXml, Medal } from 'lucide-react'
 import collections from '../data/collections.json'
 import { useSearchParams, Link } from 'react-router-dom'
 import { ArrowRight, Search } from 'lucide-react'
@@ -7,12 +7,13 @@ import { BLOG_POSTS } from '../data/blogPosts'
 import { displayDate } from '../data/admissions'
 import PublicHeader from '../components/PublicHeader'
 
-const icons = [GraduationCap, PenLine, Wallet, CodeXml]
+const icons = [GraduationCap, PenLine, Wallet, CodeXml, Medal]
 const themes = [
   'bg-blue-50 text-blue-900',
   'bg-violet-50 text-violet-900',
   'bg-emerald-50 text-emerald-900',
   'bg-orange-50 text-orange-900',
+  'bg-indigo-50 text-indigo-900 col-span-2 lg:col-span-1',
 ]
 const articleTotal = collections.reduce((total, group) => total + group.count, BLOG_POSTS.length)
 type Entry = [string, string, string, string, number]
@@ -96,15 +97,14 @@ export default function Blog({ signedIn = false }: { signedIn?: boolean }) {
         <p className="kicker text-primary-700">Student guides</p>
         <h1 className="font-serif text-4xl sm:text-5xl tracking-tight mb-4">The Admitiy blog</h1>
         <p className="text-neutral-600 leading-7 mb-7">
-          Compare universities and scholarships, work through an application essay or plan your next hackathon
-          project.
+          Explore Olympiads, university admissions, scholarships and student hackathons.
         </p>
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
           <input
             type="search"
             aria-label="Search articles"
-            placeholder="Search colleges, essays, awards…"
+            placeholder="Search colleges, SOF, IOQM…"
             value={search}
             onChange={(e) => {
               setLimit(8)
@@ -113,7 +113,7 @@ export default function Blog({ signedIn = false }: { signedIn?: boolean }) {
             className="input-field pl-11"
           />
         </div>
-        <nav aria-label="Article collections" className="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-8">
+        <nav aria-label="Article collections" className="grid grid-cols-2 lg:grid-cols-5 gap-3 mb-8">
           {collections.map((group, i) => {
             const Icon = icons[i]
             return (
@@ -127,7 +127,9 @@ export default function Blog({ signedIn = false }: { signedIn?: boolean }) {
                   <ArrowRight size={18} />
                 </span>
                 <span className="block font-semibold tracking-tight text-sm sm:text-lg">{group.name}</span>
-                <span className="text-sm">{['Compare majors','Writing workshops','Compare awards','Project ideas'][i]}</span>
+                <span className="text-sm">
+                  {['Compare majors', 'Writing workshops', 'Compare awards', 'Project ideas', 'Exam guides'][i]}
+                </span>
               </a>
             )
           })}
@@ -143,9 +145,11 @@ export default function Blog({ signedIn = false }: { signedIn?: boolean }) {
               {c === 'all' ? 'All topics' : c}
             </button>
           ))}
-          {active && <span role="status" className="text-sm text-neutral-600 self-center ml-auto">
-            {count.toLocaleString('en-US')} {count === 1 ? 'article' : 'articles'}
-          </span>}
+          {active && (
+            <span role="status" className="text-sm text-neutral-600 self-center ml-auto">
+              {count.toLocaleString('en-US')} {count === 1 ? 'article' : 'articles'}
+            </span>
+          )}
           {active && (
             <button
               className="text-primary-700 font-medium text-sm p-2 underline"

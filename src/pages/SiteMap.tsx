@@ -11,6 +11,7 @@ const events: Entry[] = [
   ['/hackathons/vibex-codes-26#claim', 'Get your participation certificate'],
 ]
 const directories: Entry[] = [
+  ['/reading/olympiads','Olympiad registration, results and practice'],
   ['/reading/universities','University majors and admissions data'],
   ['/reading/admissions','College application writing workshops'],
   ['/reading/scholarships','Scholarship comparisons'],

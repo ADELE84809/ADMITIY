@@ -2,5 +2,6 @@
   {"id":"universities","name":"Universities","count":450,"title":"US university majors and admissions data","description":"Compare fields of study, three years of degree totals and historical admission rates at US universities."},
   {"id":"admissions","name":"Admissions","count":210,"title":"College application and essay workshops","description":"Work through fictional student examples and learn how to describe projects, choices and contributions in your own words."},
   {"id":"scholarships","name":"Scholarships","count":213,"title":"University of Sydney scholarship comparisons","description":"Compare award criteria, supporting evidence and questions to check with the provider before you apply."},
-  {"id":"hackathons","name":"Hackathons","count":210,"title":"Student hackathon project ideas and demos","description":"Explore project briefs, prototype decisions, sample inputs and edge cases you can show a judging panel."}
+  {"id":"hackathons","name":"Hackathons","count":210,"title":"Student hackathon project ideas and demos","description":"Explore project briefs, prototype decisions, sample inputs and edge cases you can show a judging panel."},
+  {"id":"olympiads","name":"Olympiads","count":17,"title":"Olympiad exams in India","description":"Find official results, registration, eligibility, syllabuses and past papers for SOF exams, IOQM, national science exams and the Indian Computing Olympiad."}
 ]

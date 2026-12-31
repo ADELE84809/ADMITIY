@@ -1,5 +1,7 @@
 # Admitiy
 
+[Admitiy](https://admitiy.com/) helps students research colleges, scholarships and competitions. See the [Olympiad directory for India](https://admitiy.com/reading/olympiads) and the [school club resource pack](docs/olympiads.md).
+
 [Student guides](https://admitiy.com/blog) · [University degree trends](https://admitiy.com/reading/universities) · [Application workshops](https://admitiy.com/reading/admissions) · [Scholarship comparisons](https://admitiy.com/reading/scholarships) · [Hackathon project briefs](https://admitiy.com/reading/hackathons)
 
 The university guides use historical NCES IPEDS data. Rebuild the extract with

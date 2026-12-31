@@ -1,3 +1,4 @@
+import { olympiadArticles, finder } from './olympiads.mjs'
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { admissionArticles } from './admissionArticles.mjs'
 import { hackathonArticles } from './hackathonArticles.mjs'
@@ -6,6 +7,7 @@ import { universityArticles } from './universityArticles.mjs'
 import { render, escape as esc, link } from './catalogue.mjs'
 const collections = JSON.parse(await readFile('src/data/collections.json', 'utf8'))
 const builders = {
+  olympiads: olympiadArticles,
   universities: universityArticles,
   admissions: admissionArticles,
   scholarships: scholarshipArticles,
@@ -14,6 +16,7 @@ const builders = {
 const archive = (g) => '/reading/' + g.id
 const blog = '/blog'
 const credits = {
+  olympiads: 'Independent student guide · Check the organiser for current notices',
   universities: 'Analysis of historical NCES IPEDS data',
   admissions: 'Fictional student examples for writing practice',
   scholarships: 'Independent comparison using published award records',
@@ -112,7 +115,25 @@ export async function generateArticles() {
       rows.push(p)
     }
     const hub = archive(g)
-    const body = `<div class="intro ${g.id}"><p class="kicker">${g.name}</p><h1>${g.title}</h1><p class="lead">${g.description}</p></div>
+    const directory =
+      g.id === 'olympiads'
+        ? `<section class="exam-finder"><h2>What do you need today?</h2>
+<div class="exam-links">${[
+            ['olympiad-sof-results-roll-number-help', 'SOF results'],
+            ['olympiad-sof-school-registration', 'School registration'],
+            ['olympiad-ioqm-result-cutoff-region', 'IOQM cutoffs'],
+            ['olympiad-nse-student-registration', 'NSE registration'],
+            ['olympiad-maths-past-papers-and-solutions', 'Maths past papers'],
+            ['olympiad-indian-computing-zio-zco', 'ZIO and ZCO'],
+          ]
+            .map(([slug, text]) => link('/blog/' + slug, text))
+            .join('')}</div>
+<h2>Official links by subject</h2><p>Match the organiser on your school circular before selecting an exam. Enter personal details only on the official portal.</p>
+<div class="exam-grid">${finder.map(([name, exam, url]) => `<a href="${esc(url)}"><strong>${esc(name)} ↗</strong><span>${esc(exam)}</span></a>`).join('')}</div>
+<p class="tools">${link('https://results.sofworld.org/results', 'Official SOF results ↗')} ${link('/olympiad-planner.csv', 'Download the study planner (CSV)')}</p>
+<h2>Preparation and application guides</h2></section>`
+        : ''
+    const body = `<div class="intro ${g.id}"><p class="kicker">${g.name}</p><h1>${g.title}</h1><p class="lead">${g.description}</p></div>${directory}
   <div class="lookup" hidden><label>Search this collection<input type="search" autocomplete="off" placeholder="Search by topic or keyword"></label><p role="status"></p></div>
   <ul class="library">${rows
     .sort((a, b) => a.title.localeCompare(b.title, 'en'))
@@ -125,7 +146,7 @@ export async function generateArticles() {
       'dist' + hub + '.html',
       render({
         path: hub,
-        title: g.title,
+        title: g.id === 'olympiads' ? 'Olympiad exams in India · Results, registration and past papers' : g.title,
         description: g.description,
         crumbs: [[blog, 'Blog']],
         body,

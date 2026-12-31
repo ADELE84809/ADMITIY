@@ -220,6 +220,78 @@
   }
 }
 
-.citation{padding:16px 20px;background:var(--pale);border-radius:14px;margin-top:32px;overflow-wrap:anywhere}
-.citation summary{cursor:pointer;font-weight:600;color:var(--blue)}
-.citation p{font-size:16px}
+.citation {
+  padding: 16px 20px;
+  background: var(--pale);
+  border-radius: 14px;
+  margin-top: 32px;
+  overflow-wrap: anywhere;
+}
+.citation summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: var(--blue);
+}
+.citation p {
+  font-size: 16px;
+}
+
+.olympiads .intro,
+.intro.olympiads {
+  background: #eef0ff;
+}
+.exam-grid,
+.exam-links {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 20px 0 36px;
+}
+.exam-grid a,
+.exam-links a {
+  display: block;
+  padding: 18px;
+  border-radius: 14px;
+  text-decoration: none;
+  border: 1px solid var(--line);
+}
+.exam-links a {
+  background: #143680;
+  color: white;
+  font-weight: 600;
+}
+.exam-links a:hover {
+  background: #154de0;
+}
+.exam-grid a:hover {
+  background: var(--pale);
+}
+.exam-grid span {
+  display: block;
+  color: var(--mid);
+  margin-top: 5px;
+  font-size: 0.92rem;
+}
+.exam-finder .tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px 32px;
+  margin-bottom: 42px;
+}
+@media (max-width: 780px) {
+  .exam-grid,
+  .exam-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .exam-grid a,
+  .exam-links a {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+}
+@media (max-width: 370px) {
+  .exam-grid {
+    grid-template-columns: 1fr;
+  }
+}
