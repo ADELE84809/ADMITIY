@@ -1,4 +1,4 @@
-import { useEffect, useState, useMemo } from 'react'
+import { useDeferredValue, useEffect, useState, useMemo } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { ArrowUpRight, Search, Bookmark } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
@@ -46,20 +46,19 @@ export default function Universities() {
   }
   const countries = useMemo(() => [...new Set(rows.map((r) => r.country))].sort(), [rows])
   const tags = useMemo(() => [...new Set(rows.flatMap((r) => r.tags || []))].sort(), [rows])
-  const matches = schoolMatcher(get('q'))
-  const savedItems = new Set(saved)
-  const filtered = rows.filter(
-    (s) =>
-      (!get('country') || s.country === get('country')) &&
-      (!get('type') || s.type === get('type')) &&
-      (!get('tag') || s.tags?.includes(get('tag'))) &&
-      (!get('saved') || savedItems.has(s.catalogueId || s.id)) &&
-      matches(s),
-  )
+  const term = useDeferredValue(get('q'))
+  const country = get('country'), type = get('type'), tag = get('tag'), onlySaved = get('saved')
   const sort = get('sort')
-  if (sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name))
-  if (sort === 'ranking' || sort === 'acceptance_rate' || sort === 'tuition')
-    filtered.sort((a, b) => (a[sort] ?? Infinity) - (b[sort] ?? Infinity))
+  const savedItems = useMemo(() => new Set(saved), [saved])
+  const filtered = useMemo(() => {
+    const matches = schoolMatcher(term)
+    const result = rows.filter(s => (!country || s.country === country) && (!type || s.type === type) &&
+      (!tag || s.tags?.includes(tag)) && (!onlySaved || savedItems.has(s.catalogueId || s.id)) && matches(s))
+    if (sort === 'name') result.sort((a,b) => a.name.localeCompare(b.name))
+    if (sort === 'ranking' || sort === 'acceptance_rate' || sort === 'tuition')
+      result.sort((a,b) => (a[sort] ?? Infinity) - (b[sort] ?? Infinity))
+    return result
+  }, [term, country, type, tag, onlySaved, savedItems, rows, sort])
   const pages = Math.max(1, Math.ceil(filtered.length / 18)),
     current = Math.min(page, pages)
   function filter(k: string, label: string, options: string[]) {

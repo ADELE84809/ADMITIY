@@ -2,15 +2,16 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import './index.css'
-import App from './App'
 import { setSeo } from './lib/seo'
 import Auth from './pages/Auth'
-import Blog from './pages/Blog'
-import BlogPost from './pages/BlogPost'
 import { AuthProvider, useAuth } from './lib/AuthContext'
 import ErrorBoundary from './components/ErrorBoundary'
 import NotFound from './pages/NotFound'
 
+const App = React.lazy(() => import('./App'))
+const Blog = React.lazy(() => import('./pages/Blog'))
+const BlogPost = React.lazy(() => import('./pages/BlogPost'))
+const SiteMap = React.lazy(() => import('./pages/SiteMap'))
 const Hackathons = React.lazy(() => import('./pages/Hackathons'))
 const Dashboard = React.lazy(() => import('./pages/Dashboard'))
 const Universities = React.lazy(() => import('./pages/Universities'))
@@ -26,7 +27,7 @@ const ProfileScorer = React.lazy(() => import('./pages/ProfileScorer'))
 function AuthGate() {
   const { user, loading, recovering } = useAuth()
   const { pathname, search } = useLocation()
-  const returnTo = search === '?from=hackathons' ? '/hackathons#list' : '/'
+  const returnTo = search === '?from=hackathons' ? '/hackathons/list' : '/'
 
   if (loading) {
     return (
@@ -61,7 +62,7 @@ function AuthGate() {
   )
 }
 
-// Public routes (blog) must be crawlable without sign-in; everything else sits behind AuthGate.
+// Keep public routes outside the student account gate.
 function PublicRoutes() {
   const { user } = useAuth()
   const { pathname, hash } = useLocation()
@@ -74,6 +75,8 @@ function PublicRoutes() {
   }, [pathname, hash])
   return (
     <Routes>
+      <Route path="/sitemap" element={<SiteMap signedIn={!!user} />} />
+      <Route path="/hackathons/list" element={<Hackathons />} />
       <Route path="/hackathons" element={<Hackathons />} />
       <Route path="/hackathons/vibex-codes-26" element={<Hackathons />} />
       <Route path="/certificate/:id" element={<Hackathons />} />

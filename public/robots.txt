@@ -1,17 +1,4 @@
 User-agent: *
 Allow: /
-Allow: /blog
-Allow: /blog/
-
-# Block crawling of authenticated app pages (they require sign-in and have no SEO value)
-Disallow: /dashboard
-Disallow: /universities
-Disallow: /simulator
-Disallow: /sat-prep
-Disallow: /roadmaps
-Disallow: /extracurriculars
-Disallow: /scholarships
-Disallow: /research
-Disallow: /profile-scorer
 
 Sitemap: https://admitiy.com/sitemap.xml

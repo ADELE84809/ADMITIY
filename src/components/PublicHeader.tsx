@@ -8,7 +8,7 @@ export default function PublicHeader({ signedIn = false }: { signedIn?: boolean 
   const trigger = useRef<HTMLButtonElement>(null)
   const reading = pathname.startsWith('/blog')
   const links = <>
-    {!reading && !pathname.startsWith("/hackathons") && !pathname.startsWith("/certificate/") && <>
+    {!reading && pathname !== "/sitemap" && !pathname.startsWith("/hackathons") && !pathname.startsWith("/certificate/") && <>
       <a href="#features">Planning tools</a>
       <a href="#deadlines">Deadlines</a>
     </>}

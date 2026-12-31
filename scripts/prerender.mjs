@@ -1,3 +1,4 @@
+import { generateCatalogue } from './catalogue.mjs'
 import { createServer } from 'vite'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
@@ -12,7 +13,7 @@ try {
   const seen = new Set()
   const urls = []
   for (const { path, updated } of [...pages, { path: '/app' }]) {
-    if (seen.has(path) || !/^\/(?:app|hackathons(?:\/vibex-codes-26)?|blog(?:\/[a-z0-9-]+)?)?$/.test(path)) throw Error('Invalid path ' + path)
+    if (seen.has(path) || !/^\/(?:app|sitemap|hackathons(?:\/(?:list|vibex-codes-26))?|blog(?:\/[a-z0-9-]+)?)?$/.test(path)) throw Error('Invalid path ' + path)
     seen.add(path)
     const { head, body } = render(path)
     const file = path === '/' ? 'dist/index.html' : 'dist' + path + '.html'
@@ -32,6 +33,13 @@ try {
     const title = html.match(/<title>(.*?)<\/title>/)[1]
     const summary = html.match(/<meta name="description" content="([^"]*)"/)[1]
     await writeFile(file, html.replace('</head>', () => staticShareTags(path, title, summary) + '</head>'))
+    urls.push('<url><loc>' + site + path + '</loc></url>')
+  }
+  const catalogue = await generateCatalogue(server)
+  for (const path of catalogue) {
+    if (seen.has(path) || !/^\/(?:colleges|funding|research-projects|activities)(?:\/[a-z0-9-]+)?$/.test(path))
+      throw Error('Invalid or repeated catalogue URL ' + path)
+    seen.add(path)
     urls.push('<url><loc>' + site + path + '</loc></url>')
   }
   await writeFile('dist/sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + urls.join('\n') + '\n</urlset>\n')

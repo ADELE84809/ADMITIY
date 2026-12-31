@@ -59,8 +59,15 @@ export default function Auth() {
         <section className="public-width py-10 lg:py-14" id="features">
           <div className="flex flex-wrap items-baseline justify-between gap-2 mb-6">
             <h2 className="section-heading">Where would you like to start?</h2>
-            <span className="text-sm text-neutral-600">Sign in to use these tools</span>
+            <span className="text-sm text-neutral-600">Browse freely or sign in to save your work</span>
           </div>
+          <nav aria-label="Public directories" className="flex flex-wrap gap-x-6 gap-y-3 text-sm font-medium text-primary-700 mb-6">
+            <a href="/colleges">University directory</a>
+            <a href="/funding">Scholarship directory</a>
+            <a href="/research-projects">Research projects</a>
+            <a href="/activities">Extracurricular ideas</a>
+            <Link to="/hackathons">Hackathon listings</Link>
+          </nav>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {tools.map(({ title, icon: Icon, text, path, color }) => (
               <Link to={path} key={path} className="card-hover p-5 group hover:border-primary-300">
@@ -96,7 +103,7 @@ export default function Auth() {
             <p className="text-sm text-neutral-300 mt-2">Confirm fees and application requirements with each university.</p>
           </div>
           <div className="flex flex-wrap gap-5 text-sm font-medium">
-            <a href="#deadlines">Deadlines</a><Link to="/blog">Admissions blog</Link><Link to="/signin">Sign in</Link>
+            <a href="#deadlines">Deadlines</a><Link to="/hackathons/list">List a hackathon</Link><Link to="/blog">Admissions blog</Link><Link to="/sitemap">Site map</Link><Link to="/signin">Sign in</Link>
           </div>
         </div>
       </footer>

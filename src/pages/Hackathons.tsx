@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useParams } from 'react-router-dom'
 import { ArrowUpRight, ArrowLeft, BadgeCheck, CodeXml, Plus, Mail, CalendarDays } from 'lucide-react'
 import { useAuth } from '../lib/AuthContext'
 import { eventRequest } from '../lib/events'
@@ -29,7 +29,9 @@ export default function Hackathons() {
   const { user } = useAuth()
   const { pathname, hash } = useLocation()
   const { id } = useParams()
-  const detail = pathname.replace(/\/+$/, '') === vibex
+  const currentPath = pathname.replace(/\/+$/, '')
+  const detail = currentPath === vibex
+  const listing = currentPath === '/hackathons/list'
   const [status, setStatus] = useState<Status>('checking')
   const [events, setEvents] = useState<Listing[]>([])
   useEffect(() => {
@@ -52,11 +54,12 @@ export default function Hackathons() {
   useEffect(() => {
     if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
   }, [hash, pathname, status])
+  if (currentPath === '/hackathons' && hash === '#list') return <Navigate to="/hackathons/list" replace />
   return (
     <div className="min-h-screen bg-white">
       <PublicHeader signedIn={!!user} />
       <main id="content" className="event-page public-width pt-8 sm:pt-14 pb-16">
-        {(detail || id) && (
+        {(listing || detail || id) && (
           <Link to="/hackathons" className="inline-flex gap-2 items-center mb-6 font-medium text-blue-700">
             <ArrowLeft size={17} />
             All hackathons
@@ -66,6 +69,8 @@ export default function Hackathons() {
           <Verify key={id} id={id} />
         ) : detail ? (
           <EventDetail />
+        ) : listing ? (
+          <Proposal status={status} />
         ) : (
           <>
             <div className="flex flex-wrap gap-5 items-end justify-between mb-8">
@@ -73,15 +78,15 @@ export default function Hackathons() {
                 <p className="kicker text-blue-700 flex items-center gap-2">
                   <CodeXml size={18} /> Student community
                 </p>
-                <h1 className="text-5xl sm:text-6xl mt-3 tracking-tighter">Hackathons</h1>
+                <h1 className="text-5xl sm:text-6xl mt-3 tracking-tighter">Student hackathons</h1>
                 <p className="text-slate-600 mt-3">
-                  Find a build challenge or bring your event to Admitiy students.
+                  Browse hackathon listings, revisit past challenges or claim your participation certificate.
                 </p>
               </div>
-              <a className="btn-primary flex gap-2 items-center" href="#list">
+              <Link className="btn-primary flex gap-2 items-center" to="/hackathons/list">
                 <Plus size={18} />
                 List a hackathon
-              </a>
+              </Link>
             </div>
             {events
               .filter((e) => new Date(e.event_date + 'T23:59:59') >= new Date())
@@ -124,7 +129,17 @@ export default function Hackathons() {
               .map((e) => (
                 <Community key={e.id} data={e} />
               ))}
-            <Proposal status={status} />
+            <div className="mt-10 flex flex-wrap justify-between gap-4 text-sm text-slate-600">
+              <p>
+                Organising a coding competition?{' '}
+                <Link className="underline text-blue-700" to="/hackathons/list">
+                  Submit your hackathon listing
+                </Link>
+              </p>
+              <Link className="underline" to="/sitemap">
+                Site map
+              </Link>
+            </div>
           </>
         )}
       </main>
@@ -224,17 +239,29 @@ function Proposal({ status }: { status: Status }) {
   }
   const now = new Date()
   return (
-    <section id="list" className="grid lg:grid-cols-[1fr_1.5fr] gap-7 lg:gap-16 mt-14 pt-10 border-t">
+    <section id="list" className="grid lg:grid-cols-[1fr_1.5fr] gap-7 lg:gap-16 mt-4 items-start">
       <div>
         <p className="kicker text-blue-700">For organisers</p>
-        <h2 className="text-3xl sm:text-4xl tracking-tight mt-3">List a hackathon</h2>
+        <h1 className="text-4xl sm:text-5xl tracking-tight mt-3">List a hackathon</h1>
         <p className="mt-4 text-slate-600 leading-7">
-          Share the challenge, who can enter and the official registration page. We review each listing before
-          publishing. Keep personal contact details out of the description.
+          Invite students to your online or in-person coding competition. We review every hackathon listing before
+          it appears in the{' '}
+          <Link className="underline text-blue-700" to="/hackathons">
+            student directory
+          </Link>
+          .
         </p>
+        <h2 className="mt-7 text-xl">What to include</h2>
+        <ul className="mt-3 space-y-2 list-disc pl-5 text-slate-600 marker:text-blue-600">
+          <li>Describe what teams will build and who can enter.</li>
+          <li>Include team size, fees and the registration deadline with its time zone.</li>
+          <li>
+            Link to the official registration page. Leave personal contact details out of the public description.
+          </li>
+        </ul>
         {emailOnly && (
           <p className="mt-4 text-sm text-slate-600">
-            Send your listing to {contact} for review.
+            Choose “Prepare email” to create a draft, then send it to <span className="break-all">{contact}</span>.
             {status === 'ready' && (
               <>
                 {' '}
@@ -254,7 +281,7 @@ function Proposal({ status }: { status: Status }) {
           setDraft('')
           setResult('')
         }}
-        className="grid sm:grid-cols-2 gap-4"
+        className="grid sm:grid-cols-2 gap-4 rounded-2xl bg-slate-50 border border-slate-200 p-4 sm:p-7 min-w-0"
       >
         <label>
           Event name
@@ -319,7 +346,7 @@ function Proposal({ status }: { status: Status }) {
               Open email draft
             </a>
           )}
-          <p role="status" className="text-sm text-slate-700">
+          <p role="status" className="text-sm text-slate-700 break-words">
             {result}
           </p>
         </div>

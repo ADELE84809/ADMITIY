@@ -11,6 +11,8 @@
     "test:events": "npm --prefix events-api test"
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^6.0.2",
+    "@fontsource-variable/lora": "^6.0.2",
     "@fontsource/cormorant-garamond": "^6.0.2",
     "@fontsource/space-grotesk": "^6.0.2",
     "@supabase/supabase-js": "^2.14.0",

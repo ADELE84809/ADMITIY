@@ -2,6 +2,46 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "rewrites": [
     {
+      "source": "/colleges",
+      "destination": "/colleges.html"
+    },
+    {
+      "source": "/colleges/:slug",
+      "destination": "/colleges/:slug.html"
+    },
+    {
+      "source": "/funding",
+      "destination": "/funding.html"
+    },
+    {
+      "source": "/funding/:slug",
+      "destination": "/funding/:slug.html"
+    },
+    {
+      "source": "/research-projects",
+      "destination": "/research-projects.html"
+    },
+    {
+      "source": "/research-projects/:slug",
+      "destination": "/research-projects/:slug.html"
+    },
+    {
+      "source": "/activities",
+      "destination": "/activities.html"
+    },
+    {
+      "source": "/activities/:slug",
+      "destination": "/activities/:slug.html"
+    },
+    {
+      "source": "/sitemap",
+      "destination": "/sitemap.html"
+    },
+    {
+      "source": "/hackathons/list",
+      "destination": "/hackathons/list.html"
+    },
+    {
       "source": "/hackathons",
       "destination": "/hackathons.html"
     },

@@ -13,18 +13,24 @@ export function metadata(path: string) {
   const url = site + path
   const event = path === '/hackathons/vibex-codes-26'
   const directory = path === '/hackathons'
-  const indexable = directory || event || home || blog || !!post
+  const listing = path === '/hackathons/list'
+  const map = path === '/sitemap'
+  const indexable = listing || map || directory || event || home || blog || !!post
   const title = event ? 'VibeX Codes ’26 | Participation certificate and recap | Admitiy'
-    : directory ? 'Student hackathons | Find or list a coding event | Admitiy'
+    : listing ? 'List a hackathon | Submit a student coding event | Admitiy'
+    : directory ? 'Student hackathon listings and coding competitions | Admitiy'
+    : map ? 'Site map | Hackathons, admissions guides and tools | Admitiy'
     : path.startsWith('/certificate/') ? 'Certificate verification | Admitiy'
     : post ? post.title + ' | Admitiy'
     : blog ? 'College admissions blog | IIT, SAT and scholarships | Admitiy'
     : home ? 'Admitiy | College admissions, scholarships and SAT planning'
     : path.startsWith('/blog/') ? 'Article not found | Admitiy' : 'Student account | Admitiy'
   const summary = event ? 'Get your VibeX Codes ’26 participation certificate and revisit the 16 November 2026 online hackathon, judging and awards.'
-    : directory ? 'Explore coding challenges for students, get your VibeX Codes certificate or submit a hackathon for review.'
+    : listing ? 'Submit a hackathon listing for review on Admitiy. Share your online or in-person coding challenge, eligibility, dates and official registration link with students.'
+    : directory ? 'Browse student hackathon listings, explore the VibeX Codes ’26 recap, download a participation certificate or list your own coding competition.'
+    : map ? 'Browse Admitiy pages for student hackathons, VibeX certificates, college admissions guides, study tools and ChatGPT support.'
     : post?.excerpt ?? (blog ? 'Read admissions guides and debates about IIT, JEE, SAT retakes, college essays, UK scholarships and studying abroad after Class 12.' : description)
-  const keywords = event || directory ? ['student hackathons','VibeX Codes 26','participation certificate','online coding competitions'] : post?.tags ?? topics
+  const keywords = listing ? ['hackathon listing', 'list a hackathon', 'submit a coding competition'] : event || directory ? ['student hackathons','VibeX Codes 26','participation certificate','online coding competitions'] : post?.tags ?? topics
   const schema = []
   if (post) {
     schema.push({
@@ -41,8 +47,19 @@ export function metadata(path: string) {
       mainEntity: post.faqs.map(f => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
     })
   } else if (indexable) {
-    schema.push({ '@context': 'https://schema.org', '@type': event ? 'WebPage' : directory ? 'CollectionPage' : blog ? 'Blog' : 'WebSite',
-      name: event || directory ? title : blog ? 'Admitiy Blog' : 'Admitiy', url, description: summary })
+    const type = directory || map ? 'CollectionPage' : blog ? 'Blog' : home ? 'WebSite' : 'WebPage'
+    schema.push({ '@context': 'https://schema.org', '@type': type,
+      name: home ? 'Admitiy' : title, url, description: summary })
+    if (directory || event || listing) {
+      const trail = [['Home', '/'], ['Hackathons', '/hackathons']]
+      if (event || listing) trail.push([listing ? 'List a hackathon' : 'VibeX Codes ’26', path])
+      schema.push({
+        '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+        itemListElement: trail.map(([name, href], i) => ({
+          '@type': 'ListItem', position: i + 1, name, item: site + href,
+        })),
+      })
+    }
   }
   return {
     title, canonical: indexable ? url : '', schema,
