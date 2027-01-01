@@ -90,7 +90,7 @@ export default function SiteMap({ signedIn = false }: { signedIn?: boolean }) {
         <p className="kicker text-primary-700">Admitiy</p>
         <h1 className="font-serif text-5xl sm:text-6xl tracking-tight mt-2">Site map</h1>
         <p className="text-slate-600 mt-4 mb-10">
-          Find a hackathon, read an admissions guide or open a planning tool.
+          Find school, undergraduate and postgraduate guides, study abroad resources, hackathons and planning tools.
         </p>
         <div className="grid lg:grid-cols-[1fr_1.7fr] gap-10 lg:gap-24">
           <div className="space-y-9">

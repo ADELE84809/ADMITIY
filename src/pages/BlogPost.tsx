@@ -22,7 +22,9 @@ export default function BlogPost({ signedIn = false }: { signedIn?: boolean }) {
     )
   }
 
-  const related = BLOG_POSTS.filter(p => p.slug !== post.slug && p.category === post.category).slice(0, 2)
+  const peers = BLOG_POSTS.filter(p => p.category === post.category)
+  const current = peers.indexOf(post)
+  const related = [...peers.slice(current + 1), ...peers.slice(0, current)].slice(0, 2)
   const share = async () => {
     const url = window.location.origin + '/blog/' + post.slug
     try {

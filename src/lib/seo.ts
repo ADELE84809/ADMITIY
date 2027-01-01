@@ -3,7 +3,7 @@ import { BLOG_POSTS } from '../data/blogPosts'
 export const site = 'https://admitiy.com'
 const shareImage = site + '/admitiy-share-v1.png'
 const shareAlt = 'Admitiy graduation cap and wordmark'
-const description = 'Compare universities, plan SAT preparation, explore scholarships and practise college applications. Read admissions guides for India and studying abroad.'
+const description = 'Plan school subjects, entrance exams and university applications. Compare scholarships, undergraduate degrees and postgraduate options in India and abroad.'
 const topics = ['college admissions planning', 'Indian students studying abroad', 'SAT registration dates', 'JEE counselling', 'undergraduate scholarships', 'Common App essays']
 
 export function metadata(path: string) {
@@ -22,17 +22,22 @@ export function metadata(path: string) {
     : map ? 'Site map | Hackathons, admissions guides and tools | Admitiy'
     : path.startsWith('/certificate/') ? 'Certificate verification | Admitiy'
     : post ? post.title + ' | Admitiy'
-    : blog ? 'Olympiads, admissions, scholarships and hackathons | Admitiy'
-    : home ? 'Admitiy | College admissions, scholarships and SAT planning'
+    : blog ? 'School, university and postgraduate study guides | Admitiy'
+    : home ? 'Admitiy | University admissions, exams and scholarships'
     : path.startsWith('/blog/') ? 'Article not found | Admitiy' : 'Student account | Admitiy'
   const summary = event ? 'Get your VibeX Codes ’26 participation certificate and revisit the 16 November 2026 online hackathon, judging and awards.'
     : listing ? 'Submit a hackathon listing for review on Admitiy. Share your online or in-person coding challenge, eligibility, dates and official registration link with students.'
     : directory ? 'Browse student hackathon listings, explore the VibeX Codes ’26 recap, download a participation certificate or list your own coding competition.'
     : map ? 'Browse Admitiy pages for student hackathons, VibeX certificates, college admissions guides, study tools and ChatGPT support.'
-    : post?.excerpt ?? (blog ? 'Find Olympiad registration and results guides, compare universities and scholarships, practise college essays and explore hackathon projects.' : description)
+    : post?.excerpt ?? (blog ? 'Explore school Olympiads, JEE and CUET, Common App examples, UCAS, master’s funding, PhD proposals and student hackathons.' : description)
   const keywords = listing ? ['hackathon listing', 'list a hackathon', 'submit a coding competition'] : event || directory ? ['student hackathons','VibeX Codes 26','participation certificate','online coding competitions'] : post?.tags ?? topics
   const schema = []
   if (post) {
+    schema.push({
+      '@context': 'https://schema.org', '@type': 'BreadcrumbList',
+      itemListElement: [['Home', site + '/'], ['Student guides', site + '/blog'], [post.title, url]]
+        .map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })),
+    })
     schema.push({
       '@context': 'https://schema.org', '@type': 'BlogPosting', headline: post.title,
       description: summary, keywords, articleSection: post.category,

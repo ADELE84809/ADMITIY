@@ -97,14 +97,14 @@ export default function Blog({ signedIn = false }: { signedIn?: boolean }) {
         <p className="kicker text-primary-700">Student guides</p>
         <h1 className="font-serif text-4xl sm:text-5xl tracking-tight mb-4">The Admitiy blog</h1>
         <p className="text-neutral-600 leading-7 mb-7">
-          Explore Olympiads, university admissions, scholarships and student hackathons.
+          Explore school subjects and Olympiads, undergraduate admissions, postgraduate funding and study abroad.
         </p>
         <div className="relative mb-4">
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-500" />
           <input
             type="search"
             aria-label="Search articles"
-            placeholder="Search colleges, SOF, IOQM…"
+            placeholder="Search CUET, UCAS, scholarships…"
             value={search}
             onChange={(e) => {
               setLimit(8)

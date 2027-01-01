@@ -6,6 +6,13 @@ import PublicHeader from '../components/PublicHeader'
 import Deadlines from '../components/Deadlines'
 import { guides } from '../data/guides'
 
+const studyPaths: [string, [string,string][]][] = [
+  ['School', [['Choosing subjects after boards','how-to-choose-school-subjects'],['Olympiad medal or project?','olympiad-medal-or-independent-project'],['Common App activities','common-app-activities-examples']]],
+  ['Undergraduate', [['CUET UG subject selection','cuet-ug-subject-selection'],['Should you repeat JEE Main?','jee-main-drop-year-decision'],['NEET UG counselling','neet-ug-counselling-checklist']]],
+  ['Postgraduate', [['CUET PG paper codes','cuet-pg-paper-codes'],['MBA or MTech?','mba-or-mtech-after-engineering'],['PhD research proposals','phd-research-proposal']]],
+  ['Study abroad', [['UK personal statements','ucas-personal-statement-questions'],['US graduate funding','us-graduate-assistantship-offers'],['Erasmus Mundus scholarships','erasmus-mundus-joint-masters-scholarships']]],
+]
+
 const tools = [
   { title: 'Explore colleges', icon: Building2, path: '/universities', text: 'Search by city and country, then save a shortlist.', color: 'bg-primary-50 text-primary-700' },
   { title: 'Find scholarships', icon: Wallet, path: '/scholarships', text: 'Explore 300+ awards by field and eligibility.', color: 'bg-emerald-50 text-emerald-700' },
@@ -79,6 +86,28 @@ export default function Auth() {
                 <p className="text-sm leading-6 mt-1 text-neutral-600">{text}</p>
               </Link>
             ))}
+          </div>
+        </section>
+        <section className="bg-slate-50 border-y border-slate-200" aria-labelledby="study-paths" id="study-guides">
+          <div className="public-width py-10 md:py-14">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <h2 className="section-heading" id="study-paths">What are you planning next?</h2>
+              <a className="inline-flex items-center gap-2 font-medium text-primary-700 hover:underline" href="/university-comparison.csv" download>
+                Download the university comparison sheet <ArrowUpRight size={16} aria-hidden />
+              </a>
+            </div>
+            <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6 mt-8">
+              {studyPaths.map(([label, links]) => (
+                <div key={label} className="border-t border-slate-300 pt-4">
+                  <h3 className="font-serif text-2xl mb-3">{label}</h3>
+                  {links.map(([title, slug]) => (
+                    <Link key={slug} className="flex items-center justify-between gap-2 text-sm py-3 text-primary-800 hover:underline" to={'/blog/' + slug}>
+                      {title}<ArrowRight size={15} className="shrink-0" aria-hidden />
+                    </Link>
+                  ))}
+                </div>
+              ))}
+            </div>
           </div>
         </section>
         <Deadlines />

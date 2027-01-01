@@ -1,11 +1,12 @@
 import { guides } from './guides'
+import { pathways } from './pathways'
 
 export type BlogPost = {
   slug: string
   title: string
   excerpt: string
   content: { type: 'p' | 'h2' | 'h3' | 'list' | 'callout'; text?: string; items?: string[] }[]
-  category: 'Controversial' | 'Guides' | 'Comparisons' | 'Exams' | 'Abroad'
+  category: 'School' | 'Undergraduate' | 'Postgraduate' | 'Controversial' | 'Guides' | 'Comparisons' | 'Exams' | 'Abroad'
   tags: string[]
   readMinutes: number
   updated: string
@@ -708,7 +709,7 @@ const archive: BlogPost[] = [
   },
 ]
 
-export const BLOG_POSTS: BlogPost[] = [...guides, ...archive].map(post => {
+export const BLOG_POSTS: BlogPost[] = [...pathways, ...guides, ...archive].map(post => {
   const words = post.content.map(b => b.text ?? b.items?.join(' ')).join(' ').trim().split(/\s+/).length
   return { ...post, readMinutes: Math.max(1, Math.ceil(words / 200)) }
 })
