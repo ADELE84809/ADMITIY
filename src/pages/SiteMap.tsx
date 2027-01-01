@@ -125,9 +125,6 @@ export default function SiteMap({ signedIn = false }: { signedIn?: boolean }) {
             ))}
           </div>
         </div>
-        <a className="inline-block mt-12 text-sm underline text-primary-700" href="/sitemap.xml">
-          XML sitemap
-        </a>
       </main>
     </div>
   )
