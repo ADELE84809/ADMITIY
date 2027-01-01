@@ -127,6 +127,10 @@ export default function AccountDialog({ initial, onClose, invalidLink }: {
         {complete ? <button className="btn-primary w-full" onClick={onClose}>Continue</button> :
         <form onSubmit={e => { e.preventDefault(); void submit() }}>
           <fieldset disabled={busy} className="space-y-4 text-sm">
+            {(mode === 'signin' || mode === 'signup') && <p className="text-xs leading-5 text-neutral-600">
+              Admitiy stores your email in a private account directory for account administration.
+              For removal, contact admitiy.founder@gmail.com.
+            </p>}
             {mode !== 'update' && <label className="block font-medium">Email address
               <input name="email" autoComplete="email" type="email" required placeholder="you@example.com" className="input-field mt-1.5 font-normal" value={email}
                 onChange={e => { setEmail(e.target.value); setError(''); setNotice('') }} />

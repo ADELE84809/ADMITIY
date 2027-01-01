@@ -1,5 +1,6 @@
 import { createHmac } from 'node:crypto'
 import { get, put } from '@vercel/blob'
+import { registerAccount, directoryPage, isOwner } from '../directory.js'
 
 const issuer = 'https://kgaqzmxdxgdnhacpcezk.supabase.co/auth/v1'
 const origins = ['https://admitiy.com', 'https://www.admitiy.com']
@@ -182,7 +183,16 @@ export default async function handler(req, res) {
     )
     const { action, args = {} } = req.body
     let data
-    if (action === 'vibex_verify') {
+    if (action === 'directory_record') {
+      // Never use an email or user id supplied in the request body.
+      const user = await account(req.headers)
+      await registerAccount(user)
+      data = true
+    } else if (action === 'directory_list') {
+      if (!isOwner(req.headers.authorization)) return res.status(403).json({ error: 'access_denied' })
+      requireValue(args && (args.cursor === undefined || (typeof args.cursor === 'string' && args.cursor.length <= 2048)), 'invalid_request')
+      data = await directoryPage(args.cursor)
+    } else if (action === 'vibex_verify') {
       requireValue(uuid.test(args.receipt_id), 'invalid_request')
       data = await read('vibex26/' + args.receipt_id + '.json')
     } else if (action === 'vibex_claim') {

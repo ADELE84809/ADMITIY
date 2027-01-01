@@ -1,6 +1,24 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react'
 import type { User } from '@supabase/supabase-js'
-import { supabase, isSupabaseConfigured } from './supabase'
+import { supabase, supabaseAnonKey, isSupabaseConfigured } from './supabase'
+
+// One successful sync per account on this browser. Do not retain another email locally.
+async function recordSignIn(id: string, token: string, updated: string | undefined) {
+  if (location.origin !== 'https://admitiy.com' && location.origin !== 'https://www.admitiy.com') return
+  const marker = 'admitiy:directory:v1:' + id
+  const version = updated || '1'
+  try {
+    if (localStorage.getItem(marker) === version) return
+  } catch { /* Storage may be disabled. The server also deduplicates. */ }
+  try {
+    const r = await fetch('https://admitiy-events.vercel.app/api/events', {
+      method: 'POST', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer',
+      headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token, apikey: supabaseAnonKey },
+      body: JSON.stringify({ action: 'directory_record' }), signal: AbortSignal.timeout(12000)
+    })
+    if (r.ok && (await r.json()).data === true) localStorage.setItem(marker, version)
+  } catch { /* Keep authentication independent of the directory. Retry at the next sign-in. */ }
+}
 
 type AuthContextType = {
   user: User | null
@@ -26,6 +44,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (!session) setRecovering(false)
       setUser(session?.user ?? null)
       setLoading(false)
+      if (session?.user.email && !session.user.is_anonymous && (event === 'SIGNED_IN' || event === 'USER_UPDATED')) {
+        void recordSignIn(session.user.id, session.access_token, session.user.updated_at)
+      }
     })
     return () => data.subscription.unsubscribe()
   }, [])

@@ -1,8 +1,67 @@
-import { createHmac, randomBytes } from 'node:crypto'
+import { createHash, createHmac, randomBytes } from 'node:crypto'
+import { directoryPage, isOwner, registerAccount } from './directory.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import handler, { claim, keyFor, proposal, registrationSet } from './api/events.js'
 process.env.ISSUANCE_SECRET = 'testing'.repeat(6)
+
+test('only a matching owner key can access the directory', async () => {
+  const key = randomBytes(32).toString('base64url')
+  const verifier = createHash('sha256').update(key).digest('hex')
+  assert.equal(isOwner('Bearer ' + key, verifier), true)
+  assert.equal(isOwner('Bearer ' + key), false)
+  assert.equal(isOwner(undefined), false)
+  const req = {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: { action: 'directory_list' },
+  }
+  const res = {
+    setHeader() {},
+    status(s) {
+      this.code = s
+      return this
+    },
+    json(data) {
+      return data
+    },
+  }
+  assert.deepEqual(await handler(req, res), { error: 'access_denied' })
+  assert.equal(res.code, 403)
+  req.body = { action: 'directory_record', args: { email: 'spoof@example.invalid' } }
+  assert.deepEqual(await handler(req, res), { error: 'sign_in_required' })
+})
+
+test('directory deduplicates, updates changed addresses and isolates unrelated data', async () => {
+  const records = new Map()
+  let writes = 0
+  const store = {
+    read: (key) => records.get(key),
+    write(key, value) {
+      writes++
+      records.set(key, value)
+    },
+    list({ prefix, limit, cursor }) {
+      assert.equal(prefix, 'account-directory/v1/')
+      assert.equal(cursor, 'start')
+      assert.equal(limit, 25)
+      return { blobs: [...records.keys()].map((pathname) => ({ pathname })), hasMore: true, cursor: 'next' }
+    },
+  }
+  const user = { id: 'sample-id', email: 'test@example.invalid', last_sign_in_at: '2026-12-26' }
+  await assert.rejects(registerAccount({ ...user, is_anonymous: true }, store))
+  await registerAccount(user, store)
+  await registerAccount(user, store)
+  assert.equal(writes, 1)
+  await registerAccount({ ...user, email: 'changed@example.invalid' }, store)
+  assert.equal(records.size, 1)
+  assert.ok(![...records.keys()][0].includes('sample-id'))
+  records.set('inbox/private.json', { email: 'unrelated@example.invalid' })
+  const page = await directoryPage('start', store)
+  assert.equal(page.rows.length, 1)
+  assert.equal(page.rows[0].email, 'changed@example.invalid')
+  assert.equal(page.cursor, 'next')
+})
 
 test('an absent or truncated roster fails closed', async () => {
   delete process.env.VIBEX_26_ROSTER
