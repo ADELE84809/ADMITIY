@@ -172,7 +172,7 @@ export const studyGuides = [
     'Will your college count a SWAYAM course for credit?',
     'Get approval for an online elective and check assessment requirements before investing a semester.',
     ['SWAYAM credit transfer', 'online electives', 'NPTEL certificate'],
-    [['SWAYAM • Course delivery and assessment', 'https://www.swayam.gov.in/about']],
+    [['SWAYAM • Course delivery and assessment', 'https://swayam.gov.in/about']],
     '# Identify the slot the course would fill',
     'Find the exact elective or credit category in your degree plan. Compare the proposed course syllabus, duration and assessment with that requirement. Send your department the course link and ask which semester and credit value it would record.',
     '# Separate learning access from certification',
