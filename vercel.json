@@ -12,10 +12,6 @@
   ],
   "rewrites": [
     {
-      "source": "/admin",
-      "destination": "/admin.html"
-    },
-    {
       "source": "/colleges",
       "destination": "/colleges.html"
     },
