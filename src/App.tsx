@@ -9,6 +9,7 @@ import {
 import { supabase, type Notification } from './lib/supabase'
 import { useAuth } from './lib/AuthContext'
 import NotificationBell from './components/NotificationBell'
+import Usage from './components/Usage'
 
 const navItems = [
   { path: '/', label: 'Dashboard', icon: Home },
@@ -230,6 +231,7 @@ export default function App() {
         <main className="min-h-screen">
           {status==='offline' && <div role="status" className="mx-4 mt-3 px-4 py-2 text-sm text-amber-900 rounded-xl bg-amber-50">Reconnecting to your account. <button className="underline" onClick={()=>void track(userId,{kind:'reconcile'})}>Retry now</button></div>}
           <Outlet context={{ addNotification, userId }} />
+          <Usage id={userId} />
         </main>
       </div>
     </div>

@@ -23,9 +23,18 @@ export default function BlogPost({ signedIn = false }: { signedIn?: boolean }) {
     )
   }
 
-  const peers = BLOG_POSTS.filter(p => p.category === post.category)
-  const current = peers.indexOf(post)
-  const related = [...peers.slice(current + 1), ...peers.slice(0, current)].slice(0, 2)
+  const terms = (p: NonNullable<typeof post>) => new Set((p.title+' '+p.tags.join(' ')).toLowerCase().match(/[a-z]{3,}/g)?.filter(w=>!['for','how','the','and','your','what','with','from','that','are','can','you'].includes(w)))
+  const keywords = terms(post)
+  const related = BLOG_POSTS.filter(p=>p!==post).map(p=>({
+    p, score:[...terms(p)].filter(w=>keywords.has(w)).length*2+Number(p.category===post.category)
+  })).sort((a,b)=>b.score-a.score).slice(0,2).map(x=>x.p)
+  const action = /scholarship|funding|financial aid/i.test(post.title)
+    ? ['scholarships','Save scholarships','Keep funding options together in a free account.']
+    : /\bsat\b|bluebook/i.test(post.title)
+    ? ['sat-prep','Open SAT practice','Sign in for SAT practice resources and score analysis.']
+    : /activities|profile|extracurricular/i.test(post.title)
+    ? ['profile-scorer','Check my profile','Sign in to review your profile and decide what to work on next.']
+    : ['universities','Build my shortlist','Sign in to save universities and track your progress.']
   const share = async () => {
     const url = window.location.origin + '/blog/' + post.slug
     try {
@@ -58,6 +67,11 @@ export default function BlogPost({ signedIn = false }: { signedIn?: boolean }) {
         </header>
         <p className="text-lg sm:text-xl text-neutral-700 leading-relaxed border-l-4 border-primary-300 pl-4 mb-8">{post.excerpt}</p>
         {slug === 'final-grade-calculator' && <GradeTarget />}
+        {!signedIn && <aside className="mb-8 flex flex-wrap items-center justify-between gap-3 border-y border-neutral-200 py-4">
+          <p className="text-sm text-neutral-600">{action[2]}</p>
+          <Link className="btn-primary text-sm" to={'/'+action[0]}>{action[1]}</Link>
+          <Link className="text-sm underline" to={'/signup?from='+action[0]}>Create free account</Link>
+        </aside>}
         {slug === 'weighted-average-marks' && <Link className="block underline mb-6" to="/blog/final-grade-calculator">Calculate the exam mark you need</Link>}
         <div className="space-y-5">
           {post.content.map((block, i) => {

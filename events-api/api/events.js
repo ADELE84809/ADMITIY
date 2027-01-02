@@ -186,7 +186,7 @@ export default async function handler(req, res) {
     if (action === 'directory_record') {
       // Never use an email or user id supplied in the request body.
       const user = await account(req.headers)
-      await registerAccount(user)
+      await registerAccount(user, undefined, args?.usage)
       data = true
     } else if (action === 'directory_list') {
       if (!isOwner(req.headers.authorization)) return res.status(403).json({ error: 'access_denied' })

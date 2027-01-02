@@ -27,7 +27,9 @@ const ProfileScorer = React.lazy(() => import('./pages/ProfileScorer'))
 function AuthGate() {
   const { user, loading, recovering } = useAuth()
   const { pathname, search } = useLocation()
-  const returnTo = search === '?from=hackathons' ? '/hackathons/list' : '/'
+  const from = new URLSearchParams(search).get('from') || ''
+  const returnTo = from === 'hackathons' ? '/hackathons/list' :
+    ['universities','sat-prep','scholarships','profile-scorer'].includes(from) ? '/'+from : '/'
 
   if (loading) {
     return (

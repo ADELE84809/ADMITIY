@@ -164,3 +164,21 @@ test('a guest cannot use an unlisted email and proposals still require authentic
   req.body.action = 'propose_hackathon'
   assert.equal((await handler(req, res)).error, 'sign_in_required')
 })
+
+import { mergeUsage } from './directory.js'
+test('daily usage is idempotent across retries and counts separate devices', async () => {
+  const day = new Date().toISOString().slice(0, 10)
+  const sample = { day, device: 'a'.repeat(24), visits: 1, features: { dashboard: [1, 32] } }
+  const first = mergeUsage({}, sample)
+  assert.equal(mergeUsage(first, sample), first)
+  assert.equal(mergeUsage(first, { ...sample, features: { dashboard: [1, 4] } }), first)
+  assert.throws(() => mergeUsage(first, { ...sample, features: { secret: [1, 1] } }))
+  assert.throws(() => mergeUsage(first, { ...sample, features: { research: [1, -1] } }))
+  assert.throws(() => mergeUsage(first, { ...sample, day: '2001-01-01' }))
+  const days = mergeUsage(first, { ...sample, device: 'b'.repeat(24) })
+  const page = await directoryPage(null, {
+    list: async () => ({ blobs: [{ pathname: 'account-directory/v1/' + 'b'.repeat(64) + '.json' }] }),
+    read: async () => ({ days, email: 'test@example.invalid' }),
+  })
+  assert.deepEqual(page.rows[0].days[day], { visits: 2, features: { dashboard: [2, 64] } })
+})
