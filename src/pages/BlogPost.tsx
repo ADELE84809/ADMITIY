@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import GradeTarget from '../components/GradeTarget'
 import PublicHeader from '../components/PublicHeader'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { ArrowLeft, Clock, Calendar, Share2 } from 'lucide-react'
@@ -56,6 +57,8 @@ export default function BlogPost({ signedIn = false }: { signedIn?: boolean }) {
           </div>
         </header>
         <p className="text-lg sm:text-xl text-neutral-700 leading-relaxed border-l-4 border-primary-300 pl-4 mb-8">{post.excerpt}</p>
+        {slug === 'final-grade-calculator' && <GradeTarget />}
+        {slug === 'weighted-average-marks' && <Link className="block underline mb-6" to="/blog/final-grade-calculator">Calculate the exam mark you need</Link>}
         <div className="space-y-5">
           {post.content.map((block, i) => {
             switch (block.type) {

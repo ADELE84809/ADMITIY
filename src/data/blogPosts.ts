@@ -1,5 +1,6 @@
 import { guides } from './guides'
 import { pathways } from './pathways'
+import { studyGuides } from './studyGuides'
 
 export type BlogPost = {
   slug: string
@@ -709,7 +710,7 @@ const archive: BlogPost[] = [
   },
 ]
 
-export const BLOG_POSTS: BlogPost[] = [...pathways, ...guides, ...archive].map(post => {
+export const BLOG_POSTS: BlogPost[] = [...studyGuides, ...pathways, ...guides, ...archive].map(post => {
   const words = post.content.map(b => b.text ?? b.items?.join(' ')).join(' ').trim().split(/\s+/).length
   return { ...post, readMinutes: Math.max(1, Math.ceil(words / 200)) }
 })

@@ -1,7 +1,7 @@
 import type { BlogPost } from './blogPosts'
 
 // Each guide has a stable slug, an exam or admissions source and a worked example.
-function guide(
+export function guide(
   category: BlogPost['category'],
   slug: string,
   title: string,
